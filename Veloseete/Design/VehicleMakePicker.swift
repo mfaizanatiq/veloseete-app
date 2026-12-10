@@ -187,7 +187,7 @@ private struct VehicleMakeSearchSheet: View {
                                             .foregroundStyle(VS.Color.textPrimary)
                                         Spacer()
                                         if name.caseInsensitiveCompare(selectedMake) == .orderedSame {
-                                            VSIcon(icon: .checkCircle, size: 18, weight: .fill, tint: VS.Color.accent)
+                                            VSIcon(icon: .checkCircle, size: 18, weight: .fill, tint: VS.Color.accentInk)
                                         }
                                     }
                                     .padding(.horizontal, 20)
@@ -212,7 +212,7 @@ private struct VehicleMakeSearchSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                 }
             }
             .onAppear {

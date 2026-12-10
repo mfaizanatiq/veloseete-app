@@ -114,7 +114,7 @@ struct DashboardView: View {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 10, weight: .bold))
                         }
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                     }
                     .buttonStyle(.plain)
                 }
@@ -348,11 +348,11 @@ struct HeroCard: View {
         case .good:
             return (VS.Color.accentSecondary.opacity(0.15), VS.Color.accentSecondary.opacity(0.35), VS.Color.accentSecondary)
         case .neutral:
-            return (Color.white.opacity(0.06), Color.white.opacity(0.12), VS.Color.textSecondary)
+            return (Color.vsInk(0.06), Color.vsInk(0.12), VS.Color.textSecondary)
         case .watch:
             return (VS.Color.warning.opacity(0.12), VS.Color.warning.opacity(0.3), VS.Color.warning)
         case .learning:
-            return (Color.white.opacity(0.06), Color.white.opacity(0.12), VS.Color.textTertiary)
+            return (Color.vsInk(0.06), Color.vsInk(0.12), VS.Color.textTertiary)
         }
     }
 }
@@ -395,7 +395,7 @@ struct BentoStatTile: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Spacer(minLength: 0)
-                VSIcon(icon: icon, size: 16, weight: .fill, tint: VS.Color.accent)
+                VSIcon(icon: icon, size: 16, weight: .fill, tint: VS.Color.accentInk)
             }
             Spacer(minLength: 8)
             Text(value)
@@ -422,7 +422,11 @@ struct RefuelRowView: View {
     var drivenKm: Double? = nil
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
+            VSIcon(icon: .gasPump, size: 18, weight: .fill, tint: VS.Color.accentInk)
+                .frame(width: 44, height: 44)
+                .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(log.timestamp.formatted(date: .abbreviated, time: .omitted))
                     .font(VS.TextStyle.subheadline(.semibold))

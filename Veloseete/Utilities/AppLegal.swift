@@ -89,7 +89,7 @@ struct LegalDocumentView: View {
                         openURL(document.publicURL)
                     }
                     .font(VS.TextStyle.callout(.semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ModalCloseButton { dismiss() }
@@ -111,6 +111,6 @@ struct LegalLinksRow: View {
             Button("Terms") { onOpen(.terms) }
         }
         .font(VS.TextStyle.caption(.medium))
-        .foregroundStyle(VS.Color.accent)
+        .foregroundStyle(VS.Color.accentInk)
     }
 }

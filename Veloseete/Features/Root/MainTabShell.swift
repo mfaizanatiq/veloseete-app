@@ -236,7 +236,7 @@ struct SyncStatusBadge: View {
                 .symbolEffect(.pulse, isActive: state == .syncing)
                 .frame(width: 40, height: 40)
                 // Solid, so it reads the same over the Trips map as on plain pages.
-                .background(Color(hex: 0x161916), in: Circle())
+                .background(VS.Color.surface, in: Circle())
                 .overlay(Circle().stroke(state == .offline ? VS.Color.warning.opacity(0.4) : VS.Color.hairline, lineWidth: 1))
         }
         .buttonStyle(ScaleButtonStyle())
@@ -274,18 +274,19 @@ struct SyncStatusBadge: View {
         .frame(width: 260, alignment: .leading)
         // Solid surface: the default glass picked up the lime hero card behind it
         // and washed out the grey text.
-        .presentationBackground(Color(hex: 0x161916))
-        .environment(\.colorScheme, .dark)
+        .presentationBackground(VS.Color.surface)
     }
 }
 
 struct BottomNavBar: View {
     @Binding var active: AppTab
     @EnvironmentObject private var navChrome: BottomNavChrome
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Matches web DashboardV2 (`#101012` selected pill, lime icon circle).
-    private let selectedPill = VS.Color.navActive
-    private let outerPill = VS.Color.navPill
+    /// Dark mode: black pill. Light mode: milky white pill with a soft lime selected capsule.
+    private let selectedPill = Color.vsDynamic(dark: 0x101012, light: 0xE4EEC0)
+    private let outerPill = Color.vsDynamic(dark: 0x020206, light: 0xFBFBF8)
 
     private var isCompact: Bool {
         // Drives map + drawer already fight for vertical space — keep the pill full-size.
@@ -330,19 +331,21 @@ struct BottomNavBar: View {
                             isActive: active == item,
                             iconSize: iconSize,
                             circleSize: circleSize,
-                            activeTint: outerPill
+                            activeTint: VS.Color.navPill
                         )
 
                         if active == item && !isCompact && showsLabel {
                             Text(item.label)
                                 .font(VS.TextStyle.subheadline(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(VS.Color.textPrimary)
                                 .lineLimit(1)
                                 .fixedSize()
                                 .transition(.opacity.combined(with: .move(edge: .trailing)))
                         }
                     }
-                    .padding(.horizontal, active == item && !isCompact && showsLabel ? 10 : (isCompact ? 4 : 6))
+                    // Active pill: bubble sits flush — leading gap equals the top/bottom gap.
+                    .padding(.leading, active == item && !isCompact && showsLabel ? (itemMinHeight - circleSize) / 2 : (isCompact ? 4 : 6))
+                    .padding(.trailing, active == item && !isCompact && showsLabel ? 16 : (isCompact ? 4 : 6))
                     .frame(minHeight: itemMinHeight)
                     .background(
                         Capsule().fill(active == item ? selectedPill : .clear)
@@ -362,7 +365,8 @@ struct BottomNavBar: View {
         .background(
             Capsule()
                 .fill(outerPill)
-                .shadow(color: .black.opacity(0.4), radius: isCompact ? 12 : 16, y: 4)
+                .overlay(Capsule().strokeBorder(Color.vsInk(0.06), lineWidth: 1))
+                .shadow(color: .black.opacity(colorScheme == .light ? 0.14 : 0.4), radius: isCompact ? 12 : 16, y: 4)
         )
     }
 
@@ -449,6 +453,7 @@ struct NavRailLayer: View {
             // Same lift iOS gives its own tab bar here (~28 pt off the bottom edge).
             let bottomGap = max(insets.bottom, 28)
             NavRail(active: $active)
+                .environment(\.colorScheme, .dark)
                 .position(
                     x: full.width - trailingGap - NavRail.width / 2,
                     y: full.height - bottomGap - NavRail.height / 2
@@ -515,7 +520,7 @@ struct PlaceholderPane: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            VSIcon(icon: icon, size: 40, weight: .regular, tint: VS.Color.accent)
+            VSIcon(icon: icon, size: 40, weight: .regular, tint: VS.Color.accentInk)
             Text(title)
                 .font(VS.TextStyle.title2(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
@@ -613,7 +618,7 @@ struct DetailsListView: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         showAddVehicle = true
                     } label: {
-                        VSIcon(icon: .plusCircle, size: 20, weight: .regular, tint: VS.Color.accent)
+                        VSIcon(icon: .plusCircle, size: 20, weight: .regular, tint: VS.Color.accentInk)
                             .frame(width: 40, height: 40)
                             .background(VS.Color.chip, in: Circle())
                             .overlay(Circle().strokeBorder(VS.Color.hairline, lineWidth: 1))
@@ -722,7 +727,7 @@ struct DetailsListView: View {
         .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
-                .fill(Color.white.opacity(0.05))
+                .fill(Color.vsInk(0.05))
         )
     }
 
@@ -739,7 +744,7 @@ struct DetailsListView: View {
         .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
-                .fill(Color.white.opacity(0.05))
+                .fill(Color.vsInk(0.05))
         )
     }
 }
@@ -1003,7 +1008,7 @@ private struct VehicleEditorView: View {
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Text(previewImage == nil ? "Add car photo" : "Change photo")
                             .font(VS.TextStyle.callout(.semibold))
-                            .foregroundStyle(VS.Color.accent)
+                            .foregroundStyle(VS.Color.accentInk)
                     }
                     .disabled(isPreparingCrop)
 
@@ -1169,7 +1174,7 @@ private func vehicleAppearancePreview(
     paint: VehiclePaintColor = .brand,
     size: CGFloat,
     well: Color = VS.Color.accent.opacity(0.16),
-    stroke: Color = Color.white.opacity(0.12)
+    stroke: Color = Color.vsInk(0.12)
 ) -> some View {
     let mark = VehicleMarkStyle.resolve(emoji)
     return Group {
@@ -1288,7 +1293,7 @@ struct DriverProfileView: View {
                         } label: {
                             Text("\(unlockedCount)/\(achievements.count)")
                                 .font(VS.TextStyle.label())
-                                .foregroundStyle(VS.Color.accent)
+                                .foregroundStyle(VS.Color.accentInk)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(VS.Color.chip, in: Capsule())
@@ -1856,29 +1861,44 @@ struct ServiceListView: View {
                         .padding(VS.Spacing.card)
                         .glassCard(elevated: true)
                 } else {
-                    VStack(spacing: 0) {
-                        ForEach(visibleLogs) { log in
-                            Button {
-                                UISelectionFeedbackGenerator().selectionChanged()
-                                editingLog = log
-                                showEditor = true
-                            } label: {
-                                HStack(spacing: 10) {
-                                    serviceRow(log)
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 12, weight: .semibold))
+                    VStack(alignment: .leading, spacing: VS.Spacing.stack) {
+                        ForEach(serviceMonths) { month in
+                            VStack(alignment: .leading, spacing: 10) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(month.title)
+                                        .font(VS.TextStyle.headline())
+                                        .foregroundStyle(VS.Color.textPrimary)
+                                    Text(monthSubtotal(month))
+                                        .font(VS.TextStyle.caption())
                                         .foregroundStyle(VS.Color.textTertiary)
                                 }
-                            }
-                            .buttonStyle(.plain)
 
-                            if log.id != visibleLogs.last?.id {
-                                Divider().overlay(VS.Color.divider)
+                                VStack(spacing: 0) {
+                                    ForEach(month.logs) { log in
+                                        Button {
+                                            UISelectionFeedbackGenerator().selectionChanged()
+                                            editingLog = log
+                                            showEditor = true
+                                        } label: {
+                                            HStack(spacing: 10) {
+                                                serviceRow(log)
+                                                Image(systemName: "chevron.right")
+                                                    .font(.system(size: 12, weight: .semibold))
+                                                    .foregroundStyle(VS.Color.textTertiary)
+                                            }
+                                        }
+                                        .buttonStyle(.plain)
+
+                                        if log.id != month.logs.last?.id {
+                                            Divider().overlay(VS.Color.divider)
+                                        }
+                                    }
+                                }
+                                .padding(VS.Spacing.md)
+                                .glassCard()
                             }
                         }
                     }
-                    .padding(VS.Spacing.card)
-                    .glassCard(elevated: true)
                 }
             }
         }
@@ -1911,7 +1931,8 @@ struct ServiceListView: View {
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
 
-        return HStack {
+        return HStack(spacing: 12) {
+            ServiceTypeIcon(type: log.serviceType, size: 44, tile: true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(log.serviceType)
                     .font(VS.TextStyle.subheadline(.semibold))
@@ -1935,6 +1956,35 @@ struct ServiceListView: View {
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
+    }
+
+    private struct ServiceMonth: Identifiable {
+        let id: Date
+        let title: String
+        let logs: [ServiceLog]
+    }
+
+    /// Newest month first, like the Fuels history; logs keep their existing order within a month.
+    private var serviceMonths: [ServiceMonth] {
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: visibleLogs) { log in
+            calendar.date(from: calendar.dateComponents([.year, .month], from: log.timestamp)) ?? log.timestamp
+        }
+        return grouped.keys.sorted(by: >).map { month in
+            ServiceMonth(
+                id: month,
+                title: month.formatted(.dateTime.month(.wide).year()),
+                logs: grouped[month] ?? []
+            )
+        }
+    }
+
+    private func monthSubtotal(_ month: ServiceMonth) -> String {
+        let count = month.logs.count == 1 ? "1 service" : "\(month.logs.count) services"
+        let costs = month.logs.compactMap { log in log.cost.map { (log.currency, $0) } }
+        guard let currency = costs.first?.0 else { return count }
+        let total = costs.filter { $0.0 == currency }.reduce(0) { $0 + $1.1 }
+        return "\(CurrencyFormat.format(total, currency: currency)) · \(count)"
     }
 }
 
@@ -2260,7 +2310,7 @@ struct ServiceEditorSheet: View {
                     Spacer(minLength: 8)
                     Text("Change")
                         .font(VS.TextStyle.footnote(.semibold))
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(VS.Color.textTertiary)
@@ -2575,7 +2625,7 @@ struct ServiceTypePickerSheet: View {
                 if type == selected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                 }
             }
             .padding(.horizontal, 14)
@@ -2591,6 +2641,8 @@ struct ServiceTypePickerSheet: View {
 struct ServiceTypeIcon: View {
     let type: String
     var size: CGFloat = 38
+    /// Rounded-square tile (list rows) instead of the round badge used in pickers.
+    var tile = false
 
     private var symbol: String {
         switch type {
@@ -2618,9 +2670,12 @@ struct ServiceTypeIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: size * 0.4, weight: .semibold))
-            .foregroundStyle(VS.Color.accent)
+            .foregroundStyle(VS.Color.accentInk)
             .frame(width: size, height: size)
-            .background(VS.Color.accent.opacity(0.12), in: Circle())
+            .background(
+                VS.Color.accent.opacity(0.12),
+                in: RoundedRectangle(cornerRadius: tile ? size * 0.3 : size / 2, style: .continuous)
+            )
             .accessibilityHidden(true)
     }
 }
@@ -2739,6 +2794,7 @@ private struct ChipFlowLayout: Layout {
 }
 
 struct ProfileView: View {
+    @ObservedObject private var appearance = AppearanceStore.shared
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var avatarStore: ProfileAvatarStore
@@ -2874,7 +2930,7 @@ struct ProfileView: View {
                     } label: {
                         Label("Edit account", systemImage: "pencil")
                             .font(VS.TextStyle.callout(.semibold))
-                            .foregroundStyle(VS.Color.accent)
+                            .foregroundStyle(VS.Color.accentInk)
                     }
                 } header: {
                     Text("Account")
@@ -2895,7 +2951,7 @@ struct ProfileView: View {
                         HStack(spacing: 12) {
                             Image(systemName: providerIcon(provider))
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(VS.Color.accent)
+                                .foregroundStyle(VS.Color.accentInk)
                                 .frame(width: 28)
 
                             VStack(alignment: .leading, spacing: 2) {
@@ -2928,7 +2984,7 @@ struct ProfileView: View {
                                     Task { await linkProvider(provider) }
                                 }
                                 .font(VS.TextStyle.footnote(.semibold))
-                                .foregroundStyle(VS.Color.accent)
+                                .foregroundStyle(VS.Color.accentInk)
                                 .disabled(isLinking)
                             }
                         }
@@ -2953,6 +3009,18 @@ struct ProfileView: View {
                 .listRowBackground(VS.Color.bgSecondary)
 
                 Section("App setup") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Appearance")
+                            .foregroundStyle(VS.Color.textPrimary)
+                        Picker("Appearance", selection: $appearance.mode) {
+                            ForEach(AppearanceMode.allCases) { mode in
+                                Text(mode.title).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    .padding(.vertical, 4)
+
                     NavigationLink {
                         OBDAdaptersView()
                     } label: {
@@ -2963,7 +3031,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
                             }
                         } icon: {
-                            VSIcon(icon: .gauge, size: 20, weight: .regular, tint: VS.Color.accent)
+                            VSIcon(icon: .gauge, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
 
@@ -2977,7 +3045,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
                             }
                         } icon: {
-                            VSIcon(icon: .target, size: 20, weight: .regular, tint: VS.Color.accent)
+                            VSIcon(icon: .target, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
 
@@ -2991,7 +3059,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
                             }
                         } icon: {
-                            VSIcon(icon: .roadHorizon, size: 20, weight: .regular, tint: VS.Color.accent)
+                            VSIcon(icon: .roadHorizon, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
                 }
@@ -3008,7 +3076,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
                             }
                         } icon: {
-                            VSIcon(icon: .fileText, size: 20, weight: .regular, tint: VS.Color.accent)
+                            VSIcon(icon: .fileText, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
 
@@ -3022,7 +3090,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
                             }
                         } icon: {
-                            VSIcon(icon: .chartLine, size: 20, weight: .regular, tint: VS.Color.accent)
+                            VSIcon(icon: .chartLine, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
                 }
@@ -3821,7 +3889,7 @@ struct ProfileAvatarView: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().stroke(Color.white.opacity(0.12), lineWidth: 1))
+        .overlay(Circle().stroke(Color.vsInk(0.12), lineWidth: 1))
         .shadow(color: .black.opacity(0.28), radius: size > 60 ? 16 : 8, y: 5)
     }
 }
@@ -3904,11 +3972,10 @@ struct ProfilePhotoCropView: View {
                             settledOffset = .zero
                         }
                     }
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 
     private var cropCanvas: some View {

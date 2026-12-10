@@ -210,7 +210,7 @@ struct GarageView: View {
                         Text("Retry sync")
                             .font(VS.TextStyle.footnote(.semibold))
                     }
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                 }
                 .buttonStyle(.plain)
 
@@ -261,7 +261,7 @@ struct GarageView: View {
             } label: {
                 Text(showMakeModel ? "Hide make & model" : "Make & model (optional)")
                     .font(VS.TextStyle.footnote(.semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
             }
             .buttonStyle(.plain)
 
@@ -339,7 +339,7 @@ struct GarageView: View {
             } label: {
                 Text(showTank ? "Hide tank capacity" : "Tank capacity (optional)")
                     .font(VS.TextStyle.footnote(.semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
             }
             .buttonStyle(.plain)
 

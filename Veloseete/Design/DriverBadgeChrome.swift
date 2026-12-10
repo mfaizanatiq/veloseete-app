@@ -116,7 +116,7 @@ struct BadgeDiscMark: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(badge.unlocked ? VS.Color.accent.opacity(0.12) : Color.white.opacity(0.03))
+                .fill(badge.unlocked ? VS.Color.accent.opacity(0.12) : Color.vsInk(0.03))
             Circle()
                 .strokeBorder(
                     badge.unlocked ? VS.Color.accent.opacity(0.85) : VS.Color.hairline,
@@ -126,7 +126,7 @@ struct BadgeDiscMark: View {
             if let caption = badge.hexCaption {
                 Text(caption)
                     .font(VS.TextStyle.artwork(size * 0.34))
-                    .foregroundStyle(badge.unlocked ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(badge.unlocked ? VS.Color.accentInk : VS.Color.textTertiary)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
             } else {
@@ -134,7 +134,7 @@ struct BadgeDiscMark: View {
                     icon: badge.markIcon,
                     size: size * 0.36,
                     weight: badge.unlocked ? .bold : .regular,
-                    tint: badge.unlocked ? VS.Color.accent : VS.Color.textTertiary
+                    tint: badge.unlocked ? VS.Color.accentInk : VS.Color.textTertiary
                 )
             }
         }
@@ -152,14 +152,14 @@ struct BadgeHexMark: View {
     var body: some View {
         ZStack {
             HexagonShape()
-                .fill(badge.unlocked ? VS.Color.bgSecondary : Color.white.opacity(0.03))
+                .fill(badge.unlocked ? VS.Color.bgSecondary : Color.vsInk(0.03))
             HexagonShape()
                 .strokeBorder(
                     badge.unlocked ? VS.Color.accent.opacity(0.9) : VS.Color.hairline,
                     lineWidth: badge.unlocked ? 1.75 : 1
                 )
             HexTrackLanes(
-                color: badge.unlocked ? VS.Color.accent.opacity(0.55) : Color.white.opacity(0.08)
+                color: badge.unlocked ? VS.Color.accent.opacity(0.55) : Color.vsInk(0.08)
             )
                 .clipShape(HexagonShape())
                 .opacity(badge.unlocked ? 1 : 0.45)
@@ -167,14 +167,14 @@ struct BadgeHexMark: View {
             if let caption = badge.hexCaption {
                 Text(caption)
                     .font(VS.TextStyle.artwork(size * 0.28))
-                    .foregroundStyle(badge.unlocked ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(badge.unlocked ? VS.Color.accentInk : VS.Color.textTertiary)
                     .minimumScaleFactor(0.7)
             } else {
                 VSIcon(
                     icon: badge.markIcon,
                     size: size * 0.32,
                     weight: .bold,
-                    tint: badge.unlocked ? VS.Color.accent : VS.Color.textTertiary
+                    tint: badge.unlocked ? VS.Color.accentInk : VS.Color.textTertiary
                 )
             }
         }
@@ -471,7 +471,7 @@ struct BadgeDetailDrawer: View {
                 if badge.unlocked, let achievedOnLabel = badge.achievedOnLabel {
                     Text("Unlocked \(achievedOnLabel)")
                         .font(VS.TextStyle.headline())
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                 } else if !badge.unlocked {
                     VStack(spacing: 8) {
                         GeometryReader { geo in

@@ -110,11 +110,11 @@ struct FirstVehicleOnboardingView: View {
     private var phaseDots: some View {
         HStack(spacing: 6) {
             Capsule()
-                .fill(phase == .restore || phase == .setup ? VS.Color.accent : Color.white.opacity(0.16))
+                .fill(phase == .restore || phase == .setup ? VS.Color.accent : Color.vsInk(0.16))
                 .frame(width: phase == .restore || phase == .setup ? 24 : 7, height: 7)
             if hasArchived {
                 Capsule()
-                    .fill(phase == .setup ? VS.Color.accent : Color.white.opacity(0.16))
+                    .fill(phase == .setup ? VS.Color.accent : Color.vsInk(0.16))
                     .frame(width: phase == .setup ? 24 : 7, height: 7)
             }
         }
@@ -134,7 +134,7 @@ struct FirstVehicleOnboardingView: View {
             Text(TrackyVoice.Soft.firstVehicleEyebrow)
                 .font(VS.TextStyle.caption2(.bold))
                 .tracking(1.5)
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
 
             Text("Add the car\nyou’ll track.")
                 .font(VS.TextStyle.displaySmall())
@@ -179,7 +179,7 @@ struct FirstVehicleOnboardingView: View {
     private var markVisual: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 38, style: .continuous)
-                .fill(Color.white.opacity(0.035))
+                .fill(Color.vsInk(0.035))
                 .overlay {
                     RoundedRectangle(cornerRadius: 38, style: .continuous)
                         .stroke(VS.Color.divider, lineWidth: 1)
@@ -216,7 +216,7 @@ struct FirstVehicleOnboardingView: View {
             Text("RESTORE")
                 .font(VS.TextStyle.caption2(.bold))
                 .tracking(1.5)
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
                 .padding(.horizontal, 24)
                 .padding(.top, 22)
 

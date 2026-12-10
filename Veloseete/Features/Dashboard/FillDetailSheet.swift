@@ -166,7 +166,7 @@ struct FillDetailSheet: View {
                 Capsule().fill(
                     currentLog.isFullTank
                         ? VS.Color.accentSecondary.opacity(0.14)
-                        : Color.white.opacity(0.06)
+                        : Color.vsInk(0.06)
                 )
             )
     }
@@ -217,7 +217,7 @@ struct FillDetailSheet: View {
 
     private func efficiencyCard(_ efficiency: Double, isEstimate: Bool = false) -> some View {
         HStack(spacing: 12) {
-            VSIcon(icon: .chartLine, size: 20, weight: .bold, tint: VS.Color.accent)
+            VSIcon(icon: .chartLine, size: 20, weight: .bold, tint: VS.Color.accentInk)
             VStack(alignment: .leading, spacing: 4) {
                 Text(isEstimate ? "SINCE LAST FILL · ROUGH" : "THIS TANK")
                     .font(VS.TextStyle.caption2(.medium))
@@ -249,7 +249,7 @@ struct FillDetailSheet: View {
     private var stationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                VSIcon(icon: .mapPin, size: 14, weight: .fill, tint: VS.Color.accent)
+                VSIcon(icon: .mapPin, size: 14, weight: .fill, tint: VS.Color.accentInk)
                 Text(currentLog.stationName ?? "")
                     .font(VS.TextStyle.headline(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
@@ -279,7 +279,6 @@ struct FillDetailSheet: View {
                 .frame(height: 150)
                 .clipShape(RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous))
                 .allowsHitTesting(false)
-                .preferredColorScheme(.dark)
             }
         }
         .padding(VS.Spacing.md)

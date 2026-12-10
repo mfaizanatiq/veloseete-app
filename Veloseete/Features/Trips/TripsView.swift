@@ -281,11 +281,11 @@ struct TripsView: View {
                                 .fill(.regularMaterial)
                                 .overlay {
                                     Capsule()
-                                        .fill(Color.black.opacity(0.42))
+                                        .fill(Color.vsMapChrome)
                                 }
                                 .overlay {
                                     Capsule()
-                                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                                        .stroke(Color.vsInk(0.12), lineWidth: 1)
                                 }
                         }
                         .clipShape(Capsule())
@@ -548,11 +548,11 @@ struct TripsView: View {
                 .fill(.regularMaterial)
                 .overlay {
                     Capsule()
-                        .fill(Color.black.opacity(0.42))
+                        .fill(Color.vsMapChrome)
                 }
                 .overlay {
                     Capsule()
-                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                        .stroke(Color.vsInk(0.12), lineWidth: 1)
                 }
         }
         .clipShape(Capsule())
@@ -861,7 +861,7 @@ struct TripsView: View {
                     .strokeBorder(
                         recorder.autoTrackingEnabled
                             ? VS.Color.accent.opacity(0.55)
-                            : Color.white.opacity(0.16),
+                            : Color.vsInk(0.16),
                         lineWidth: 1.5
                     )
             )
@@ -1096,7 +1096,7 @@ struct TripsView: View {
 
     private var panelBackground: some View {
         RoundedRectangle(cornerRadius: VS.Radius.panel, style: .continuous)
-            .fill(Color(hex: 0x161916))
+            .fill(VS.Color.surface)
             .overlay(
                 RoundedRectangle(cornerRadius: VS.Radius.panel, style: .continuous)
                     .stroke(VS.Color.hairline, lineWidth: 1)
@@ -1456,13 +1456,13 @@ struct TripsMapCanvas: View, Equatable {
                 if drawsGlow {
                     MapPolyline(coordinates: route.coordinates)
                         .stroke(
-                            VS.Color.accent.opacity(0.22 * dim),
+                            VS.Color.route.opacity(0.22 * dim),
                             style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round)
                         )
                 }
                 MapPolyline(coordinates: route.coordinates)
                     .stroke(
-                        Color.white.opacity(0.75 * dim),
+                        VS.Color.route.opacity(0.9 * dim),
                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                     )
             }
@@ -1480,14 +1480,14 @@ struct TripsMapCanvas: View, Equatable {
 
                     MapPolyline(coordinates: coords)
                         .stroke(
-                            VS.Color.accent.opacity(0.28),
+                            VS.Color.route.opacity(0.28),
                             style: StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round)
                         )
                     MapPolyline(coordinates: coords)
-                        .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                        .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                     MapPolyline(coordinates: coords)
                         .stroke(
-                            Color.white.opacity(0.95),
+                            VS.Color.routeCore.opacity(0.95),
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                         )
                 }
@@ -1502,7 +1502,7 @@ struct TripsMapCanvas: View, Equatable {
                 if let end = selected.endCoordinate ?? selected.route.last {
                     Annotation("End", coordinate: CLLocationCoordinate2D(latitude: end.latitude, longitude: end.longitude)) {
                         RouteStopMarker(isFinish: true, size: 11)
-                            .background(Circle().fill(Color(hex: 0x161916)))
+                            .background(Circle().fill(VS.Color.surface))
                     }
                 }
             }
@@ -1511,11 +1511,11 @@ struct TripsMapCanvas: View, Equatable {
                 MapPolyline(coordinates: activeRoute.map {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
                 })
-                .stroke(VS.Color.accent.opacity(0.18), lineWidth: 12)
+                .stroke(VS.Color.route.opacity(0.18), lineWidth: 12)
                 MapPolyline(coordinates: activeRoute.map {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
                 })
-                .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
 
             // Only show the tip dot when the character avatar isn't already covering it.
@@ -1536,7 +1536,6 @@ struct TripsMapCanvas: View, Equatable {
         // the flat history overview renders far cheaper without elevation.
         .mapStyle(locksMinimumPitch ? Self.lockedMapStyle : Self.flatMapStyle)
         .mapControlVisibility(.hidden)
-        .preferredColorScheme(.dark)
         .onMapCameraChange(frequency: .continuous) { context in
             // Only the puck counter-rotates; history overview has no puck to update.
             guard showsUserCharacter else { return }
@@ -1704,7 +1703,7 @@ private struct DriveListRow: View, Equatable {
             if let selection {
                 Image(systemName: selection ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24, weight: .regular))
-                    .foregroundStyle(selection ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(selection ? VS.Color.accentInk : VS.Color.textTertiary)
                     .frame(width: 26)
                     .accessibilityHidden(true)
             }
@@ -1757,7 +1756,7 @@ private struct DriveListRow: View, Equatable {
             VStack(alignment: .trailing, spacing: 5) {
                 Text(row.value)
                     .font(VS.TextStyle.headline())
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                     .fixedSize()
                 Text(row.detail)
                     .font(VS.TextStyle.caption(.medium))
@@ -1812,7 +1811,7 @@ private struct DriveSparkBars: View {
                 ForEach(values.indices, id: \.self) { index in
                     let isLatest = index == values.count - 1
                     Capsule()
-                        .fill(isLatest ? VS.Color.accent : Color.white.opacity(0.18))
+                        .fill(isLatest ? VS.Color.accent : Color.vsInk(0.18))
                         .frame(
                             width: barWidth,
                             height: max(4, geo.size.height * CGFloat(values[index] / peak))
@@ -1914,7 +1913,7 @@ private struct MiniRoutePreview: View {
             )
             let endCenter = project(points[points.count - 1])
             let ring = Path(ellipseIn: CGRect(x: endCenter.x - 3, y: endCenter.y - 3, width: 6, height: 6))
-            context.fill(ring, with: .color(Color(hex: 0x161916)))
+            context.fill(ring, with: .color(VS.Color.surface))
             context.stroke(ring, with: .color(.white.opacity(0.9)), lineWidth: 1.5)
         }
         .background(Color.black.opacity(0.32), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -2094,7 +2093,7 @@ struct TripDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(dayLine.uppercased())
                 .font(VS.TextStyle.label())
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
 
             // From → to, joined by one line like a trip itinerary.
             VStack(alignment: .leading, spacing: Self.stopSpacing) {
@@ -2310,7 +2309,7 @@ struct TripDetailView: View {
     private func statTile(value: String, unit: String, label: String, icon: StatIcon, isHero: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
-                statIcon(icon, tint: isHero ? VS.Color.navPill : VS.Color.accent)
+                statIcon(icon, tint: isHero ? VS.Color.navPill : VS.Color.accentInk)
                 Text(label.uppercased())
                     .font(VS.TextStyle.label())
                     .foregroundStyle(isHero ? VS.Color.navPill.opacity(0.7) : VS.Color.textTertiary)
@@ -2333,7 +2332,8 @@ struct TripDetailView: View {
                 RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VS.Color.accent)
             } else {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(VS.Color.chip)
+                    .fill(VS.Color.surface)
+                    .shadow(color: .vsShadow, radius: 12, y: 4)
                     .overlay(
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .stroke(VS.Color.hairline, lineWidth: 1)
@@ -2347,7 +2347,7 @@ struct TripDetailView: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
                 .frame(width: 36, height: 36)
                 .background(VS.Color.accent.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
@@ -2661,13 +2661,13 @@ private struct TripDetailRouteMap: View, Equatable {
         Map(position: $position, interactionModes: [.zoom]) {
             if coordinates.count >= 2 {
                 MapPolyline(coordinates: coordinates)
-                    .stroke(VS.Color.accent.opacity(0.22), lineWidth: 12)
+                    .stroke(VS.Color.route.opacity(0.22), lineWidth: 12)
                 MapPolyline(coordinates: coordinates)
-                    .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
             if let start {
                 Annotation("Start", coordinate: start) {
-                    routeMarker(color: VS.Color.accent, icon: "play.fill")
+                    routeMarker(color: VS.Color.route, icon: "play.fill")
                 }
             }
             if let end {
@@ -2678,7 +2678,6 @@ private struct TripDetailRouteMap: View, Equatable {
         }
         .mapStyle(Self.lockedMapStyle)
         .mapControlVisibility(.hidden)
-        .preferredColorScheme(.dark)
     }
 
     // Flat: the hero is top-down, so 3D terrain cost GPU during the sheet slide without changing the look.
@@ -3189,7 +3188,7 @@ private struct DrivesListContent: View, Equatable {
         // Rows fade under the header with a plain gradient overlay: a mask forces an offscreen
         // pass of the whole list on every frame the drawer moves.
         .overlay(alignment: .top) {
-            LinearGradient(colors: [Color(hex: 0x161916), Color(hex: 0x161916).opacity(0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [VS.Color.surface, VS.Color.surface.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 14)
                 .allowsHitTesting(false)
         }
@@ -3338,7 +3337,7 @@ private struct DrivesListContent: View, Equatable {
         .padding(.bottom, 16)
         .padding(.top, 22)
         .background(
-            LinearGradient(colors: [.clear, Color(hex: 0x161916)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.4))
+            LinearGradient(colors: [.clear, VS.Color.surface], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.4))
         )
     }
 
@@ -3433,7 +3432,7 @@ private struct DrivesDrawer: View, Equatable {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.panel, style: .continuous)
-                .fill(Color(hex: 0x161916))
+                .fill(VS.Color.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: VS.Radius.panel, style: .continuous)
                         .stroke(VS.Color.hairline, lineWidth: 1)
@@ -3444,7 +3443,7 @@ private struct DrivesDrawer: View, Equatable {
     private var header: some View {
         VStack(spacing: 10) {
             Capsule()
-                .fill(Color.white.opacity(0.26))
+                .fill(Color.vsInk(0.26))
                 .frame(width: 42, height: 5)
                 .padding(.top, 8)
 
@@ -3533,11 +3532,11 @@ private struct DrivesDrawer: View, Equatable {
             HStack(spacing: 4) {
                 Text(vehicleFilterLabel.uppercased())
                     .font(VS.TextStyle.label())
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 8, weight: .heavy))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
             }
             .padding(.vertical, 6)
             .contentShape(Rectangle())
@@ -3573,7 +3572,7 @@ private struct DrivesDrawer: View, Equatable {
 
     private var emptyState: some View {
         VStack(spacing: 14) {
-            VSIcon(icon: .mapTrifold, size: 40, weight: .regular, tint: VS.Color.accent)
+            VSIcon(icon: .mapTrifold, size: 40, weight: .regular, tint: VS.Color.accentInk)
             Text(TrackyVoice.emptyDrivesTitle())
                 .font(VS.TextStyle.title3(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)

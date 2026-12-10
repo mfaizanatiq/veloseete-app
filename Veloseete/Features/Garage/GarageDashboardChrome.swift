@@ -89,6 +89,7 @@ struct GarageFleetSegmentPicker: View {
                 .fill(VS.Color.navPill.opacity(0.92))
                 .overlay(Capsule().strokeBorder(VS.Color.hairline, lineWidth: 1))
         }
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -216,6 +217,7 @@ struct GarageHeroCarousel: View {
                             layout: layout,
                             onEdit: { onEditVehicle(vehicle) }
                         )
+                        .environment(\.colorScheme, .dark)
                         .padding(.horizontal, layout.cardGap / 2)
                         .tag(index)
                     }
@@ -225,6 +227,7 @@ struct GarageHeroCarousel: View {
                             action: onAddVehicle,
                             layout: layout
                         )
+                        .environment(\.colorScheme, .dark)
                         .padding(.horizontal, layout.cardGap / 2)
                         .tag(fleet.count)
                     }
@@ -248,7 +251,7 @@ struct GarageHeroCarousel: View {
                     HStack(spacing: 6) {
                         ForEach(0..<pageCount, id: \.self) { index in
                             Circle()
-                                .fill(index == page ? VS.Color.accent : Color.white.opacity(0.18))
+                                .fill(index == page ? VS.Color.accent : Color.vsInk(0.18))
                                 .frame(width: index == page ? 7 : 5, height: index == page ? 7 : 5)
                                 .animation(.snappy(duration: 0.2), value: page)
                         }
@@ -425,7 +428,7 @@ private struct GarageShowroomEmptyCard: View {
         .padding(.bottom, 28)
         .background {
             RoundedRectangle(cornerRadius: VS.Radius.sheet, style: .continuous)
-                .fill(Color(hex: 0x161916))
+                .fill(VS.Color.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: VS.Radius.sheet, style: .continuous)
                         .strokeBorder(VS.Color.hairline, lineWidth: 1)
@@ -532,7 +535,7 @@ private struct GarageShowroomCard: View {
             } label: {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                     .frame(width: 56, height: 56)
                     .overlay(
                         Capsule(style: .continuous)
@@ -601,7 +604,7 @@ private struct GarageShowroomCardBackdrop: View {
 
     var body: some View {
         // Color anchors size so GeometryReader cannot collapse inside TabView/ZStack.
-        Color(hex: 0x161916)
+        VS.Color.surface
             .overlay {
                 GeometryReader { geo in
                     let studioW = geo.size.width * studioScaleX
@@ -619,7 +622,7 @@ private struct GarageShowroomCardBackdrop: View {
 
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.04),
+                            Color.vsInk(0.04),
                             Color.clear,
                             Color.black.opacity(0.22)
                         ],

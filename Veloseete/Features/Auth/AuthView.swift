@@ -171,7 +171,7 @@ struct AuthView: View {
                             Text(showingSignUp ? "Already have an account?" : "Don't have an account?")
                                 .foregroundStyle(VS.Color.textTertiary)
                             Text(showingSignUp ? "Sign In" : "Sign Up")
-                                .foregroundStyle(VS.Color.accent)
+                                .foregroundStyle(VS.Color.accentInk)
                                 .fontWeight(.semibold)
                         }
                         .font(VS.TextStyle.callout())
@@ -249,7 +249,7 @@ struct AuthView: View {
                 .foregroundStyle(VS.Color.textPrimary)
                 .background(
                     RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)
-                        .fill(Color.white.opacity(0.08))
+                        .fill(Color.vsInk(0.08))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)

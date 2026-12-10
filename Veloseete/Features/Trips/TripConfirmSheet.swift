@@ -229,7 +229,7 @@ struct TripConfirmSheet: View {
     private var outcomeCard: some View {
         let copy = outcomeCopy
         return HStack(alignment: .top, spacing: 12) {
-            VSIcon(icon: copy.icon, size: 22, weight: .duotone, tint: VS.Color.accent)
+            VSIcon(icon: copy.icon, size: 22, weight: .duotone, tint: VS.Color.accentInk)
             VStack(alignment: .leading, spacing: 4) {
                 Text(copy.title)
                     .font(VS.TextStyle.headline())
@@ -414,7 +414,7 @@ private struct PendingTripRouteMap: View {
         Map(position: $position, interactionModes: []) {
             if coordinates.count >= 2 {
                 MapPolyline(coordinates: framed)
-                    .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
 
             if let start = coordinates.first {
@@ -437,7 +437,6 @@ private struct PendingTripRouteMap: View {
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false))
         .mapControlVisibility(.hidden)
-        .preferredColorScheme(.dark)
         .accessibilityLabel("Recorded trip route")
     }
 }
@@ -652,7 +651,7 @@ struct TripReviewPreview: View {
         TripConfirmSheet(pending: Self.pending)
             .environmentObject(store)
             .environmentObject(TripRecordingService.shared)
-            .preferredColorScheme(.dark)
+            .environment(\.colorScheme, .dark)
             .tint(VS.Color.accent)
     }
 }
@@ -712,7 +711,7 @@ struct TripDetailPreview: View {
         TripDetailView(trip: Self.trip, unit: "km")
             // In the app it's a sheet with veloseeteSheet(allowsWide: true) — it lays itself out.
             .environmentObject(store)
-            .preferredColorScheme(.dark)
+            .environment(\.colorScheme, .dark)
             .tint(VS.Color.accent)
     }
 }

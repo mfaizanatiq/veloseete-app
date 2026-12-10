@@ -103,7 +103,7 @@ struct DriverStatChip: View {
                     icon: icon,
                     size: 14,
                     weight: .fill,
-                    tint: emphasized ? VS.Color.accent : VS.Color.textTertiary
+                    tint: emphasized ? VS.Color.accentInk : VS.Color.textTertiary
                 )
                 Text(label.uppercased())
                     .font(VS.TextStyle.caption2(.bold))
@@ -120,7 +120,7 @@ struct DriverStatChip: View {
             if let trend {
                 Text(trend)
                     .font(VS.TextStyle.caption2(.semibold))
-                    .foregroundStyle(trendUp ? VS.Color.warning : VS.Color.accent)
+                    .foregroundStyle(trendUp ? VS.Color.warning : VS.Color.accentInk)
                     .lineLimit(1)
             } else if let detail {
                 Text(detail)

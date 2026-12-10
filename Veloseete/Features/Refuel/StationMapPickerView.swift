@@ -117,7 +117,7 @@ struct StationMapPickerView: View {
                         Task { await loadNearby(recenter: true) }
                     }
                     .font(VS.TextStyle.callout(.semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                     .disabled(isSearching)
                 }
             }
@@ -168,7 +168,7 @@ struct StationMapPickerView: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                .strokeBorder(Color.vsInk(0.08), lineWidth: 1)
         )
     }
 
@@ -240,7 +240,7 @@ struct StationMapPickerView: View {
                 .fill(VS.Color.bgPrimary.opacity(0.96))
                 .overlay(alignment: .top) {
                     Capsule()
-                        .fill(Color.white.opacity(0.18))
+                        .fill(Color.vsInk(0.18))
                         .frame(width: 36, height: 4)
                         .padding(.top, 8)
                 }

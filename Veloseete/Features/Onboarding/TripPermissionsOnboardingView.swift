@@ -37,16 +37,16 @@ struct TripPermissionsOnboardingView: View {
                     switch page {
                     case .drives:
                         valuePage(
-                            eyebrow: "YOUR CAR, REMEMBERED",
-                            title: "Every drive tells\na story.",
-                            subtitle: "Veloseete turns everyday trips into a living history of your car — without the admin.",
+                            eyebrow: "DRIVES, LOGGED",
+                            title: "Every drive,\nlogged for you.",
+                            subtitle: "Veloseete records your trips in the background, so your car’s history builds itself.",
                             visual: AnyView(routeVisual)
                         )
                     case .insights:
                         valuePage(
-                            eyebrow: "LESS GUESSING. MORE GOING.",
-                            title: "Know your car.\nEnjoy the drive.",
-                            subtitle: "See distance, fuel rhythm and recent routes together, so the useful stuff is ready when you need it.",
+                            eyebrow: "FUEL & SERVICE",
+                            title: "Know your car,\nnot just the km.",
+                            subtitle: "Fuel range, running costs and your next service, worked out from your drives and fill-ups.",
                             visual: AnyView(insightVisual)
                         )
                     case .permissions:
@@ -95,7 +95,7 @@ struct TripPermissionsOnboardingView: View {
             HStack(spacing: 6) {
                 ForEach(OnboardingPage.allCases, id: \.rawValue) { item in
                     Capsule()
-                        .fill(item == page ? VS.Color.accent : Color.white.opacity(0.16))
+                        .fill(item == page ? VS.Color.accent : Color.vsInk(0.16))
                         .frame(width: item == page ? 24 : 7, height: 7)
                 }
             }
@@ -132,7 +132,7 @@ struct TripPermissionsOnboardingView: View {
             Text(eyebrow)
                 .font(VS.TextStyle.caption2(.bold))
                 .tracking(1.5)
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
 
             Text(title)
                 .font(VS.TextStyle.displaySmall())
@@ -151,125 +151,182 @@ struct TripPermissionsOnboardingView: View {
         .padding(.bottom, 10)
     }
 
+    private var cardBackground: some View {
+        RoundedRectangle(cornerRadius: 38, style: .continuous)
+            .fill(Color.vsInk(0.035))
+            .overlay {
+                RoundedRectangle(cornerRadius: 38, style: .continuous)
+                    .stroke(VS.Color.divider, lineWidth: 1)
+            }
+    }
+
+    /// A tiny map: faint streets, a glowing route, start and finish, and the row it becomes in My Drives.
     private var routeVisual: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 38, style: .continuous)
-                .fill(Color.white.opacity(0.035))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 38, style: .continuous)
-                        .stroke(VS.Color.divider, lineWidth: 1)
+            cardBackground
+
+            GeometryReader { proxy in
+                let w = proxy.size.width
+                let h = proxy.size.height
+                let mapH = h * 0.62
+
+                ZStack {
+                    // Streets
+                    Path { path in
+                        for i in 1..<5 {
+                            let y = mapH * CGFloat(i) / 5
+                            path.move(to: CGPoint(x: 24, y: y))
+                            path.addLine(to: CGPoint(x: w - 24, y: y + CGFloat(i % 2 == 0 ? 10 : -8)))
+                        }
+                        for i in 1..<6 {
+                            let x = (w - 48) * CGFloat(i) / 6 + 24
+                            path.move(to: CGPoint(x: x, y: 26))
+                            path.addLine(to: CGPoint(x: x + CGFloat(i % 2 == 0 ? 14 : -10), y: mapH - 6))
+                        }
+                    }
+                    .stroke(Color.vsInk(0.07), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+
+                    // Route
+                    let route = Path { path in
+                        path.move(to: CGPoint(x: w * 0.16, y: mapH * 0.84))
+                        path.addCurve(
+                            to: CGPoint(x: w * 0.82, y: mapH * 0.2),
+                            control1: CGPoint(x: w * 0.42, y: mapH * 0.9),
+                            control2: CGPoint(x: w * 0.4, y: mapH * 0.2)
+                        )
+                    }
+                    route
+                        .trim(from: 0, to: routeProgress)
+                        .stroke(VS.Color.accent.opacity(0.28), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                        .blur(radius: 6)
+                    route
+                        .trim(from: 0, to: routeProgress)
+                        .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 16, height: 16)
+                        .overlay(Circle().stroke(VS.Color.accent, lineWidth: 4))
+                        .position(x: w * 0.16, y: mapH * 0.84)
+                    Image(systemName: "flag.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(VS.Color.navPill)
+                        .frame(width: 38, height: 38)
+                        .background(VS.Color.accent, in: Circle())
+                        .shadow(color: VS.Color.accent.opacity(0.35), radius: 12)
+                        .scaleEffect(routeArrival ? 1 : 0.6)
+                        .opacity(routeArrival ? 1 : 0)
+                        .position(x: w * 0.82, y: mapH * 0.2)
+
+                    // The drive row it becomes
+                    HStack(spacing: 12) {
+                        VSIcon(icon: .car, size: 20, weight: .fill, tint: VS.Color.accentInk)
+                            .frame(width: 44, height: 44)
+                            .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Afternoon drive")
+                                .font(VS.TextStyle.subheadline(.semibold))
+                                .foregroundStyle(VS.Color.textPrimary)
+                            Text("Logged automatically")
+                                .font(VS.TextStyle.caption2())
+                                .foregroundStyle(VS.Color.textTertiary)
+                        }
+                        Spacer(minLength: 6)
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text("8.1 km")
+                                .font(VS.TextStyle.subheadline(.semibold))
+                                .foregroundStyle(VS.Color.accentInk)
+                            Text("18 min")
+                                .font(VS.TextStyle.caption2())
+                                .foregroundStyle(VS.Color.textTertiary)
+                        }
+                    }
+                    .padding(14)
+                    .glassCard()
+                    .padding(.horizontal, 18)
+                    .position(x: w / 2, y: h - 50)
+                    .offset(y: routeArrival ? 0 : 14)
+                    .opacity(routeArrival ? 1 : 0)
                 }
-                .rotationEffect(.degrees(-3))
-
-            Path { path in
-                path.move(to: CGPoint(x: 52, y: 252))
-                path.addCurve(
-                    to: CGPoint(x: 280, y: 62),
-                    control1: CGPoint(x: 94, y: 135),
-                    control2: CGPoint(x: 222, y: 206)
-                )
             }
-            .trim(from: 0, to: routeProgress * 0.98)
-            .stroke(
-                VS.Color.accent,
-                style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [2, 13])
-            )
-            .shadow(color: VS.Color.accent.opacity(0.45), radius: 10)
-
-            visualPin(icon: .car, label: "YOU", alignment: .bottomLeading)
-                .scaleEffect(routeArrival ? 1 : 0.82)
-                .opacity(routeArrival ? 1 : 0)
-            visualPin(icon: .target, label: "48.2 KM", alignment: .topTrailing)
-                .scaleEffect(routeArrival ? 1 : 0.82)
-                .opacity(routeArrival ? 1 : 0)
-
-            Text("DRIVE LOGGED")
-                .font(VS.TextStyle.caption2(.bold))
-                .tracking(1.2)
-                .foregroundStyle(VS.Color.navPill)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 9)
-                .background(VS.Color.accent, in: Capsule())
-                .rotationEffect(.degrees(5))
-                .offset(x: 62, y: 22)
-                .scaleEffect(routeArrival ? 1 : 0.7)
-                .opacity(routeArrival ? 1 : 0)
         }
     }
 
-    private func visualPin(icon: VSIconName, label: String, alignment: Alignment) -> some View {
-        VStack(spacing: 7) {
-            VSIcon(icon: icon, size: 25, weight: .fill, tint: VS.Color.navPill)
-                .frame(width: 54, height: 54)
-                .background(VS.Color.accent, in: Circle())
-                .shadow(color: VS.Color.accent.opacity(0.30), radius: 14)
-            Text(label)
-                .font(VS.TextStyle.caption2(.bold))
-                .tracking(1)
-                .foregroundStyle(VS.Color.textSecondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-        .padding(26)
-    }
-
+    /// Mirrors the Fuels and Service tabs: a tank gauge with range, and the next service.
     private var insightVisual: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 38, style: .continuous)
-                .fill(Color.white.opacity(0.035))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 38, style: .continuous)
-                        .stroke(VS.Color.divider, lineWidth: 1)
-                }
-                .rotationEffect(.degrees(2))
+            cardBackground
 
             VStack(spacing: 12) {
-                HStack(spacing: 12) {
-                    insightTile(icon: .gauge, value: "\(Int(612 * insightProgress))", label: "KM THIS MONTH", tint: VS.Color.accent)
-                    insightTile(icon: .gasPump, value: String(format: "%.1f", 7.4 * insightProgress), label: "L / 100 KM", tint: VS.Color.accentSecondary)
+                HStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.vsInk(0.10), lineWidth: 11)
+                        Circle()
+                            .trim(from: 0, to: 0.62 * insightProgress)
+                            .stroke(VS.Color.accent, style: StrokeStyle(lineWidth: 11, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .shadow(color: VS.Color.accent.opacity(0.35), radius: 8)
+                        VStack(spacing: 0) {
+                            Text("\(Int(62 * insightProgress))%")
+                                .font(VS.TextStyle.title())
+                                .foregroundStyle(VS.Color.textPrimary)
+                            Text("TANK")
+                                .font(VS.TextStyle.caption2(.bold))
+                                .tracking(1)
+                                .foregroundStyle(VS.Color.textTertiary)
+                        }
+                    }
+                    .frame(width: 112, height: 112)
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        insightStat(value: "\(Int(410 * insightProgress)) km", label: "RANGE LEFT")
+                        insightStat(value: String(format: "%.1f", 7.4 * insightProgress), label: "L / 100 KM")
+                    }
+                    Spacer(minLength: 0)
                 }
-                HStack(spacing: 10) {
-                    VSIcon(icon: .wrench, size: 21, weight: .regular, tint: VS.Color.accent)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Next service in 1,840 km")
+                .padding(18)
+                .glassCard(elevated: true)
+
+                HStack(spacing: 12) {
+                    VSIcon(icon: .wrench, size: 20, weight: .regular, tint: VS.Color.accentInk)
+                        .frame(width: 44, height: 44)
+                        .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    VStack(alignment: .leading, spacing: 7) {
+                        Text("Oil change in 2,781 km")
                             .font(VS.TextStyle.subheadline(.semibold))
                             .foregroundStyle(VS.Color.textPrimary)
-                        Text("You’re comfortably on track")
-                            .font(VS.TextStyle.caption2())
-                            .foregroundStyle(VS.Color.textTertiary)
+                        Capsule()
+                            .fill(Color.vsInk(0.10))
+                            .frame(height: 6)
+                            .overlay(alignment: .leading) {
+                                GeometryReader { bar in
+                                    Capsule()
+                                        .fill(VS.Color.accent)
+                                        .frame(width: bar.size.width * 0.42 * insightProgress)
+                                }
+                            }
                     }
-                    Spacer()
-                    Text("NICE")
-                        .font(VS.TextStyle.caption2(.bold))
-                        .tracking(1)
-                        .foregroundStyle(VS.Color.navPill)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 6)
-                        .background(VS.Color.accent, in: Capsule())
                 }
-                .padding(16)
+                .padding(14)
                 .glassCard()
                 .offset(y: insightArrival ? 0 : 16)
                 .opacity(insightArrival ? 1 : 0)
             }
-            .padding(24)
+            .padding(20)
         }
     }
 
-    private func insightTile(icon: VSIconName, value: String, label: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VSIcon(icon: icon, size: 22, weight: .regular, tint: tint)
-            Spacer()
+    private func insightStat(value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
             Text(value)
-                .font(VS.TextStyle.title())
+                .font(VS.TextStyle.headline(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
             Text(label)
                 .font(VS.TextStyle.caption2(.bold))
                 .tracking(0.8)
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .frame(maxWidth: .infinity, minHeight: 126, alignment: .leading)
-        .padding(16)
-        .glassCard(elevated: true)
     }
 
     private func animateCurrentPage() {
@@ -303,17 +360,20 @@ struct TripPermissionsOnboardingView: View {
 
     private var permissionsPage: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 16) {
+                permissionsVisual
+                    .frame(height: 84)
+
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("ONE LAST PIT STOP")
+                    Text("ALLOW ACCESS")
                         .font(VS.TextStyle.caption2(.bold))
                         .tracking(1.5)
-                        .foregroundStyle(VS.Color.accent)
-                    Text("Make the magic\nwork.")
+                        .foregroundStyle(VS.Color.accentInk)
+                    Text("Switch on what\nmakes it work.")
                         .font(VS.TextStyle.displaySmall())
-                        .tracking(-1.1)
+                        .tracking(-1.2)
                         .foregroundStyle(VS.Color.textPrimary)
-                    Text("Switch on what you’re comfortable with. Each one has a clear job — and you stay in control.")
+                    Text("Each permission has one clear job, and you can change any of them in Settings.")
                         .font(VS.TextStyle.body())
                         .foregroundStyle(VS.Color.textSecondary)
                         .lineSpacing(4)
@@ -331,7 +391,7 @@ struct TripPermissionsOnboardingView: View {
                     permissionRow(
                         icon: .personSimpleRun,
                         title: "Motion",
-                        detail: "Knows a drive from a walk",
+                        detail: "Tells a drive from a walk",
                         state: motionControlState,
                         action: handleMotionAction
                     )
@@ -339,7 +399,7 @@ struct TripPermissionsOnboardingView: View {
                     permissionRow(
                         icon: .bell,
                         title: "Notifications",
-                        detail: "Confirms trips at the right moment",
+                        detail: "Asks you to confirm a trip",
                         state: notificationControlState,
                         action: handleNotificationAction
                     )
@@ -348,7 +408,7 @@ struct TripPermissionsOnboardingView: View {
 
                 HStack(spacing: 8) {
                     VSIcon(icon: .eye, size: 16, weight: .regular, tint: VS.Color.textTertiary)
-                    Text("No ads. No selling your movement. Change access anytime in Settings.")
+                    Text("No ads. We never sell your movement.")
                         .font(VS.TextStyle.caption2())
                         .foregroundStyle(VS.Color.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -356,8 +416,30 @@ struct TripPermissionsOnboardingView: View {
                 .padding(.horizontal, 4)
             }
             .padding(.horizontal, 22)
-            .padding(.top, 22)
+            .padding(.top, 10)
             .padding(.bottom, 20)
+        }
+    }
+
+    /// Three small jobs, one clear promise.
+    private var permissionsVisual: some View {
+        ZStack {
+            cardBackground
+            HStack(spacing: 0) {
+                ForEach(Array([VSIconName.mapPin, .personSimpleRun, .bell].enumerated()), id: \.offset) { index, icon in
+                    VSIcon(icon: icon, size: 24, weight: .fill, tint: VS.Color.accentInk)
+                                    .frame(width: 50, height: 50)
+                        .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    if index < 2 {
+                        Capsule()
+                            .fill(VS.Color.accent.opacity(0.35))
+                            .frame(height: 2)
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 8)
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
         }
     }
 
@@ -409,25 +491,58 @@ struct TripPermissionsOnboardingView: View {
         .accessibilityValue(accessibilityValue(for: state))
     }
 
+    /// Modern switch: soft white knob that glides, a check when fully on, a centred
+    /// knob when only half-allowed, and an arrow when iOS Settings has to be opened.
     private func permissionSwitch(_ state: PermissionControlState) -> some View {
-        ZStack(alignment: state == .off || state == .settings ? .leading : .trailing) {
+        let trackWidth: CGFloat = 56
+        let knob: CGFloat = 26
+        let inset: CGFloat = 3
+        let travel = trackWidth - knob - inset * 2
+        let offset: CGFloat = {
+            switch state {
+            case .on: return travel
+            case .partial: return travel / 2
+            case .off, .settings: return 0
+            }
+        }()
+        let track: Color = {
+            switch state {
+            case .on: return VS.Color.accent
+            case .partial: return VS.Color.warning
+            case .off, .settings: return Color.vsInk(0.14)
+            }
+        }()
+
+        return ZStack(alignment: .leading) {
             Capsule()
-                .fill(state == .on ? VS.Color.accent : state == .partial ? VS.Color.warning : Color.white.opacity(0.13))
-                .frame(width: 50, height: 30)
+                .fill(track)
+                .overlay(Capsule().stroke(Color.vsInk(state == .off || state == .settings ? 0.06 : 0), lineWidth: 1))
             Circle()
                 .fill(VS.Color.navPill)
-                .frame(width: 24, height: 24)
-                .padding(3)
+                .frame(width: knob, height: knob)
+                .shadow(color: .black.opacity(0.25), radius: 3, y: 1.5)
+                .overlay {
+                    switch state {
+                    case .on:
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 11, weight: .heavy))
+                            .foregroundStyle(Color.white)
+                    case .partial:
+                        Image(systemName: "location.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Color.white)
+                    case .settings:
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Color.white)
+                    case .off:
+                        EmptyView()
+                    }
+                }
+                .offset(x: inset + offset)
         }
-        .overlay {
-            if state == .partial {
-                Text("1×")
-                    .font(VS.TextStyle.artwork(8))
-                    .foregroundStyle(VS.Color.navPill)
-                    .offset(x: -9)
-            }
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.78), value: String(describing: state))
+        .frame(width: trackWidth, height: 32)
+        .animation(.spring(response: 0.32, dampingFraction: 0.74), value: String(describing: state))
     }
 
     private var bottomBar: some View {
@@ -462,10 +577,10 @@ struct TripPermissionsOnboardingView: View {
 
     private var locationDetail: String {
         switch permissions.locationStatus {
-        case .whenInUse: return "Tap again for automatic background trips"
-        case .always: return "Logs route and distance automatically"
+        case .whenInUse: return "Tap again to allow background trips"
+        case .always: return "Records your route and distance"
         case .denied, .restricted: return "Open Settings to allow access"
-        case .notDetermined: return "Logs route and distance automatically"
+        case .notDetermined: return "Records your route and distance"
         }
     }
 

@@ -3,30 +3,40 @@ import SwiftUI
 /// Design tokens mirrored 1:1 from Velocity-app (`tailwind.config.ts` + `globals.css`)
 enum VS {
     enum Color {
-        static let bgPrimary = SwiftUI.Color(hex: 0x0B0E0B)
-        static let bgSecondary = SwiftUI.Color(hex: 0x12160E)
-        static let bgTertiary = SwiftUI.Color(hex: 0x2A2F4A)
-        static let input = SwiftUI.Color(hex: 0x020206)
-        static let accent = SwiftUI.Color(hex: 0xD9FC55)
-        static let accentSecondary = SwiftUI.Color(hex: 0x5FED9A)
-        static let textPrimary = SwiftUI.Color.white
-        static let textSecondary = SwiftUI.Color(hex: 0xB8C5D6)
-        static let textTertiary = SwiftUI.Color(hex: 0x7A8A9E)
-        static let success = SwiftUI.Color(hex: 0x4ADE80)
-        static let error = SwiftUI.Color(hex: 0xF87171)
-        static let warning = SwiftUI.Color(hex: 0xFBBF24)
+        // Dark is the original palette; light is soft warm grey with white cards,
+        // the same lime as a fill, and near-black ink.
+        static let bgPrimary = SwiftUI.Color.vsDynamic(dark: 0x0B0E0B, light: 0xE9EAE6)
+        static let bgSecondary = SwiftUI.Color.vsDynamic(dark: 0x12160E, light: 0xF3F3F0)
+        static let bgTertiary = SwiftUI.Color.vsDynamic(dark: 0x2A2F4A, light: 0xDADCE4)
+        static let input = SwiftUI.Color.vsDynamic(dark: 0x020206, light: 0xFFFFFF)
+        /// Cards, panels and popovers.
+        static let surface = SwiftUI.Color.vsDynamic(dark: 0x161916, light: 0xFFFFFF)
+        static let surfaceElevated = SwiftUI.Color.vsDynamic(dark: 0x1C1C1E, light: 0xF7F7F4)
+        /// Lime as a fill (buttons, tracks, highlights). Pair with `navPill` ink on top.
+        static let accent = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0xBFD94E)
+        /// Lime as text or an icon on the page: stays lime on dark, deepens on light for contrast.
+        /// Route lines drawn over maps (lime on dark maps, deep green on light maps).
+        static let route = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x7FA82A)
+        static let routeCore = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0xF2FFC9)
+        static let accentInk = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x4B6600)
+        static let accentSecondary = SwiftUI.Color.vsDynamic(dark: 0x5FED9A, light: 0x0E7C45)
+        static let textPrimary = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0x111311)
+        static let textSecondary = SwiftUI.Color.vsDynamic(dark: 0xB8C5D6, light: 0x464E5C)
+        static let textTertiary = SwiftUI.Color.vsDynamic(dark: 0x7A8A9E, light: 0x6A7383)
+        static let success = SwiftUI.Color.vsDynamic(dark: 0x4ADE80, light: 0x15803D)
+        static let error = SwiftUI.Color.vsDynamic(dark: 0xF87171, light: 0xDC2626)
+        static let warning = SwiftUI.Color.vsDynamic(dark: 0xFBBF24, light: 0xD97706)
         static let routeEnd = SwiftUI.Color(hex: 0xFF6B4A)
+        /// Near-black ink and nav pill: the same in both modes (it sits on lime or floats as a dark pill).
         static let navPill = SwiftUI.Color(hex: 0x020206)
         static let navActive = SwiftUI.Color(hex: 0x101012)
-        /// web `bg-white/5`
-        static let metricInset = SwiftUI.Color.white.opacity(0.05)
-        /// web `border-white/10`
-        static let hairline = SwiftUI.Color.white.opacity(0.10)
-        static let hairlineStrong = SwiftUI.Color.white.opacity(0.14)
-        static let sheen = SwiftUI.Color.white.opacity(0.08)
-        static let divider = SwiftUI.Color.white.opacity(0.08)
-        static let chip = SwiftUI.Color.white.opacity(0.06)
-        static let controlDisabled = SwiftUI.Color.white.opacity(0.04)
+        static let metricInset = SwiftUI.Color.vsInk(0.05)
+        static let hairline = SwiftUI.Color.vsInk(0.10)
+        static let hairlineStrong = SwiftUI.Color.vsInk(0.14)
+        static let sheen = SwiftUI.Color.vsInk(0.08)
+        static let divider = SwiftUI.Color.vsInk(0.08)
+        static let chip = SwiftUI.Color.vsInk(0.06)
+        static let controlDisabled = SwiftUI.Color.vsInk(0.04)
     }
 
     enum Radius {
@@ -101,6 +111,39 @@ enum VS {
 }
 
 extension Color {
+    /// A colour that resolves per appearance, so every screen follows Light / Dark.
+    static func vsDynamic(dark: UInt, light: UInt) -> Color {
+        Color(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .light ? light : dark
+            return UIColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1
+            )
+        })
+    }
+
+    /// Frosted chrome floating over maps: smoked glass in dark, milky white in light.
+    static var vsMapChrome: Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .light
+            ? UIColor.white.withAlphaComponent(0.72) : UIColor.black.withAlphaComponent(0.42) })
+    }
+
+    /// Soft card shadow in light mode only.
+    static var vsShadow: Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor.black.withAlphaComponent(0.07) : .clear })
+    }
+
+    /// Ink for dividers, outlines and faint fills: white-on-dark, black-on-light.
+    static func vsInk(_ opacity: Double) -> Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .light
+                ? UIColor.black.withAlphaComponent(min(1, opacity * 0.8))
+                : UIColor.white.withAlphaComponent(opacity)
+        })
+    }
+
     init(hex: UInt, alpha: Double = 1.0) {
         self.init(
             .sRGB,
@@ -119,7 +162,9 @@ struct GlassCard: ViewModifier {
     var bordered: Bool = false
 
     private var fill: Color {
-        elevated ? Color(hex: 0x1C1C1E) : Color(hex: 0x161618)
+        elevated
+            ? Color.vsDynamic(dark: 0x1C1C1E, light: 0xFFFFFF)
+            : Color.vsDynamic(dark: 0x161618, light: 0xF8F8F5)
     }
 
     func body(content: Content) -> some View {
@@ -127,6 +172,7 @@ struct GlassCard: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(fill)
+                    .shadow(color: Color.vsShadow, radius: 14, y: 5)
             )
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
@@ -162,7 +208,7 @@ struct VSInputField: ViewModifier {
             .overlay(
                 RoundedRectangle(cornerRadius: VS.Radius.input, style: .continuous)
                     .strokeBorder(
-                        focused ? VS.Color.accent : Color.white.opacity(0.08),
+                        focused ? VS.Color.accentInk : Color.vsInk(0.08),
                         lineWidth: focused ? 1.5 : 1
                     )
             )
@@ -218,7 +264,7 @@ struct VSToggleStyle: ToggleStyle {
     private func toggleTrack(isOn: Bool) -> some View {
         ZStack(alignment: isOn ? .trailing : .leading) {
             Capsule(style: .continuous)
-                .fill(isOn ? VS.Color.accent : Color.white.opacity(0.14))
+                .fill(isOn ? VS.Color.accent : Color.vsInk(0.14))
                 .frame(width: 52, height: 32)
                 .overlay(
                     Capsule(style: .continuous)
@@ -355,7 +401,7 @@ extension View {
         readableWidth(allowsWide ? .infinity : VS.Layout.readableWidth)
             // Wide screens (Duo unfolded) open sheets centred, iOS-style; phones unchanged.
             .modifier(CenteredSheetSizing(large: allowsWide))
-            .presentationBackground(Color(hex: 0x0B0E0B))
+            .presentationBackground(VS.Color.bgPrimary)
             .presentationCornerRadius(VS.Radius.sheet)
             .presentationDragIndicator(.visible)
     }

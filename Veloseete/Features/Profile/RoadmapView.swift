@@ -382,7 +382,7 @@ struct RoadmapView: View {
                                     .foregroundStyle(VS.Color.textPrimary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color(hex: 0x1C1C1E), in: Capsule())
+                                    .background(VS.Color.surfaceElevated, in: Capsule())
                             }
                             .buttonStyle(.plain)
                         }
@@ -547,7 +547,7 @@ struct RoadmapView: View {
                         if status == .released, let releasedAt = item.releasedAt {
                             Text("Shipped \(releasedAt.formatted(date: .abbreviated, time: .omitted))")
                                 .font(VS.TextStyle.caption2(.medium))
-                                .foregroundStyle(VS.Color.accent)
+                                .foregroundStyle(VS.Color.accentInk)
                         }
                     }
                     Spacer(minLength: 8)

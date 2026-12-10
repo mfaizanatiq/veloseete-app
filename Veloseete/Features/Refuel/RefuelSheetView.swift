@@ -113,7 +113,7 @@ struct RefuelSheetView: View {
                     if carPlayDraft != nil {
                         Label("From CarPlay", systemImage: "car.side.fill")
                             .font(VS.TextStyle.footnote(.semibold))
-                            .foregroundStyle(VS.Color.accent)
+                            .foregroundStyle(VS.Color.accentInk)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -248,7 +248,7 @@ struct RefuelSheetView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "mappin.and.ellipse")
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                 Text("Station")
                     .font(VS.TextStyle.caption(.medium))
                     .foregroundStyle(VS.Color.textTertiary)
@@ -283,7 +283,7 @@ struct RefuelSheetView: View {
                         Task { await resolveStation(forceRefresh: true) }
                     }
                     .font(VS.TextStyle.caption(.semibold))
-                    .foregroundStyle(VS.Color.accent)
+                    .foregroundStyle(VS.Color.accentInk)
                 }
             }
 
@@ -316,7 +316,7 @@ struct RefuelSheetView: View {
                     Label("Map", systemImage: "map")
                         .font(VS.TextStyle.footnote(.semibold))
                 }
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
 
                 Spacer(minLength: 0)
             }
@@ -372,7 +372,7 @@ struct RefuelSheetView: View {
                 if let estimate {
                     Text("~" + String(format: "%.0f", estimate.estimatedKm))
                         .font(VS.TextStyle.caption2(.semibold))
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                 }
             }
 

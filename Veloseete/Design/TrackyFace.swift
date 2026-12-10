@@ -108,7 +108,7 @@ struct TrackyInlineMoodRow: View {
                     .frame(width: 42, height: 42)
                 Text(mood.label)
                     .font(VS.TextStyle.caption2(isSelected ? .bold : .medium))
-                    .foregroundStyle(isSelected ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(isSelected ? VS.Color.accentInk : VS.Color.textTertiary)
             }
             .padding(.vertical, 4)
             .padding(.horizontal, 2)
@@ -300,7 +300,7 @@ private struct TrackyMoodDrawer: View {
 
                 Text(mood.label)
                     .font(VS.TextStyle.caption2(isSelected ? .bold : .medium))
-                    .foregroundStyle(isSelected ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(isSelected ? VS.Color.accentInk : VS.Color.textTertiary)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -428,14 +428,14 @@ struct TrackyFace: View {
 
     private var discFill: Color {
         switch mood {
-        case .locked: return Color.white.opacity(0.04)
+        case .locked: return Color.vsInk(0.04)
         case .proud: return VS.Color.accent.opacity(0.16)
         case .chill: return VS.Color.accentSecondary.opacity(0.14)
         case .fueled: return VS.Color.accent.opacity(0.12)
-        case .focused: return Color.white.opacity(0.06)
+        case .focused: return Color.vsInk(0.06)
         case .night: return Color(hex: 0x12160E)
         case .dawn: return VS.Color.accent.opacity(0.10)
-        case .grit: return Color.white.opacity(0.05)
+        case .grit: return Color.vsInk(0.05)
         case .legend: return VS.Color.accent.opacity(0.22)
         case .cozy: return VS.Color.accentSecondary.opacity(0.10)
         }
@@ -446,7 +446,7 @@ struct TrackyFace: View {
         case .locked: return VS.Color.hairline
         case .legend, .proud, .fueled: return VS.Color.accent.opacity(0.85)
         case .chill, .cozy: return VS.Color.accentSecondary.opacity(0.7)
-        case .night: return Color.white.opacity(0.14)
+        case .night: return Color.vsInk(0.14)
         default: return VS.Color.hairlineStrong
         }
     }

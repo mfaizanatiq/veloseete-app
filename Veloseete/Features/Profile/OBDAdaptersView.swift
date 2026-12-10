@@ -40,7 +40,7 @@ struct OBDAdaptersView: View {
                     Label {
                         Text("Add an adapter").foregroundStyle(VS.Color.textPrimary)
                     } icon: {
-                        VSIcon(icon: .plusCircle, size: 20, weight: .regular, tint: VS.Color.accent)
+                        VSIcon(icon: .plusCircle, size: 20, weight: .regular, tint: VS.Color.accentInk)
                     }
                 }
             } footer: {
@@ -75,7 +75,7 @@ struct OBDAdaptersView: View {
                     .foregroundStyle(isActive && obd.link == .ready ? VS.Color.success : VS.Color.textTertiary)
             }
         } icon: {
-            VSIcon(icon: .gauge, size: 20, weight: .regular, tint: VS.Color.accent)
+            VSIcon(icon: .gauge, size: 20, weight: .regular, tint: VS.Color.accentInk)
         }
     }
 

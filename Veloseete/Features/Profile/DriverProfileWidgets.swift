@@ -23,7 +23,7 @@ struct DriverIdentityCard: View {
                 HStack {
                     Text(sinceLabel)
                         .font(VS.TextStyle.label())
-                        .foregroundStyle(VS.Color.accent)
+                        .foregroundStyle(VS.Color.accentInk)
                     Spacer(minLength: 8)
                     Text("VELOSEETE")
                         .font(VS.TextStyle.label())
@@ -58,7 +58,7 @@ struct DriverIdentityCard: View {
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(VS.Color.textSecondary)
                             .frame(width: 32, height: 32)
-                            .background(Color.white.opacity(0.06), in: Circle())
+                            .background(Color.vsInk(0.06), in: Circle())
                     }
                     .buttonStyle(ScaleButtonStyle())
                     .accessibilityLabel("Share driver card")
@@ -203,7 +203,7 @@ struct DriverRhythmCard: View {
 
     private func color(for level: Int) -> Color {
         switch level {
-        case 0: return Color.white.opacity(0.06)
+        case 0: return Color.vsInk(0.06)
         case 1: return VS.Color.accent.opacity(0.28)
         case 2: return VS.Color.accent.opacity(0.5)
         case 3: return VS.Color.accent.opacity(0.75)
@@ -289,7 +289,7 @@ struct DriverLast30Card: View {
                 if let trend {
                     Text(trend.text)
                         .font(VS.TextStyle.caption(.semibold))
-                        .foregroundStyle(trend.up ? VS.Color.accent : VS.Color.textSecondary)
+                        .foregroundStyle(trend.up ? VS.Color.accentInk : VS.Color.textSecondary)
                 }
             }
             .padding(VS.Spacing.card)
@@ -313,7 +313,7 @@ struct DriverLast30Card: View {
         HStack(spacing: 14) {
             Image(systemName: "moon.zzz.fill")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(VS.Color.accent)
+                .foregroundStyle(VS.Color.accentInk)
                 .frame(width: 44, height: 44)
                 .background(VS.Color.accent.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 3) {
@@ -427,7 +427,7 @@ struct DriverHoursCard: View {
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(0..<24, id: \.self) { hour in
                     Capsule()
-                        .fill(hour == peakHour ? VS.Color.accent : Color.white.opacity(hourCounts[hour] > 0 ? 0.28 : 0.08))
+                        .fill(hour == peakHour ? VS.Color.accent : Color.vsInk(hourCounts[hour] > 0 ? 0.28 : 0.08))
                         .frame(height: max(4, 64 * CGFloat(hourCounts[hour]) / CGFloat(peak)))
                         .frame(maxWidth: .infinity)
                 }

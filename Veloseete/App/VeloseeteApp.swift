@@ -49,6 +49,7 @@ struct VeloseeteApp: App {
     @StateObject private var tripPermissions = TripPermissionsManager()
     @StateObject private var tripPermissionsStore = TripPermissionsStore.shared
     @StateObject private var profileAvatarStore = ProfileAvatarStore.shared
+    @StateObject private var appearance = AppearanceStore.shared
     @StateObject private var vehiclePhotoStore = VehiclePhotoStore.shared
     private let tripRecorder = TripRecordingService.shared
     @StateObject private var splash = SplashCoordinator.shared
@@ -124,8 +125,9 @@ struct VeloseeteApp: App {
             .environmentObject(profileAvatarStore)
             .environmentObject(vehiclePhotoStore)
             .environmentObject(tripRecorder)
-            .preferredColorScheme(.dark)
-            .tint(VS.Color.accent)
+            .environmentObject(appearance)
+            .preferredColorScheme(appearance.mode.colorScheme)
+            .tint(VS.Color.accentInk)
             .toggleStyle(.veloseete)
             .onOpenURL { url in
                 // Live Activity / widget taps carry a veloseete:// link — skip the greeting.
@@ -216,17 +218,17 @@ struct VeloseeteApp: App {
         nav.configureWithOpaqueBackground()
         nav.backgroundColor = UIColor(VS.Color.bgPrimary)
         nav.titleTextAttributes = [
-            .foregroundColor: UIColor.white,
+            .foregroundColor: UIColor(VS.Color.textPrimary),
             .font: UIFont(name: "SpaceGrotesk-SemiBold", size: 17) ?? .systemFont(ofSize: 17, weight: .semibold)
         ]
         nav.largeTitleTextAttributes = [
-            .foregroundColor: UIColor.white,
+            .foregroundColor: UIColor(VS.Color.textPrimary),
             .font: UIFont(name: "SpaceGrotesk-Bold", size: 28) ?? .systemFont(ofSize: 28, weight: .bold)
         ]
         UINavigationBar.appearance().standardAppearance = nav
         UINavigationBar.appearance().scrollEdgeAppearance = nav
         UINavigationBar.appearance().compactAppearance = nav
-        UINavigationBar.appearance().tintColor = UIColor(VS.Color.accent)
+        UINavigationBar.appearance().tintColor = UIColor(VS.Color.accentInk)
 
         let tab = UITabBarAppearance()
         tab.configureWithOpaqueBackground()

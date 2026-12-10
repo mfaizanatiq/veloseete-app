@@ -588,7 +588,7 @@ struct VehicleMarkPickerCell: View {
 
                 Text(style.label)
                     .font(VS.TextStyle.tag(selected ? .bold : .semibold))
-                    .foregroundStyle(selected ? VS.Color.accent : VS.Color.textTertiary)
+                    .foregroundStyle(selected ? VS.Color.accentInk : VS.Color.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
@@ -691,7 +691,7 @@ struct VehiclePaintSwatchRow: View {
 
                             Text(color.label)
                                 .font(VS.TextStyle.caption2(paint == color ? .bold : .medium))
-                                .foregroundStyle(paint == color ? VS.Color.accent : VS.Color.textTertiary)
+                                .foregroundStyle(paint == color ? VS.Color.accentInk : VS.Color.textTertiary)
                                 .lineLimit(1)
                         }
                         .frame(width: 52)
