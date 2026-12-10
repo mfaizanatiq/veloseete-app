@@ -118,6 +118,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Veloseete uses Bluetooth only to connect to an OBD adapter you add, so it can read what your car reports, like fuel level.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Veloseete uses background location only to detect drives and record trip distance while auto-tracking is on. Fuel and service reminders use your fill and service logs, not continuous location.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

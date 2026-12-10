@@ -608,6 +608,8 @@ final class TripRecordingService: NSObject, ObservableObject {
         }
         UserDefaults.standard.removeObject(forKey: Keys.legacyPendingSaves)
         UserDefaults.standard.removeObject(forKey: Keys.legacyAutoTracking)
+        OBDService.shared.disconnect()
+        OBDAdapterStore.shared.removeAll()
         pendingSaves = []
         boundUserId = nil
         tearDownSessionHardware(clearAutoTracking: true)

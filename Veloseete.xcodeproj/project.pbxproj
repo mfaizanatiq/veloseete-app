@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		032D4284B7BD9687B15C3C1B /* TripTrackingLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31F93D6D540FE26880482CD8 /* TripTrackingLogicTests.swift */; };
+		04EBD9A243B77D23413D0AF4 /* OBDProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7120602273D8796FB0EEB1 /* OBDProtocolTests.swift */; };
 		079FC39809544E13995E6790 /* VehicleMakePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227195C40E3CD106F2343B03 /* VehicleMakePicker.swift */; };
 		08DFE3397E7CE2D442F38B41 /* FirestoreRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB688049B7786554F370E64 /* FirestoreRepository.swift */; };
 		0A22220FE162A567473FBF24 /* LiveDriveIntelligenceLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3738A185CBBEAC71B33BB6C7 /* LiveDriveIntelligenceLogicTests.swift */; };
@@ -57,6 +58,7 @@
 		78DD9B99B5AF7D8BA6A26C8A /* FillDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1517975FF0ABFA3F7F78C537 /* FillDetailSheet.swift */; };
 		7D81E4254FFA8EA871AFE283 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A841A5CDE6FCD29E2406755 /* CarPlaySceneDelegate.swift */; };
 		7E5D0FC0B2ADC68A97F1D314 /* DriverProfileSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E74B435B6B31F9F6754E57D /* DriverProfileSnapshotTests.swift */; };
+		7F2CC478466C67158179982D /* OBDAdaptersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C06410D6C15FB17AEED665A1 /* OBDAdaptersView.swift */; };
 		81B2F8DA22FF3F54A9CFC19B /* FirebaseBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = E107223D7E9322440515BAFE /* FirebaseBootstrap.swift */; };
 		8321F25A2142052560612E17 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1C0C7E4ABAB5F441BB129D0D /* Inter-Medium.ttf */; };
 		865DCF7E2300E32CFE578E0E /* TripTrackingLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FEB5FAA114A73357C89CC1 /* TripTrackingLogic.swift */; };
@@ -66,6 +68,7 @@
 		9A302C9F574D60096305307C /* TripShareComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73208BD3A2A07DF47970B267 /* TripShareComposer.swift */; };
 		A190EB6572A02389EDA2EDCD /* VeloseeteTripWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DF837A0683DA1E47EF9113EE /* VeloseeteTripWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A60272E8E5614BF61717265F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9431519E24928BF21DD4BA7B /* Assets.xcassets */; };
+		A7E26FEC314B6126379A6E27 /* OBDProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE9EF773070D63EBC126879 /* OBDProtocol.swift */; };
 		AA46164EC2F563556FDD6A56 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 026A916CAAD55EE59AF0F9FC /* GoogleSignIn */; };
 		AB69738B2377CB8010930622 /* VSIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BEBBFE3A0702FEF839CEEE5 /* VSIcon.swift */; };
 		AC24231325EF9C9C5C9934B4 /* TripConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95622FAF7EEA68AF70574E03 /* TripConfirmSheet.swift */; };
@@ -74,6 +77,7 @@
 		B2087845661D9A51BAA89858 /* MapHeroPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1886D7A2ADAAE540885798 /* MapHeroPreview.swift */; };
 		B3763817EE58A8BABBD8B09F /* DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032D9685E63E087090A2889A /* DataStore.swift */; };
 		B54A52B0BE07BAC01A98668D /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF78BFABE392DBE393254431 /* Metrics.swift */; };
+		B941FC0FD9B1CF5D7ED55D3D /* OBDAdapterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7856ADA574B1C9C67ECCF5 /* OBDAdapterStore.swift */; };
 		B9946E6F3E02D0569834A8B3 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 25779393F0C64BD8E81DFD77 /* Inter-Bold.ttf */; };
 		BC566CBB50ED4FC839E3301F /* BottomNavChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1455C6E27E977E53DE7B98E6 /* BottomNavChrome.swift */; };
 		C574241F282E2160DC43696C /* DriverProfileWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F44383A6F29D4686EA54F1 /* DriverProfileWidgets.swift */; };
@@ -89,6 +93,7 @@
 		D3ACFEA3AC1F764050827073 /* LiveDriveIntelligenceLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15486DA82503376B630BFC3E /* LiveDriveIntelligenceLogic.swift */; };
 		D8A7437382F5D240695CA4D7 /* DriverProfileChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC0CC4FE1869EDDDB7A4ECA8 /* DriverProfileChrome.swift */; };
 		DA5FFCBB52810A5D3BAB22CD /* VehicleLearningModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8602C30F0FCDD1F45331D7B7 /* VehicleLearningModel.swift */; };
+		DC7731594BC9DF093B81D608 /* OBDService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDEBDEE5B453538AC88C648E /* OBDService.swift */; };
 		DDDCD0FB8C3689F42630DC4E /* VehicleLearningModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFBC4CDA302BB9A135469D07 /* VehicleLearningModelTests.swift */; };
 		DF02674D948FF98FCAF64A28 /* VehicleMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3FDF18656D6A596D783A1C /* VehicleMark.swift */; };
 		E379326E18B4EF78ABE883BE /* VehicleInsightScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB94189745321CC429BA8CA8 /* VehicleInsightScheduler.swift */; };
@@ -178,6 +183,7 @@
 		656AE8B9B37E6F12D91C286A /* EfficiencyUnitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EfficiencyUnitStore.swift; sourceTree = "<group>"; };
 		6A841A5CDE6FCD29E2406755 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		6AE3583B73D96135FD5FFF99 /* VehicleLearningStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleLearningStore.swift; sourceTree = "<group>"; };
+		6AE9EF773070D63EBC126879 /* OBDProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDProtocol.swift; sourceTree = "<group>"; };
 		6C5F335DEF9B24B466266874 /* AsyncTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncTimeout.swift; sourceTree = "<group>"; };
 		6D1A3E4EE9B0BEB713B1D5B0 /* TripPermissionsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPermissionsStore.swift; sourceTree = "<group>"; };
 		73208BD3A2A07DF47970B267 /* TripShareComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripShareComposer.swift; sourceTree = "<group>"; };
@@ -205,9 +211,13 @@
 		B70FF38C17A056E74CA59B04 /* TripRecordingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripRecordingService.swift; sourceTree = "<group>"; };
 		BB94189745321CC429BA8CA8 /* VehicleInsightScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleInsightScheduler.swift; sourceTree = "<group>"; };
 		BC3C5B11275DF14EECD2B6EE /* VeloseeteHomeWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VeloseeteHomeWidgets.swift; sourceTree = "<group>"; };
+		BE7120602273D8796FB0EEB1 /* OBDProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDProtocolTests.swift; sourceTree = "<group>"; };
+		BE7856ADA574B1C9C67ECCF5 /* OBDAdapterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDAdapterStore.swift; sourceTree = "<group>"; };
+		C06410D6C15FB17AEED665A1 /* OBDAdaptersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDAdaptersView.swift; sourceTree = "<group>"; };
 		C0CEE0CC155F7888097ABDE5 /* EfficiencyUnitToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EfficiencyUnitToggle.swift; sourceTree = "<group>"; };
 		C4215F0FDD30582861414A9E /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		CAB93337EF3889E8516FA493 /* TripLiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLiveActivityController.swift; sourceTree = "<group>"; };
+		CDEBDEE5B453538AC88C648E /* OBDService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDService.swift; sourceTree = "<group>"; };
 		CE1ACA070AE2903AA4C91726 /* DriverProfileSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverProfileSnapshot.swift; sourceTree = "<group>"; };
 		CE380E91E0F721685A913B2D /* TripPermissionsOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPermissionsOnboardingView.swift; sourceTree = "<group>"; };
 		CECB87EF1C2524122779C0BC /* FuelHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelHistoryView.swift; sourceTree = "<group>"; };
@@ -280,6 +290,7 @@
 				2EA9791C5548E1A003AFAFA4 /* Auth */,
 				DC44BF1EF560ADE6DAED8D86 /* Firestore */,
 				6DE536E1030510F9AA2EB906 /* Insights */,
+				F3C77A3C0F76C2711F2EB56A /* OBD */,
 				BA40ADAC08BE1F749BDD2984 /* Permissions */,
 				761CE7D67BD5901C6645859E /* Trips */,
 			);
@@ -343,6 +354,7 @@
 				7F37175C7C18F5DCAA6D8C27 /* EfficiencyFormatTests.swift */,
 				114D27CF2B0E982F09BBDB4B /* FillIntervalDistanceTests.swift */,
 				3738A185CBBEAC71B33BB6C7 /* LiveDriveIntelligenceLogicTests.swift */,
+				BE7120602273D8796FB0EEB1 /* OBDProtocolTests.swift */,
 				31F93D6D540FE26880482CD8 /* TripTrackingLogicTests.swift */,
 				020629CBE43E82356A644590 /* TripTrackingStressTests.swift */,
 				AFBC4CDA302BB9A135469D07 /* VehicleLearningModelTests.swift */,
@@ -473,6 +485,7 @@
 			children = (
 				CE1ACA070AE2903AA4C91726 /* DriverProfileSnapshot.swift */,
 				A6F44383A6F29D4686EA54F1 /* DriverProfileWidgets.swift */,
+				C06410D6C15FB17AEED665A1 /* OBDAdaptersView.swift */,
 				F909F8428467D2FCCFA1BECC /* RoadmapView.swift */,
 			);
 			path = Profile;
@@ -558,6 +571,16 @@
 				1D6A64AC85316ED1FB1F193A /* AuthView.swift */,
 			);
 			path = Auth;
+			sourceTree = "<group>";
+		};
+		F3C77A3C0F76C2711F2EB56A /* OBD */ = {
+			isa = PBXGroup;
+			children = (
+				BE7856ADA574B1C9C67ECCF5 /* OBDAdapterStore.swift */,
+				6AE9EF773070D63EBC126879 /* OBDProtocol.swift */,
+				CDEBDEE5B453538AC88C648E /* OBDService.swift */,
+			);
+			path = OBD;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -763,6 +786,10 @@
 				B2087845661D9A51BAA89858 /* MapHeroPreview.swift in Sources */,
 				B54A52B0BE07BAC01A98668D /* Metrics.swift in Sources */,
 				77BDCB559F4E40817A499C77 /* Models.swift in Sources */,
+				B941FC0FD9B1CF5D7ED55D3D /* OBDAdapterStore.swift in Sources */,
+				7F2CC478466C67158179982D /* OBDAdaptersView.swift in Sources */,
+				A7E26FEC314B6126379A6E27 /* OBDProtocol.swift in Sources */,
+				DC7731594BC9DF093B81D608 /* OBDService.swift in Sources */,
 				CC33A2933F17EFC8670593CB /* ProductShotsPreview.swift in Sources */,
 				7501512F21A76B272AE85F51 /* RefuelSheetView.swift in Sources */,
 				227B734C66FBE4FC57266372 /* RoadmapView.swift in Sources */,
@@ -820,6 +847,7 @@
 				6E09CF48C9D87661295B9013 /* EfficiencyFormatTests.swift in Sources */,
 				FAB5471E7AE9ADBFD854F6E4 /* FillIntervalDistanceTests.swift in Sources */,
 				0A22220FE162A567473FBF24 /* LiveDriveIntelligenceLogicTests.swift in Sources */,
+				04EBD9A243B77D23413D0AF4 /* OBDProtocolTests.swift in Sources */,
 				032D4284B7BD9687B15C3C1B /* TripTrackingLogicTests.swift in Sources */,
 				C9ACFF4D49EC096289E347E2 /* TripTrackingStressTests.swift in Sources */,
 				DDDCD0FB8C3689F42630DC4E /* VehicleLearningModelTests.swift in Sources */,

@@ -2953,6 +2953,20 @@ struct ProfileView: View {
                 .listRowBackground(VS.Color.bgSecondary)
 
                 Section("App setup") {
+                    NavigationLink {
+                        OBDAdaptersView()
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("OBD adapters").foregroundStyle(VS.Color.textPrimary)
+                                Text("Pair a Bluetooth adapter and see what your car reports")
+                                    .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
+                            }
+                        } icon: {
+                            VSIcon(icon: .gauge, size: 20, weight: .regular, tint: VS.Color.accent)
+                        }
+                    }
+
                     Button {
                         showPermissionManager = true
                     } label: {
