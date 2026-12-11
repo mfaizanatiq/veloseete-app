@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01498EEC5F3BA942FEEB0104 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51AC998DB645CA4B0431958F /* WhatsNew.swift */; };
 		032D4284B7BD9687B15C3C1B /* TripTrackingLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31F93D6D540FE26880482CD8 /* TripTrackingLogicTests.swift */; };
 		04EBD9A243B77D23413D0AF4 /* OBDProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7120602273D8796FB0EEB1 /* OBDProtocolTests.swift */; };
 		079FC39809544E13995E6790 /* VehicleMakePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 227195C40E3CD106F2343B03 /* VehicleMakePicker.swift */; };
@@ -110,6 +111,7 @@
 		FA6CD48D854869A3C4AFAEAF /* SpaceGrotesk-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A48B0482DD6A45AD9A4C48D5 /* SpaceGrotesk-Regular.ttf */; };
 		FAA097877C34864C14669E4D /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222F2B40313306BAE406CD4B /* DashboardView.swift */; };
 		FAB5471E7AE9ADBFD854F6E4 /* FillIntervalDistanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 114D27CF2B0E982F09BBDB4B /* FillIntervalDistanceTests.swift */; };
+		FAE309ED76A9E50CCA373CE6 /* WhatsNewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9030B33D52281A970B3851E7 /* WhatsNewViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -176,6 +178,7 @@
 		47941062B8D8215873778B2C /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		4E2D03F5821346DD9CB163CB /* RefuelSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefuelSheetView.swift; sourceTree = "<group>"; };
 		50AD3F71588767E33C7983BD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		51AC998DB645CA4B0431958F /* WhatsNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNew.swift; sourceTree = "<group>"; };
 		54F58D6F141189CF7CC4F41B /* FirstVehicleOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstVehicleOnboardingView.swift; sourceTree = "<group>"; };
 		5BEBBFE3A0702FEF839CEEE5 /* VSIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VSIcon.swift; sourceTree = "<group>"; };
 		5C1886D7A2ADAAE540885798 /* MapHeroPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapHeroPreview.swift; sourceTree = "<group>"; };
@@ -196,6 +199,7 @@
 		873D378B91DBE12238CE4761 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
 		8B9AF387A39FE0EF0C2CA016 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8CCCB0D552ADF2C858E7B307 /* Media */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Media; path = Veloseete/Resources/Media; sourceTree = SOURCE_ROOT; };
+		9030B33D52281A970B3851E7 /* WhatsNewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViews.swift; sourceTree = "<group>"; };
 		9074F5196829543CFFCFC28C /* StationLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationLookup.swift; sourceTree = "<group>"; };
 		9431519E24928BF21DD4BA7B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		95622FAF7EEA68AF70574E03 /* TripConfirmSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripConfirmSheet.swift; sourceTree = "<group>"; };
@@ -300,6 +304,15 @@
 			path = Services;
 			sourceTree = "<group>";
 		};
+		25BC1DDBB905BE7E6E3576F9 /* WhatsNew */ = {
+			isa = PBXGroup;
+			children = (
+				51AC998DB645CA4B0431958F /* WhatsNew.swift */,
+				9030B33D52281A970B3851E7 /* WhatsNewViews.swift */,
+			);
+			path = WhatsNew;
+			sourceTree = "<group>";
+		};
 		2EA9791C5548E1A003AFAFA4 /* Auth */ = {
 			isa = PBXGroup;
 			children = (
@@ -345,6 +358,7 @@
 				9676E619C96D4AD1235B5877 /* Root */,
 				D1FF1E8528D395984C9E2EED /* Splash */,
 				B15330384B4EF5F64B074ECA /* Trips */,
+				25BC1DDBB905BE7E6E3576F9 /* WhatsNew */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -832,6 +846,8 @@
 				079FC39809544E13995E6790 /* VehicleMakePicker.swift in Sources */,
 				DF02674D948FF98FCAF64A28 /* VehicleMark.swift in Sources */,
 				33EF7235CAC444208BD0316C /* VeloseeteApp.swift in Sources */,
+				01498EEC5F3BA942FEEB0104 /* WhatsNew.swift in Sources */,
+				FAE309ED76A9E50CCA373CE6 /* WhatsNewViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

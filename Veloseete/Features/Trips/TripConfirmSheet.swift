@@ -414,6 +414,8 @@ private struct PendingTripRouteMap: View {
         Map(position: $position, interactionModes: []) {
             if coordinates.count >= 2 {
                 MapPolyline(coordinates: framed)
+                    .stroke(VS.Color.routeCasing, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: framed)
                     .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
 

@@ -50,6 +50,8 @@ final class TripPermissionsStore: ObservableObject {
     }
 
     func complete() {
+        // Someone who has just been through onboarding doesn't need today's features announced.
+        WhatsNew.markAllSeen()
         guard let userId = boundUserId else {
             hasCompletedOnboarding = true
             return

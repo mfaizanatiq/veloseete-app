@@ -115,6 +115,10 @@ final class AuthService: ObservableObject {
         return Self.sha256(nonce)
     }
 
+    /// The latest Apple authorization code from this session. Apple requires apps that offer Sign in with Apple
+    /// to revoke its token when the account is deleted (App Review 5.1.1(v)); this is what revoking needs.
+    private var appleAuthorizationCode: String?
+
     func completeAppleSignIn(authorization: ASAuthorization, linking: Bool = false) async throws {
         try await runAuth {
             guard
@@ -124,6 +128,9 @@ final class AuthService: ObservableObject {
                 let nonce = currentNonce
             else {
                 throw AuthServiceError.invalidAppleCredential
+            }
+            if let codeData = apple.authorizationCode, let code = String(data: codeData, encoding: .utf8) {
+                appleAuthorizationCode = code
             }
 
             let credential = OAuthProvider.appleCredential(
@@ -261,6 +268,13 @@ final class AuthService: ObservableObject {
         try await ensureRecentLoginForSensitiveAction(user)
 
         try await FirestoreRepository.shared.deleteAllUserData(userId: uid)
+
+        // Sign in with Apple: revoke the token so the app disappears from the user's Apple ID settings.
+        if let code = appleAuthorizationCode,
+           user.providerData.contains(where: { $0.providerID == AuthProviderKind.apple.rawValue }) {
+            try? await Auth.auth().revokeToken(withAuthorizationCode: code)
+        }
+        appleAuthorizationCode = nil
 
         try? ProfileAvatarStore.shared.remove(userId: uid)
         VehiclePhotoStore.shared.removeAll()

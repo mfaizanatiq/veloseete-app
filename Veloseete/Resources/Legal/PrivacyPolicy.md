@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** 16 August 2026
+**Last updated:** 11 December 2026
 
 Veloseete (“we”, “the app”) helps you track vehicles, fuel, service, and drives. This policy explains what we collect and why.
 
@@ -10,6 +10,7 @@ Veloseete (“we”, “the app”) helps you track vehicles, fuel, service, and
 - **Vehicle & logs:** vehicles you add, odometer readings, fuel fills (including optional station), service records, and drive routes/stats you save.
 - **Feedback:** product feedback, feature requests, and roadmap votes you submit in the app.
 - **Location & motion:** used to detect drives, draw routes, estimate odometer, and optionally tag a nearby petrol station. Background location is used only when trip auto-tracking is enabled. Fuel and service reminders are based on your fill and service logs (and saved trip distance for range estimates), not continuous background location by itself.
+- **Bluetooth (OBD adapters):** if you add an OBD adapter, Veloseete uses Bluetooth to connect to it and read what your car reports (for example fuel level). Adapter details and readings stay on this iPhone; they are not uploaded to our servers.
 - **Device storage:** profile and vehicle photos you choose to save on this iPhone; local preferences; pending trip drafts; home-screen widget snapshots via the App Group (including a short recent-route preview, typically up to about 40 points, kept on-device for widgets).
 - **Notifications:** local reminders for trip status, pending drive review, and predicted fuel/service windows (when you allow notifications).
 
@@ -53,7 +54,7 @@ You can also revoke location, motion, notification, and photo access in iOS Sett
 
 Questions about privacy: email **m.faizan.atiq@icloud.com**.
 
-Public copy: [https://mfaizanatiq.github.io/Veloseete-iOS/privacy/](https://mfaizanatiq.github.io/Veloseete-iOS/privacy/)
+Public copy: [https://mfaizanatiq.github.io/veloseete-app/privacy/](https://mfaizanatiq.github.io/veloseete-app/privacy/)
 
 ## Changes
 

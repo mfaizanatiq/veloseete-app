@@ -4,8 +4,8 @@ Static Privacy Policy and Terms for App Store Connect.
 
 ## URLs (after Pages is enabled)
 
-- Privacy: https://mfaizanatiq.github.io/Veloseete-iOS/privacy/
-- Terms: https://mfaizanatiq.github.io/Veloseete-iOS/terms/
+- Privacy: https://mfaizanatiq.github.io/veloseete-app/privacy/
+- Terms: https://mfaizanatiq.github.io/veloseete-app/terms/
 - Support: m.faizan.atiq@icloud.com
 
 ## Enable GitHub Pages

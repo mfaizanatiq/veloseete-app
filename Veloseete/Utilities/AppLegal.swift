@@ -5,8 +5,8 @@ import SwiftUI
 enum AppLegal {
     /// GitHub Pages (enable Pages → Deploy from branch → `/docs` on `main`).
     /// Swap to https://veloseete.com/... when the marketing site is live.
-    static let privacyPolicyURL = URL(string: "https://mfaizanatiq.github.io/Veloseete-iOS/privacy/")!
-    static let termsOfUseURL = URL(string: "https://mfaizanatiq.github.io/Veloseete-iOS/terms/")!
+    static let privacyPolicyURL = URL(string: "https://mfaizanatiq.github.io/veloseete-app/privacy/")!
+    static let termsOfUseURL = URL(string: "https://mfaizanatiq.github.io/veloseete-app/terms/")!
 
     /// App Store / privacy contact. Change here when you add a dedicated support inbox.
     static let supportEmail = "m.faizan.atiq@icloud.com"

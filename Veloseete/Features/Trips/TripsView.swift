@@ -1462,7 +1462,12 @@ struct TripsMapCanvas: View, Equatable {
                 }
                 MapPolyline(coordinates: route.coordinates)
                     .stroke(
-                        VS.Color.route.opacity(0.9 * dim),
+                        VS.Color.routeCasing.opacity(dim),
+                        style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round)
+                    )
+                MapPolyline(coordinates: route.coordinates)
+                    .stroke(
+                        VS.Color.route.opacity(0.95 * dim),
                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                     )
             }
@@ -1483,6 +1488,8 @@ struct TripsMapCanvas: View, Equatable {
                             VS.Color.route.opacity(0.28),
                             style: StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round)
                         )
+                    MapPolyline(coordinates: coords)
+                        .stroke(VS.Color.routeCasing, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
                     MapPolyline(coordinates: coords)
                         .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                     MapPolyline(coordinates: coords)
@@ -1512,6 +1519,10 @@ struct TripsMapCanvas: View, Equatable {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
                 })
                 .stroke(VS.Color.route.opacity(0.18), lineWidth: 12)
+                MapPolyline(coordinates: activeRoute.map {
+                    CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
+                })
+                .stroke(VS.Color.routeCasing, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
                 MapPolyline(coordinates: activeRoute.map {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
                 })
@@ -2662,6 +2673,8 @@ private struct TripDetailRouteMap: View, Equatable {
             if coordinates.count >= 2 {
                 MapPolyline(coordinates: coordinates)
                     .stroke(VS.Color.route.opacity(0.22), lineWidth: 12)
+                MapPolyline(coordinates: coordinates)
+                    .stroke(VS.Color.routeCasing, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
                 MapPolyline(coordinates: coordinates)
                     .stroke(VS.Color.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }

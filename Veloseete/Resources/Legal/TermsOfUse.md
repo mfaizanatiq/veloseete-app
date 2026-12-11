@@ -44,4 +44,4 @@ We may update these terms. The “Last updated” date will change when we do. C
 
 For terms questions: email **m.faizan.atiq@icloud.com**.
 
-Public copy: [https://mfaizanatiq.github.io/Veloseete-iOS/terms/](https://mfaizanatiq.github.io/Veloseete-iOS/terms/)
+Public copy: [https://mfaizanatiq.github.io/veloseete-app/terms/](https://mfaizanatiq.github.io/veloseete-app/terms/)

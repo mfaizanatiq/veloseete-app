@@ -31,8 +31,8 @@ Team: `X978QRK3WP` (paid Developer Team) · Bundle prefix: `com.veloseete`
 
 ## App Store Connect
 1. Create app with bundle ID `com.veloseete.ios` (SKU: `veloseete-ios`)
-2. Privacy Policy URL: `https://mfaizanatiq.github.io/Veloseete-iOS/privacy/` (enable GitHub Pages from `/docs` first — see `docs/README.md`)
-3. Terms / EULA (if asked): `https://mfaizanatiq.github.io/Veloseete-iOS/terms/`
+2. Privacy Policy URL: `https://mfaizanatiq.github.io/veloseete-app/privacy/` (enable GitHub Pages from `/docs` first — see `docs/README.md`)
+3. Terms / EULA (if asked): `https://mfaizanatiq.github.io/veloseete-app/terms/`
 4. Support contact: `m.faizan.atiq@icloud.com`
 5. Upload IPA via Transporter / Xcode Organizer
 6. TestFlight → wait for processing → add testers

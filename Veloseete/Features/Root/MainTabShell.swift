@@ -37,6 +37,7 @@ struct MainTabShell: View {
     @State private var tab: AppTab = .trips
     @State private var showProfile = false
     @State private var carPlayRefuelDraft: CarPlayRefuelDraft?
+    @State private var announcement: [WhatsNew.Feature] = []
     @Environment(\.windowSize) private var windowSize
 
     private var isWide: Bool { VS.Layout.isWide(windowSize) }
@@ -90,6 +91,20 @@ struct MainTabShell: View {
         }
         .sheet(item: $carPlayRefuelDraft) { draft in
             RefuelSheetView(vehicleId: draft.vehicleID, carPlayDraft: draft)
+        }
+        // New-feature announcement: once per feature, a moment after the app settles.
+        .task {
+            try? await Task.sleep(for: .seconds(1.2))
+            let unseen = WhatsNew.unseenFeatures
+            if !unseen.isEmpty, !showProfile, carPlayRefuelDraft == nil {
+                announcement = unseen
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { !announcement.isEmpty },
+            set: { if !$0 { announcement = [] } }
+        )) {
+            WhatsNewAnnouncementView(features: announcement)
         }
         .onAppear {
             applyPortfolioTabOverrideIfNeeded()
@@ -2828,6 +2843,7 @@ struct ProfileView: View {
     @State private var deleteAccountError: String?
     @State private var showFeedback = false
     @State private var showRoadmap = false
+    @State private var showChangelog = false
 
     /// What the profile header shows: locked display during replace, else store.
     private var headerAvatar: UIImage? {
@@ -3093,6 +3109,23 @@ struct ProfileView: View {
                             VSIcon(icon: .chartLine, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         }
                     }
+
+                    Button {
+                        showChangelog = true
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("What's new").foregroundStyle(VS.Color.textPrimary)
+                                Text("Every update, newest first")
+                                    .font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
+                            }
+                        } icon: {
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 18, weight: .regular))
+                                .foregroundStyle(VS.Color.accentInk)
+                                .frame(width: 20)
+                        }
+                    }
                 }
                 .listRowBackground(VS.Color.bgSecondary)
 
@@ -3153,6 +3186,9 @@ struct ProfileView: View {
             }
             .sheet(isPresented: $showFeedback) {
                 FeedbackComposerView()
+            }
+            .sheet(isPresented: $showChangelog) {
+                ChangelogView()
             }
             .sheet(isPresented: $showRoadmap) {
                 RoadmapView()
