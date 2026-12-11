@@ -34,7 +34,7 @@ Demo login for App Review is in `tools/demo-account/APP_REVIEW_CREDENTIALS.md`.
 - [ ] **Test on a real iPhone**, not only the simulator: sign in (email, Apple, Google), auto trip tracking with the phone locked, "Always" location prompt flow, Live Activity, widget, light/dark switch, delete account. Reviewers use real devices; background tracking cannot be proven in the simulator.
 - [ ] **OBD:** pairing has never been tried on a real adapter. Reviewers will not have one. Either test it on the Coolray or mention in review notes that it is optional.
 - [ ] **Bump the build** to 49 or higher (48 is already uploaded) and upload through your usual script.
-- [ ] **Screenshots** (see section 5).
+- [x] **Screenshots** captured (see section 5).
 - [ ] **Firestore security rules**: they are not in this repo. Confirm in the Firebase console that production rules restrict each user to their own data.
 
 ### App Store Connect
@@ -92,8 +92,9 @@ Demo login for App Review is in `tools/demo-account/APP_REVIEW_CREDENTIALS.md`.
 - iPhone only (the app is iPhone-only), so **no iPad screenshots**.
 - Required set: **6.9-inch, 1320 × 2868 px** (1290 × 2796 also accepted), PNG or JPEG, 1 to 10 images. Other iPhone sizes are scaled from it.
 - Suggested six, in order: Drives map with a route, Fuels hero, Service history, Garage, Driver profile, one light-mode screen.
-- Capture them in a 6.9-inch simulator (iPhone Pro Max / 17 Pro Max class) signed in to the demo account. Do not show real personal data or the debug build's status bar.
-- I could not capture these: the 6.9-inch simulator on this Mac was not approved for me to use.
+- **Captured, in `tools/appstore/screenshots/`** (1320 × 2868, demo account, build 49 code): `01-drives`, `02-fuels`, `03-service`, `04-garage`, `05-driver`, `06-drive-detail`. Upload them in that order.
+- All are light mode. If you want a dark one in the set, say so and I will capture it.
+- Note: the Fuels screen shows "Spent this month 0.00" because the demo data is from earlier months. Re-seed with `tools/demo-account/seed_demo_account.py` if you want current figures.
 
 ## 6. Age rating answers (updated 2026 questionnaire)
 
