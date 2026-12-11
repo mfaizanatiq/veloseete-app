@@ -16,12 +16,12 @@ enum VS {
         static let accent = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0xBFD94E)
         /// Lime as text or an icon on the page: stays lime on dark, deepens on light for contrast.
         /// Route lines drawn over maps (lime on dark maps, deep green on light maps).
-        static let route = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0xC4E04A)
-        /// A dark edge under the route line in light mode, so the lime reads on pale land and green parks alike. Clear in dark.
+        static let route = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x5B3DF5)
+        /// A white edge under the route line in light mode, so the violet reads on land, parks and water alike. Clear in dark.
         static let routeCasing = SwiftUI.Color(uiColor: UIColor { trait in
-            trait.userInterfaceStyle == .dark ? .clear : UIColor(red: 0.10, green: 0.16, blue: 0.02, alpha: 0.92)
+            trait.userInterfaceStyle == .dark ? .clear : UIColor(white: 1.0, alpha: 0.95)
         })
-        static let routeCore = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0xF6FFD6)
+        static let routeCore = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0xE6E0FF)
         static let accentInk = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x4B6600)
         static let accentSecondary = SwiftUI.Color.vsDynamic(dark: 0x5FED9A, light: 0x0E7C45)
         static let textPrimary = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0x111311)

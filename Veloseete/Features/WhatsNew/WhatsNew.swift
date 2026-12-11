@@ -38,6 +38,16 @@ enum WhatsNew {
     /// Newest first.
     static let releases: [Release] = [
         Release(
+            build: 49,
+            date: "11 Dec 2026",
+            headline: "What's new and clearer light-mode maps",
+            notes: [
+                "What's new in Profile lists every update, and big features get a one-time announcement",
+                "Light mode maps: routes are a vivid violet with a white edge so they stand out",
+                "Privacy policy now covers OBD adapters, and Sign in with Apple is revoked when you delete your account",
+            ]
+        ),
+        Release(
             build: 48,
             date: "10 Dec 2026",
             headline: "Light mode and a fresher look",
