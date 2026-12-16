@@ -80,10 +80,8 @@ struct SplashView: View {
 
         static let ready = Pose(x: -0.13, tilt: -6)
         static let crouch = Pose(x: -0.14, y: 0.085, height: 0.83, tilt: -10, gaze: -0.055)
-        static let launch = Pose(x: -0.08, y: -0.21, height: 1.15, tilt: 3, shadow: 0.72, gaze: -0.045)
-        static let apex = Pose(x: 0.04, y: -0.39, height: 1.02, tilt: 13, shadow: 0.48)
-        static let fall = Pose(x: 0.085, y: -0.07, height: 1.08, tilt: 5, shadow: 0.87, gaze: 0.035)
-        static let land = Pose(x: 0.075, y: 0.09, height: 0.82, tilt: -3, shadow: 1.12, eyelid: 0.08)
+        static let apex = Pose(x: 0.04, y: -0.32, height: 1.02, tilt: 13, shadow: 0.48)
+        static let land = Pose(x: 0.075, y: 0.055, height: 0.89, tilt: -3, shadow: 1.12, eyelid: 0.08)
         static let rebound = Pose(x: 0.02, y: -0.075, height: 1.05, tilt: -5, shadow: 0.85)
     }
 
@@ -92,7 +90,7 @@ struct SplashView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let size = min(260, min(proxy.size.width, proxy.size.height) * 0.46)
+            let size = min(180, min(proxy.size.width, proxy.size.height) * 0.33)
             let frame = reduceMotion ? Pose() : pose
             ZStack {
                 VeloseeteBackground()
@@ -127,10 +125,8 @@ struct SplashView: View {
                         try await Task.sleep(for: .seconds(duration * fraction))
                     }
                     try await move(.crouch, 0.16, .easeInOut(duration: duration * 0.16))
-                    try await move(.launch, 0.09, .easeIn(duration: duration * 0.09))
-                    try await move(.apex, 0.20, .easeOut(duration: duration * 0.20))
-                    try await move(.fall, 0.18, .easeIn(duration: duration * 0.18))
-                    try await move(.land, 0.075, .easeOut(duration: duration * 0.075))
+                    try await move(.apex, 0.29, .timingCurve(0.22, 0.78, 0.38, 1, duration: duration * 0.29))
+                    try await move(.land, 0.255, .easeIn(duration: duration * 0.255))
                     try await move(.rebound, 0.115, .easeOut(duration: duration * 0.115))
                     try await move(Pose(), 0.18, .spring(duration: duration * 0.18, bounce: 0.22))
                 } else {
