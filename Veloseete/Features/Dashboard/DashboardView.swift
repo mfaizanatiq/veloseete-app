@@ -287,7 +287,7 @@ struct HeroCard: View {
             HStack {
                 Text("● You \(youLabel)")
                     .font(VS.TextStyle.caption2(.semibold))
-                    .foregroundStyle(VS.Color.textPrimary)
+                    .foregroundStyle(VS.Color.accentInk)
                 Spacer()
                 Text("│ Brochure \(brochureLabel)")
                     .font(VS.TextStyle.caption2(.medium))

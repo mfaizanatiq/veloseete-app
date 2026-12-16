@@ -100,7 +100,7 @@ struct TripConfirmSheet: View {
                             .foregroundStyle(VS.Color.error)
                     }
 
-                    Button(TrackyVoice.discardCTA()) {
+                    Button("Discard drive") {
                         recorder.discardPending(id: pending.id)
                         dismiss()
                     }
@@ -258,30 +258,30 @@ struct TripConfirmSheet: View {
             if let estimateKm {
                 return (
                     .gauge,
-                    TrackyVoice.confirmEstimateTitle(km: estimateKm),
+                    "\(carName) · \(DistanceFormat.formatOdometer(estimateKm, unit: store.defaultDistanceUnit)) estimated",
                     movesToOtherCar
                         ? "Moves to \(carName) and stays off \(pending.vehicleName)."
-                        : TrackyVoice.confirmEstimateBody()
+                        : "Already included in the odometer estimate. Confirm to save your drive."
                 )
             }
             return (.gauge, TrackyVoice.confirmFallbackTitle(), TrackyVoice.confirmFallbackBody())
         case (false, .garage):
             return (
                 .car,
-                "\(carName) still did these km",
-                "Its odometer and fuel count them — the car moved. They stay out of your driving stats and badges."
+                "Passenger in \(carName)",
+                "Updates this car’s mileage and fuel only. Your driving stats stay the same."
             )
         case (true, .other):
             return (
                 .gauge,
-                "Your driving, not your car’s",
+                "Driving another vehicle",
                 "Counts toward your driving stats. \(carName)’s odometer and fuel stay untouched."
             )
         case (false, .other):
             return (
                 .user,
                 "Just for your history",
-                "A ride in another vehicle: it stays in My Drives, off every car and off your driving stats."
+                "Saved in My Drives. Your driving stats and garage stay unchanged."
             )
         }
     }
@@ -414,7 +414,7 @@ private struct PendingTripRouteMap: View {
     }
 }
 
-/// Shared facts for a drive review and a saved drive: role, headline stats, speed bands.
+/// Review facts above the driver and vehicle choices.
 struct TripReviewSummary: View {
     var startedAt: Date
     var distanceKm: Double
