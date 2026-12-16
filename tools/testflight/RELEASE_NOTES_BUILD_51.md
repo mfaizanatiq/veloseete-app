@@ -1,10 +1,6 @@
-Build 51 — Drive review and dashboard updates
+Build 51: Appearance fix.
 
-• Choose who drove and which vehicle was used, then confirm without scrolling.
-• Driver totals and personal driving badges exclude passenger rides and include rentals you drove.
-• Compare fuel use across your last two measured tanks and change currency directly in the cost field.
-• See your car photo in Garage and the next maintenance task in Service.
-• Tracky hops into view on launch. Tap to skip.
-• Sign out and permanent account deletion now have separate sections.
+• Switching between Light and Dark now updates the Profile drawer straight away
+• Garage and Drives switches have a sliding highlight
 
-Please check the drive review choices, fuel comparisons and launch animation. Personal badge counts may change as mileage is recalculated.
+Demo: demo@veloseete.app / VeloseeteDemo2026!

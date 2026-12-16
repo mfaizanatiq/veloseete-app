@@ -38,6 +38,15 @@ enum WhatsNew {
     /// Newest first.
     static let releases: [Release] = [
         Release(
+            build: 51,
+            date: "16 Dec 2026",
+            headline: "Appearance fix",
+            notes: [
+                "Switching between Light and Dark now updates the Profile drawer straight away, and other open sheets too",
+                "A sliding highlight on the Garage and Drives switches",
+            ]
+        ),
+        Release(
             build: 50,
             date: "15 Dec 2026",
             headline: "Auto-start made clear",
