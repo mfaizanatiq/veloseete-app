@@ -1239,14 +1239,6 @@ struct DriverProfileView: View {
         return name.isEmpty ? "Driver" : name
     }
 
-    private var totalKm: Double {
-        InsightGenerator.totalKilometersDriven(
-            trips: store.tripsForActiveVehicles,
-            logs: store.fuelLogsForActiveVehicles,
-            vehicleId: nil
-        )
-    }
-
     private var vehicleMetrics: EfficiencyMetrics? {
         guard let vehicle = store.currentVehicle else { return nil }
         return MetricsCalculator.compute(vehicle: vehicle, logs: store.fuelLogs)
@@ -1281,7 +1273,7 @@ struct DriverProfileView: View {
 
     private var driverHeaderSubtitle: String {
         let drives = snapshot.lifetimeDrives
-        let road = DistanceFormat.formatOdometer(totalKm, unit: unit)
+        let road = DistanceFormat.formatDistance(snapshot.lifetimeKm, unit: unit)
         if drives == 0 { return "\(road) all-time · start a drive" }
         // Lifetime totals live here once, so the driver card can stay about identity.
         let wheel = DriverProfileFormat.hours(snapshot.lifetimeSeconds)
@@ -1293,7 +1285,7 @@ struct DriverProfileView: View {
     }
 
     private func rebuildSnapshot() {
-        snapshot = DriverProfileSnapshot.build(trips: store.tripsForActiveVehicles, lifetimeKm: totalKm, unit: unit)
+        snapshot = DriverProfileSnapshot.build(trips: store.tripsForActiveVehicles, unit: unit)
     }
 
     var body: some View {

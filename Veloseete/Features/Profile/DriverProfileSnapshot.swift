@@ -66,14 +66,13 @@ struct DriverProfileSnapshot: Equatable {
 
     static func build(
         trips allTrips: [Trip],
-        lifetimeKm: Double,
         unit: String,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> DriverProfileSnapshot {
         var snapshot = DriverProfileSnapshot()
         let trips = allTrips.filter(\.countsAsDriven).sorted { $0.startedAt < $1.startedAt }
-        snapshot.lifetimeKm = lifetimeKm
+        snapshot.lifetimeKm = trips.reduce(0) { $0 + max(0, $1.distanceKm) }
         snapshot.lifetimeDrives = trips.count
         snapshot.lifetimeSeconds = trips.reduce(0) { $0 + $1.durationSec }
         snapshot.driverSince = trips.first?.startedAt
