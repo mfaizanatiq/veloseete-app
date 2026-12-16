@@ -2900,7 +2900,14 @@ struct ProfileView: View {
                                     }
                                 }
                             } label: {
-                                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                                Image(systemName: "gearshape.fill")
+                                    .font(VS.TextStyle.title3(.medium))
+                                    .foregroundStyle(VS.Color.textPrimary)
+                                    .frame(width: 40, height: 40)
+                                    .background(VS.Color.chip, in: Circle())
+                                    .overlay(Circle().strokeBorder(VS.Color.hairline, lineWidth: 1))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Circle())
                             }
                             .accessibilityLabel("Profile photo options")
                         }

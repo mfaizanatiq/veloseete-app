@@ -433,6 +433,17 @@ extension View {
             .presentationBackground(VS.Color.bgPrimary)
             .presentationCornerRadius(VS.Radius.sheet)
             .presentationDragIndicator(.visible)
+            .modifier(SheetAppearance())
+    }
+}
+
+/// A presented sheet has its own appearance preference boundary. Keep it
+/// subscribed while open, including when the user returns to System.
+private struct SheetAppearance: ViewModifier {
+    @ObservedObject private var appearance = AppearanceStore.shared
+
+    func body(content: Content) -> some View {
+        content.preferredColorScheme(appearance.mode.colorScheme)
     }
 }
 

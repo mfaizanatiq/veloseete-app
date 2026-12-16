@@ -4,6 +4,7 @@ import SwiftUI
 /// Portfolio product shots — Garage / Fuels / Driver with seeded demo data.
 /// Launch: `-ShotGarage` | `-ShotFuels` | `-ShotDriver`
 struct ProductShotsPreview: View {
+    @ObservedObject private var appearance = AppearanceStore.shared
     @StateObject private var store = DataStore.shared
     @StateObject private var navChrome = BottomNavChrome()
     @StateObject private var avatarStore = ProfileAvatarStore.shared
@@ -72,7 +73,7 @@ struct ProductShotsPreview: View {
         .environmentObject(AuthService.shared)
         .environmentObject(TripPermissionsManager())
         .environmentObject(TripRecordingService.shared)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-CheckAppearance") ? appearance.mode.colorScheme : .dark)
         .tint(VS.Color.accent)
         .sheet(isPresented: $showProfile) {
             ProfileView()
