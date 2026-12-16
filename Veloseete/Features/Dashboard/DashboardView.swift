@@ -177,15 +177,6 @@ struct HeroCard: View {
     /// Present when the number is a fill-to-fill estimate, not a measured tank.
     var estimate: FillSpanEstimate? = nil
 
-    private var vibe: EfficiencyVibe {
-        DashboardCopy.vibe(
-            efficiency: efficiency,
-            standard: manufacturerStandard,
-            refuelCount: refuelCount,
-            isEstimate: estimate != nil
-        )
-    }
-
     private var status: (text: String, tone: EfficiencyVibe.Tone) {
         DashboardCopy.status(
             efficiency: efficiency,
@@ -197,34 +188,24 @@ struct HeroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.stack) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
-                    Text(vehicle.nickname)
-                        .font(VS.TextStyle.title2())
-                        .foregroundStyle(VS.Color.navPill)
-                    Text("\(vehicle.make) \(vehicle.model)")
-                        .font(VS.TextStyle.footnote(.medium))
-                        .foregroundStyle(VS.Color.navPill.opacity(0.7))
-                }
-                Spacer(minLength: 12)
-                Text(vibe.label)
-                    .font(VS.TextStyle.caption(.semibold))
-                    .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, VS.Spacing.sm)
-                    .padding(.vertical, 7)
-                    .overlay(Capsule().strokeBorder(VS.Color.navPill.opacity(0.35), lineWidth: 1.5))
+            HStack {
+                Text(estimate != nil ? "Estimated economy" : refuelCount == 0 ? "Fuel economy" : refuelCount == 1 ? "Last tank" : "Last \(min(3, refuelCount)) tanks")
+                    .font(VS.TextStyle.headline())
+                    .foregroundStyle(VS.Color.textSecondary)
+                Spacer()
+                EfficiencyUnitToggle(compact: true)
             }
 
             VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xs) {
                     Text((estimate != nil ? "~" : "") + EfficiencyFormat.displayNumber(efficiency, unit: efficiencyUnit))
-                        .font(VS.TextStyle.hero())
-                        .foregroundStyle(VS.Color.navPill)
+                        .font(VS.TextStyle.display())
+                        .foregroundStyle(VS.Color.textPrimary)
                         .contentTransition(.numericText())
                         .animation(.snappy(duration: 0.25), value: efficiencyUnit)
-                    Text(efficiencyUnit.shortLabel)
+                    Text(efficiencyUnit.fullLabel)
                         .font(VS.TextStyle.title3())
-                        .foregroundStyle(VS.Color.navPill.opacity(0.65))
+                        .foregroundStyle(VS.Color.textPrimary.opacity(0.65))
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(
@@ -235,41 +216,26 @@ struct HeroCard: View {
 
                 Text(status.text)
                     .font(VS.TextStyle.callout(.medium))
-                    .foregroundStyle(VS.Color.navPill.opacity(0.75))
+                    .foregroundStyle(VS.Color.textPrimary.opacity(0.75))
             }
 
-            EfficiencyUnitToggle(compact: true, onAccent: true)
 
             if let efficiency, estimate == nil, let manufacturerStandard, manufacturerStandard > 0 {
                 brochureGauge(currentL100: efficiency, standardL100: manufacturerStandard)
             } else if efficiency == nil {
                 Text(TrackyVoice.Soft.fuelsHeroHint)
                     .font(VS.TextStyle.footnote())
-                    .foregroundStyle(VS.Color.navPill.opacity(0.6))
+                    .foregroundStyle(VS.Color.textPrimary.opacity(0.6))
             }
 
-            HStack(spacing: VS.Spacing.md) {
-                footerStat(
-                    icon: .car,
-                    text: DistanceFormat.formatOdometer(vehicle.currentOdometer, unit: distanceUnit)
-                )
-                footerStat(
-                    icon: .gasPump,
-                    text: estimate.map {
-                        "\($0.fills) fills · \(DistanceFormat.formatOdometer($0.distanceKm, unit: distanceUnit))"
-                    } ?? (refuelCount == 0
-                        ? "No tanks yet"
-                        : "\(refuelCount) tank\(refuelCount == 1 ? "" : "s")")
-                )
-                Spacer(minLength: 0)
+            if let estimate {
+                Text("\(estimate.fills) fills · \(DistanceFormat.formatOdometer(estimate.distanceKm, unit: distanceUnit))")
+                    .font(VS.TextStyle.footnote())
+                    .foregroundStyle(VS.Color.textSecondary)
             }
         }
         .padding(VS.Spacing.card)
-        .background(
-            RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)
-                .fill(VS.Color.accent)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
+        .background(VS.Color.surface, in: RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
     }
 
     /// Geometry stays in L/100km (lower = better = left of brochure tick).
@@ -291,21 +257,21 @@ struct HeroCard: View {
 
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(VS.Color.navPill.opacity(0.18))
+                        .fill(VS.Color.textPrimary.opacity(0.18))
                         .frame(height: 10)
 
                     Capsule()
-                        .fill(VS.Color.navPill.opacity(better ? 0.9 : 0.55))
+                        .fill(VS.Color.textPrimary.opacity(better ? 0.9 : 0.55))
                         .frame(width: max(abs(markerX - specX), 8), height: 10)
                         .offset(x: min(markerX, specX))
 
                     Rectangle()
-                        .fill(VS.Color.navPill.opacity(0.55))
+                        .fill(VS.Color.textPrimary.opacity(0.55))
                         .frame(width: 2, height: 16)
                         .offset(x: specX - 1)
 
                     Circle()
-                        .fill(VS.Color.navPill)
+                        .fill(VS.Color.accentInk)
                         .frame(width: 14, height: 14)
                         .offset(x: min(max(markerX - 7, 0), width - 14))
                 }
@@ -319,42 +285,17 @@ struct HeroCard: View {
             )
 
             HStack {
-                Text("You \(youLabel)")
+                Text("● You \(youLabel)")
                     .font(VS.TextStyle.caption2(.semibold))
-                    .foregroundStyle(VS.Color.navPill)
+                    .foregroundStyle(VS.Color.textPrimary)
                 Spacer()
-                Text("Brochure \(brochureLabel)")
+                Text("│ Brochure \(brochureLabel)")
                     .font(VS.TextStyle.caption2(.medium))
-                    .foregroundStyle(VS.Color.navPill.opacity(0.55))
+                    .foregroundStyle(VS.Color.textPrimary.opacity(0.55))
             }
         }
     }
 
-    private func footerStat(icon: VSIconName, text: String) -> some View {
-        HStack(spacing: 7) {
-            VSIcon(icon: icon, size: 13, weight: .fill, tint: VS.Color.navPill.opacity(0.7))
-            Text(text)
-                .font(VS.TextStyle.caption(.semibold))
-                .foregroundStyle(VS.Color.navPill.opacity(0.8))
-                .lineLimit(1)
-        }
-    }
-
-    // Kept for status tone mapping used by DashboardCopy callers elsewhere.
-    private func toneColors(_ tone: EfficiencyVibe.Tone) -> (bg: Color, border: Color, text: Color) {
-        switch tone {
-        case .excellent:
-            return (VS.Color.accent.opacity(0.15), VS.Color.accent.opacity(0.35), VS.Color.accent)
-        case .good:
-            return (VS.Color.accentSecondary.opacity(0.15), VS.Color.accentSecondary.opacity(0.35), VS.Color.accentSecondary)
-        case .neutral:
-            return (Color.vsInk(0.06), Color.vsInk(0.12), VS.Color.textSecondary)
-        case .watch:
-            return (VS.Color.warning.opacity(0.12), VS.Color.warning.opacity(0.3), VS.Color.warning)
-        case .learning:
-            return (Color.vsInk(0.06), Color.vsInk(0.12), VS.Color.textTertiary)
-        }
-    }
 }
 
 struct MetricsRow: View {
@@ -371,10 +312,9 @@ struct MetricsRow: View {
                 icon: .gasPump
             )
             bentoCard(
-                value: metrics.avgEfficiency.map {
-                    (metrics.isEstimate ? "~" : "") + EfficiencyFormat.displayNumber($0, unit: efficiencyUnit)
-                } ?? "—",
-                label: "Avg \(efficiencyUnit.shortLabel)",
+                value: metrics.tankChangePercent.map { String(format: "%+.1f%%", $0) }
+                    ?? "\(metrics.refuelCount)",
+                label: metrics.tankChangePercent == nil ? "Fills this month" : "Fuel use vs prior tank",
                 icon: .gauge
             )
         }
@@ -385,7 +325,7 @@ struct MetricsRow: View {
     }
 }
 
-/// Square stat tile shared by the Fuels and Service tabs.
+/// Compact stat tile shared by the Fuels and Service tabs.
 struct BentoStatTile: View {
     let value: String
     let label: String
@@ -397,9 +337,8 @@ struct BentoStatTile: View {
                 Spacer(minLength: 0)
                 VSIcon(icon: icon, size: 16, weight: .fill, tint: VS.Color.accentInk)
             }
-            Spacer(minLength: 8)
             Text(value)
-                .font(VS.TextStyle.displaySmall())
+                .font(VS.TextStyle.title())
                 .foregroundStyle(VS.Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
@@ -409,7 +348,7 @@ struct BentoStatTile: View {
                 .lineLimit(2)
         }
         .padding(VS.Spacing.card)
-        .frame(maxWidth: .infinity, minHeight: 148, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .glassCard(elevated: true)
     }
 }

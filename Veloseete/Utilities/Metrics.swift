@@ -112,6 +112,9 @@ struct EfficiencyMetrics {
     /// Set when `current`/`avgEfficiency` come from the fill-span estimate.
     var estimate: FillSpanEstimate? = nil
 
+    /// Consumption change on the last completed tank versus the one before.
+    var tankChangePercent: Double? = nil
+
     var isEstimate: Bool { estimate != nil }
 }
 
@@ -191,7 +194,13 @@ enum MetricsCalculator {
             refuelCount: monthLogs.count,
             efficiencySampleCount: intervals.count,
             recentLogs: recent,
-            estimate: estimate
+            estimate: estimate,
+            tankChangePercent: {
+                guard intervals.count >= 2,
+                      let previous = intervals[intervals.count - 2].litersPer100km, previous > 0,
+                      let latest = intervals.last?.litersPer100km else { return nil }
+                return (latest / previous - 1) * 100
+            }()
         )
     }
 
