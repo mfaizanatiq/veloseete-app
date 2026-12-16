@@ -93,6 +93,10 @@ enum OBDParse {
     /// Turns the raw text an ELM327-style adapter sends back (echo, "SEARCHING...", spaces,
     /// line breaks, the trailing ">") into the data bytes of one reply, or says why not.
     static func reply(_ raw: String, for reading: OBDReading) -> Result<[UInt8], Failure> {
+        replyBytes(raw, pid: reading.pid, length: reading.dataLength)
+    }
+
+    static func replyBytes(_ raw: String, pid: UInt8, length: Int) -> Result<[UInt8], Failure> {
         let upper = raw.uppercased()
         for marker in ["UNABLE TO CONNECT", "BUS INIT", "CAN ERROR", "BUFFER FULL", "BUS BUSY", "FB ERROR", "DATA ERROR", "STOPPED"]
             where upper.contains(marker) {
@@ -107,7 +111,7 @@ enum OBDParse {
             .map { $0.filter { $0.isHexDigit } }
             .filter { !$0.isEmpty && $0.count % 2 == 0 }
 
-        let expected = String(format: "41%02X", reading.pid)
+        let expected = String(format: "41%02X", pid)
         for line in lines {
             guard let range = line.range(of: expected) else { continue }
             let hex = line[range.upperBound...]
@@ -116,7 +120,7 @@ enum OBDParse {
                 let end = hex.index(start, offsetBy: 2)
                 return UInt8(hex[start..<end], radix: 16)
             }
-            if bytes.count >= reading.dataLength { return .success(Array(bytes.prefix(reading.dataLength))) }
+            if bytes.count >= length { return .success(Array(bytes.prefix(length))) }
         }
         return .failure(lines.isEmpty ? .noData : .malformed)
     }
@@ -133,4 +137,57 @@ enum OBDParse {
 enum OBDBluetoothProfile {
     /// Service UUID strings that usually carry the ELM327 serial channel.
     static let knownServices = ["FFF0", "FFE0", "18F0", "E7810A71-73AE-499D-8C15-FAA9AEF0C3F2", "BEEF", "FFF1"]
+}
+
+// MARK: - Is this reading good or bad?
+
+/// A plain-language verdict on one reading.
+struct OBDHealth: Equatable {
+    enum Level: Equatable { case good, watch, bad, info }
+    var level: Level
+    var note: String
+
+    static func assess(_ reading: OBDReading, value: Double) -> OBDHealth {
+        switch reading {
+        case .batteryVoltage:
+            // Control-module voltage: ~12.4–12.9 V engine off, ~13.5–14.8 V while the alternator charges.
+            switch value {
+            case ..<11.8: return .init(level: .bad, note: "Battery is very low. It may not start the car.")
+            case ..<12.4: return .init(level: .watch, note: "Battery is a little low. Fine if the engine is off; drive or charge it.")
+            case ...14.8: return .init(level: .good, note: "Battery and charging look healthy.")
+            default: return .init(level: .bad, note: "Voltage is too high. The alternator may be overcharging.")
+            }
+        case .coolantTemp:
+            switch value {
+            case ..<60: return .init(level: .info, note: "Engine is still warming up.")
+            case ..<106: return .init(level: .good, note: "Normal operating temperature.")
+            case ..<113: return .init(level: .watch, note: "Running hot. Watch it, especially in traffic.")
+            default: return .init(level: .bad, note: "Overheating. Pull over and let the engine cool.")
+            }
+        case .fuelLevel:
+            switch value {
+            case ..<10: return .init(level: .bad, note: "Very low. Refuel soon.")
+            case ..<25: return .init(level: .watch, note: "Getting low.")
+            default: return .init(level: .good, note: "Plenty of fuel.")
+            }
+        case .odometer:
+            return .init(level: .info, note: "Distance the car has driven, read from the car itself.")
+        case .fuelRate:
+            return .init(level: .info, note: value < 0.5 ? "Engine idling or fuel cut-off." : "Fuel being burned right now.")
+        case .speed:
+            return .init(level: .info, note: value == 0 ? "Stopped." : "Moving.")
+        }
+    }
+}
+
+extension OBDReading {
+    /// Why a car might not answer this, shown when it's silent.
+    var silentHint: String {
+        switch self {
+        case .odometer: "Many cars don't share their odometer over OBD-II (PID A6 is mostly 2018+ models)."
+        case .fuelRate: "Few cars report fuel rate directly. Veloseete estimates it from airflow when it can."
+        case .fuelLevel: "Some cars only report fuel level with the engine running."
+        default: "Try again with the engine running."
+        }
+    }
 }

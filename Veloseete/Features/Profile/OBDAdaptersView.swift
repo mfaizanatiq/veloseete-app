@@ -1,3 +1,4 @@
+import Charts
 import CoreBluetooth
 import SwiftUI
 
@@ -206,6 +207,7 @@ struct OBDAdapterDetailView: View {
     @EnvironmentObject private var store: DataStore
     @ObservedObject private var adapters = OBDAdapterStore.shared
     @ObservedObject private var obd = OBDService.shared
+    @ObservedObject private var history = OBDHistoryStore.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var nameDraft = ""
@@ -262,9 +264,10 @@ struct OBDAdapterDetailView: View {
 
                 Section {
                     ForEach(OBDReading.allCases) { reading in
-                        LabeledContent(reading.title) {
-                            Text(readingText(reading, adapter: adapter))
-                                .foregroundStyle(readingColor(reading, adapter: adapter))
+                        NavigationLink {
+                            OBDReadingDetailView(adapterId: adapterId, reading: reading)
+                        } label: {
+                            readingRow(reading, adapter: adapter)
                         }
                     }
                     if let volts = obd.adapterVoltage, isActive {
@@ -336,6 +339,53 @@ struct OBDAdapterDetailView: View {
         )
     }
 
+    /// Live value if the car just answered, otherwise the last one we stored.
+    private func currentValue(_ reading: OBDReading) -> (value: Double, live: Bool, at: Date?)? {
+        if isActive, case .value(let v) = obd.results[reading] { return (v, true, Date()) }
+        if let last = history.latest(adapter: adapterId, reading: reading) { return (last.value, false, last.at) }
+        return nil
+    }
+
+    @ViewBuilder
+    private func readingRow(_ reading: OBDReading, adapter: PairedOBDAdapter) -> some View {
+        let current = currentValue(reading)
+        let health = current.map { OBDHealth.assess(reading, value: $0.value) }
+        let points = history.history(adapter: adapterId, reading: reading)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(reading.title).foregroundStyle(VS.Color.textPrimary)
+                Spacer()
+                if let current {
+                    Text(OBDFormat.value(reading, current.value))
+                        .foregroundStyle(health.map(OBDFormat.color) ?? VS.Color.textPrimary)
+                        .fontWeight(.semibold)
+                } else {
+                    Text(readingText(reading, adapter: adapter))
+                        .foregroundStyle(readingColor(reading, adapter: adapter))
+                }
+            }
+            if let health, let current {
+                Text("\(OBDFormat.label(health.level)) · \(health.note)")
+                    .font(VS.TextStyle.caption2())
+                    .foregroundStyle(OBDFormat.color(health))
+                if !current.live, let at = current.at {
+                    Text("Last read \(at.formatted(date: .abbreviated, time: .shortened))")
+                        .font(VS.TextStyle.caption2())
+                        .foregroundStyle(VS.Color.textTertiary)
+                }
+            } else if adapter.unsupported.contains(reading) || obd.results[reading] == .notAnswered {
+                Text(reading.silentHint)
+                    .font(VS.TextStyle.caption2())
+                    .foregroundStyle(VS.Color.textTertiary)
+            }
+            if points.count > 1 {
+                OBDSparkline(points: points)
+                    .frame(height: 28)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
     private func readingText(_ reading: OBDReading, adapter: PairedOBDAdapter) -> String {
         if isActive, let live = obd.results[reading] {
             switch live {
@@ -355,5 +405,103 @@ struct OBDAdapterDetailView: View {
         if isActive, case .value = obd.results[reading] { return VS.Color.success }
         if adapter.supported.contains(reading) { return VS.Color.success }
         return VS.Color.textTertiary
+    }
+}
+
+
+// MARK: - Formatting and trend
+
+enum OBDFormat {
+    static func value(_ reading: OBDReading, _ v: Double) -> String {
+        String(format: "%.\(reading == .odometer ? 0 : 1)f %@", v, reading.unit)
+    }
+    static func label(_ level: OBDHealth.Level) -> String {
+        switch level { case .good: "Good"; case .watch: "Watch"; case .bad: "Bad"; case .info: "Info" }
+    }
+    static func color(_ health: OBDHealth) -> Color {
+        switch health.level {
+        case .good: VS.Color.success
+        case .watch: VS.Color.warning
+        case .bad: VS.Color.error
+        case .info: VS.Color.textSecondary
+        }
+    }
+}
+
+private struct OBDSparkline: View {
+    let points: [OBDSample]
+    var body: some View {
+        Chart(Array(points.enumerated()), id: \.offset) { _, p in
+            LineMark(x: .value("Time", p.at), y: .value("Value", p.value))
+                .foregroundStyle(VS.Color.accentInk)
+                .interpolationMethod(.monotone)
+        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartYScale(domain: .automatic(includesZero: false))
+    }
+}
+
+/// Full detail for one reading: current verdict, trend chart, min/avg/max, and every stored sample.
+struct OBDReadingDetailView: View {
+    let adapterId: UUID
+    let reading: OBDReading
+
+    @ObservedObject private var history = OBDHistoryStore.shared
+    @ObservedObject private var obd = OBDService.shared
+
+    private var points: [OBDSample] { history.history(adapter: adapterId, reading: reading) }
+
+    var body: some View {
+        List {
+            if let last = points.last {
+                let health = OBDHealth.assess(reading, value: last.value)
+                Section("Now") {
+                    LabeledContent("Latest", value: OBDFormat.value(reading, last.value))
+                    LabeledContent("Status") {
+                        Text(OBDFormat.label(health.level)).foregroundStyle(OBDFormat.color(health))
+                    }
+                    Text(health.note).font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textSecondary)
+                    LabeledContent("Read", value: last.at.formatted(date: .abbreviated, time: .shortened))
+                }
+                .listRowBackground(VS.Color.bgSecondary)
+
+                Section("Trend") {
+                    Chart(Array(points.enumerated()), id: \.offset) { _, p in
+                        LineMark(x: .value("Time", p.at), y: .value(reading.unit, p.value))
+                            .foregroundStyle(VS.Color.accentInk)
+                        PointMark(x: .value("Time", p.at), y: .value(reading.unit, p.value))
+                            .foregroundStyle(VS.Color.accentInk)
+                    }
+                    .chartYScale(domain: .automatic(includesZero: false))
+                    .frame(height: 180)
+                    if let lo = points.map(\.value).min(), let hi = points.map(\.value).max() {
+                        let avg = points.map(\.value).reduce(0, +) / Double(points.count)
+                        LabeledContent("Lowest", value: OBDFormat.value(reading, lo))
+                        LabeledContent("Average", value: OBDFormat.value(reading, avg))
+                        LabeledContent("Highest", value: OBDFormat.value(reading, hi))
+                    }
+                    LabeledContent("Readings stored", value: "\(points.count)")
+                }
+                .listRowBackground(VS.Color.bgSecondary)
+
+                Section("History") {
+                    ForEach(Array(points.reversed().prefix(100).enumerated()), id: \.offset) { _, p in
+                        LabeledContent(p.at.formatted(date: .abbreviated, time: .shortened), value: OBDFormat.value(reading, p.value))
+                    }
+                }
+                .listRowBackground(VS.Color.bgSecondary)
+            } else {
+                Section {
+                    Text("No readings stored yet.").foregroundStyle(VS.Color.textPrimary)
+                    Text(reading.silentHint).font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)
+                }
+                .listRowBackground(VS.Color.bgSecondary)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(VS.Color.bgPrimary)
+        .navigationTitle(reading.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

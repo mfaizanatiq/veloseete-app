@@ -80,6 +80,7 @@ final class OBDAdapterStore: ObservableObject {
 
     func remove(id: UUID) {
         adapters.removeAll { $0.id == id }
+        OBDHistoryStore.shared.removeAll(adapter: id)
         persist()
     }
 
@@ -92,5 +93,56 @@ final class OBDAdapterStore: ObservableObject {
         if let data = try? JSONEncoder().encode(adapters) {
             defaults.set(data, forKey: key)
         }
+    }
+}
+
+
+// MARK: - Reading history
+
+struct OBDSample: Codable, Equatable {
+    var at: Date
+    var value: Double
+}
+
+/// Every value a check got from the car, kept per adapter so trends survive disconnects and relaunches.
+@MainActor
+final class OBDHistoryStore: ObservableObject {
+    static let shared = OBDHistoryStore()
+
+    /// adapter id → reading raw value → samples, oldest first.
+    @Published private(set) var samples: [String: [String: [OBDSample]]] = [:]
+
+    private let url: URL
+    private let cap = 500
+
+    init() {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        url = dir.appendingPathComponent("obd-history.json")
+        if let data = try? Data(contentsOf: url),
+           let decoded = try? JSONDecoder().decode([String: [String: [OBDSample]]].self, from: data) {
+            samples = decoded
+        }
+    }
+
+    func history(adapter: UUID, reading: OBDReading) -> [OBDSample] {
+        samples[adapter.uuidString]?[reading.rawValue] ?? []
+    }
+
+    func latest(adapter: UUID, reading: OBDReading) -> OBDSample? {
+        history(adapter: adapter, reading: reading).last
+    }
+
+    func record(adapter: UUID, reading: OBDReading, value: Double, at: Date = Date()) {
+        var list = samples[adapter.uuidString]?[reading.rawValue] ?? []
+        list.append(OBDSample(at: at, value: value))
+        if list.count > cap { list.removeFirst(list.count - cap) }
+        samples[adapter.uuidString, default: [:]][reading.rawValue] = list
+        if let data = try? JSONEncoder().encode(samples) { try? data.write(to: url, options: .atomic) }
+    }
+
+    func removeAll(adapter: UUID) {
+        samples[adapter.uuidString] = nil
+        if let data = try? JSONEncoder().encode(samples) { try? data.write(to: url, options: .atomic) }
     }
 }

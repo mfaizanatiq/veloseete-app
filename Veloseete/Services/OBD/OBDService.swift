@@ -1,6 +1,12 @@
 import CoreBluetooth
 import Foundation
 
+private func obdPrint(_ message: String) {
+    #if DEBUG
+    print("[OBD] \(message)")
+    #endif
+}
+
 /// Talks to ELM327-style Bluetooth LE adapters: scan, connect, run a check of what the car answers.
 /// Created lazily — the Bluetooth permission prompt appears only when the user opens OBD adapters.
 @MainActor
@@ -146,6 +152,7 @@ final class OBDService: NSObject, ObservableObject {
     private func fail(_ message: String) {
         connectTimeout?.cancel()
         if let active { central?.cancelPeripheralConnection(active) }
+        obdPrint("FAIL \(message)")
         link = .failed(message)
         isChecking = false
     }
@@ -162,11 +169,15 @@ final class OBDService: NSObject, ObservableObject {
         }
         for reading in OBDReading.allCases {
             guard link == .ready else { break }
-            let text = await send(reading.request, timeout: 6)
+            var text = await send(reading.request, timeout: 6)
+            if case .failure(.noData) = OBDParse.reply(text, for: reading), !text.contains("NO DATA") {
+                text = await send(reading.request, timeout: 6) // timed out or garbled: one retry
+            }
             switch OBDParse.reply(text, for: reading) {
             case .success(let bytes):
                 if let value = reading.decode(bytes) {
                     results[reading] = .value(value)
+                    OBDHistoryStore.shared.record(adapter: id, reading: reading, value: value)
                 } else {
                     results[reading] = .notAnswered
                 }
@@ -174,6 +185,16 @@ final class OBDService: NSObject, ObservableObject {
                 results[reading] = .notAnswered
             case .failure(.adapterError(let message)):
                 results[reading] = .failed(message)
+            }
+        }
+        // Fuel rate rarely comes direct. Estimate it from mass airflow (petrol: 14.7:1, 740 g/L).
+        if results[.fuelRate] == .notAnswered, link == .ready {
+            let text = await send("0110", timeout: 6)
+            if case .success(let b) = OBDParse.replyBytes(text, pid: 0x10, length: 2) {
+                let grams = Double(Int(b[0]) << 8 | Int(b[1])) / 100
+                let litresPerHour = grams * 3600 / (14.7 * 740)
+                results[.fuelRate] = .value(litresPerHour)
+                OBDHistoryStore.shared.record(adapter: id, reading: .fuelRate, value: litresPerHour)
             }
         }
         isChecking = false
@@ -195,6 +216,9 @@ final class OBDService: NSObject, ObservableObject {
         for command in ["ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"] {
             _ = await send(command, timeout: 2)
         }
+        // First real request triggers the adapter's protocol search ("SEARCHING..."), which can take
+        // 10 s or more. Do it here so the first reading isn't wrongly reported as silent.
+        if link == .initializing { _ = await send("0100", timeout: 20) }
         guard link == .initializing else { return }
         connectTimeout?.cancel()
         link = .ready
@@ -205,7 +229,8 @@ final class OBDService: NSObject, ObservableObject {
 
     /// Sends one command and returns everything the adapter said up to its ">" prompt.
     private func send(_ command: String, timeout: Double) async -> String {
-        guard let active, let writeCharacteristic else { return "" }
+        guard let active, let writeCharacteristic else { obdPrint("TX \(command) skipped: no write characteristic"); return "" }
+        obdPrint("TX \(command)")
         buffer = ""
         let type: CBCharacteristicWriteType = writeCharacteristic.properties.contains(.write) ? .withResponse : .withoutResponse
         let data = Data((command + "\r").utf8)
@@ -236,6 +261,7 @@ final class OBDService: NSObject, ObservableObject {
 
     fileprivate func received(_ data: Data) {
         guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .ascii) else { return }
+        obdPrint("RX \(text.debugDescription)")
         buffer += text
         if buffer.contains(">") { finishReply(buffer) }
     }
@@ -250,6 +276,9 @@ final class OBDService: NSObject, ObservableObject {
             if best == nil || OBDBluetoothProfile.knownServices.contains(service.uuid.uuidString.uppercased()) {
                 best = (write, notify)
             }
+        }
+        for service in peripheral.services ?? [] {
+            obdPrint("service \(service.uuid.uuidString): \((service.characteristics ?? []).map { "\($0.uuid.uuidString)=\($0.properties.rawValue)" }.joined(separator: ", "))")
         }
         guard let best else {
             fail("This device doesn't look like an OBD adapter.")
@@ -269,6 +298,7 @@ final class OBDService: NSObject, ObservableObject {
 extension OBDService: CBCentralManagerDelegate, CBPeripheralDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         MainActor.assumeIsolated {
+            obdPrint("BT state \(central.state.rawValue)")
             switch central.state {
             case .poweredOn: bluetooth = .ready
             case .poweredOff: bluetooth = .poweredOff
@@ -289,6 +319,7 @@ extension OBDService: CBCentralManagerDelegate, CBPeripheralDelegate {
         MainActor.assumeIsolated {
             let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name
             // Unnamed devices are mostly other people's headphones and watches.
+            obdPrint("seen \(name ?? "<unnamed>") rssi \(RSSI.intValue)")
             guard let name, !name.isEmpty else { return }
             peripherals[peripheral.identifier] = peripheral
             let item = Discovered(id: peripheral.identifier, name: name, rssi: RSSI.intValue)
