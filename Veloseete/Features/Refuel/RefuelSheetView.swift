@@ -99,12 +99,18 @@ struct RefuelSheetView: View {
         return cost / vol
     }
 
-    private var canSubmit: Bool {
-        guard let cost = Double(totalCost), let vol = Double(liters), let enteredOdometer else { return false }
-        // Editing an older fill legitimately carries an odometer below the latest reading.
-        let odometerOK = isEditing ? enteredOdometer > 0 : enteredOdometer >= lastOdometer
-        return cost > 0 && vol > 0 && odometerOK
+    private var validationHint: String? {
+        guard let cost = Double(totalCost), cost > 0 else { return "Enter the total cost." }
+        guard let amount = Double(liters), amount > 0 else { return "Enter the fuel quantity." }
+        guard let enteredOdometer else { return "Enter the odometer reading." }
+        if isEditing { return enteredOdometer > 0 ? nil : "Check the odometer reading." }
+        guard enteredOdometer >= lastOdometer else {
+            return "Use a reading of at least \(lastOdometer.formatted()) km."
+        }
+        return nil
     }
+
+    private var canSubmit: Bool { validationHint == nil }
 
     var body: some View {
         NavigationStack {
@@ -137,8 +143,6 @@ struct RefuelSheetView: View {
                                 .font(VS.TextStyle.footnote(.medium))
                                 .foregroundStyle(VS.Color.accentSecondary)
                         }
-
-                        currencyPicker
                     }
 
                     // Odometer
@@ -197,15 +201,22 @@ struct RefuelSheetView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                PrimaryCTAButton(
-                    title: isEditing ? TrackyVoice.Calm.saveFillChanges : TrackyVoice.Calm.saveFill,
-                    icon: .gasPump,
-                    isLoading: isSubmitting,
-                    isEnabled: canSubmit
-                ) {
-                    Task { await submit() }
+                VStack(spacing: VS.Spacing.xs) {
+                    if let validationHint {
+                        Text(validationHint)
+                            .font(VS.TextStyle.footnote(.medium))
+                            .foregroundStyle(VS.Color.textSecondary)
+                    }
+                    PrimaryCTAButton(
+                        title: isEditing ? TrackyVoice.Calm.saveFillChanges : TrackyVoice.Calm.saveFill,
+                        icon: .gasPump,
+                        isLoading: isSubmitting,
+                        isEnabled: canSubmit
+                    ) {
+                        Task { await submit() }
+                    }
                 }
-                .padding(VS.Spacing.roomy)
+                .padding(VS.Spacing.row)
                 .background(VS.Color.bgPrimary.opacity(0.96))
             }
             .onAppear {
@@ -366,16 +377,7 @@ struct RefuelSheetView: View {
 
     private var odometerSection: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.sm) {
-            HStack {
-                fieldLabel("Odometer (km)")
-                Spacer()
-                if let estimate {
-                    Text("~" + String(format: "%.0f", estimate.estimatedKm))
-                        .font(VS.TextStyle.caption2(.semibold))
-                        .foregroundStyle(VS.Color.accentInk)
-                }
-            }
-
+            fieldLabel("Odometer (km)")
             TextField(lastOdometer > 0 ? String(format: "%.0f", lastOdometer) : "0", text: $odometer)
                 .keyboardType(.numberPad)
                 .font(VS.TextStyle.largeTitle())
@@ -388,33 +390,14 @@ struct RefuelSheetView: View {
                     .foregroundStyle(VS.Color.textTertiary)
             }
 
-            if let varianceKm {
-                HStack(spacing: VS.Spacing.xs) {
-                    VSIcon(
-                        icon: abs(varianceKm) <= 2 ? .checkCircle : .warningCircle,
-                        size: 16,
-                        weight: .fill,
-                        tint: abs(varianceKm) <= 2 ? VS.Color.success : VS.Color.warning
-                    )
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(String(format: "%@%.1f km vs estimate", varianceKm >= 0 ? "+" : "", varianceKm))
-                            .font(VS.TextStyle.caption(.medium))
-                            .foregroundStyle(VS.Color.textSecondary)
-                        if let estimate {
-                            Text(
-                                estimate.isCalibrated
-                                    ? "Calibrated to your dash"
-                                    : (estimate.isLearning ? "Learning your GPS→dash scale" : "Raw GPS estimate")
-                            )
-                            .font(VS.TextStyle.caption2())
-                            .foregroundStyle(VS.Color.textTertiary)
-                        }
-                    }
-                }
-                .padding(.horizontal, VS.Spacing.sm)
-                .padding(.vertical, VS.Spacing.snug)
-                .metricInset()
-                .transition(.opacity.combined(with: .move(edge: .top)))
+            if !isEditing, let varianceKm, abs(varianceKm) > 2 {
+                Label(String(format: "%+.1f km vs estimate", varianceKm), systemImage: "exclamationmark.circle")
+                    .font(VS.TextStyle.footnote(.medium))
+                    .foregroundStyle(VS.Color.warningInk)
+            } else if !isEditing, let estimate, varianceKm != nil {
+                Text(estimate.isCalibrated ? "Estimated from calibrated GPS" : "GPS estimate · check against your dash")
+                    .font(VS.TextStyle.footnote())
+                    .foregroundStyle(VS.Color.textSecondary)
             }
         }
         .animation(.snappy(duration: 0.28), value: varianceKm)
@@ -428,36 +411,24 @@ struct RefuelSheetView: View {
                     .keyboardType(.decimalPad)
                     .font(VS.TextStyle.title2(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
-                Text(selectedCurrency)
-                    .font(VS.TextStyle.body(.medium))
-                    .foregroundStyle(VS.Color.textTertiary)
+                Menu {
+                    Picker("Currency", selection: $selectedCurrency) {
+                        ForEach(entryCurrencies.contains(selectedCurrency) ? entryCurrencies : [selectedCurrency] + entryCurrencies, id: \.self) { code in
+                            Text(code).tag(code)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(selectedCurrency)
+                        Image(systemName: "chevron.down")
+                    }
+                    .font(VS.TextStyle.footnote(.semibold))
+                    .foregroundStyle(VS.Color.accentInk)
+                    .fixedSize()
+                }
+                .accessibilityLabel("Currency, \(selectedCurrency)")
             }
             .vsInputField()
-        }
-    }
-
-    private var currencyPicker: some View {
-        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
-            fieldLabel("Currency")
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: VS.Spacing.snug) {
-                    ForEach(entryCurrencies, id: \.self) { code in
-                        VSSelectableChip(title: code, selected: selectedCurrency == code) {
-                            selectedCurrency = code
-                        }
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(
-                                    code == defaultCurrency && selectedCurrency != code
-                                        ? VS.Color.accent.opacity(0.35)
-                                        : Color.clear,
-                                    lineWidth: 1
-                                )
-                        )
-                    }
-                }
-            }
         }
     }
 
