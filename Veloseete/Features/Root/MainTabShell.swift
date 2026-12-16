@@ -3141,38 +3141,45 @@ struct ProfileView: View {
                 .listRowBackground(VS.Color.bgSecondary)
 
                 Section {
-                    Button(TrackyVoice.Calm.signOut, role: .destructive) {
+                    Button {
                         try? auth.signOut()
+                    } label: {
+                        Label(TrackyVoice.Calm.signOut, systemImage: "rectangle.portrait.and.arrow.right")
+                            .foregroundStyle(VS.Color.textPrimary)
                     }
+                } footer: {
+                    Text("You can sign back in to access your account.")
+                }
+                .listRowBackground(VS.Color.bgSecondary)
+
+                Section {
                     Button(role: .destructive) {
                         showDeleteAccountConfirm = true
                     } label: {
                         if isDeletingAccount {
-                            ProgressView()
+                            ProgressView("Deleting account…")
                                 .tint(VS.Color.error)
                         } else {
-                            Text(TrackyVoice.Calm.deleteAccount)
+                            Label(TrackyVoice.Calm.deleteAccount, systemImage: "trash")
+                                .foregroundStyle(VS.Color.error)
                         }
                     }
-                    .disabled(isDeletingAccount)
-                } footer: {
-                    Text("Deletes your Veloseete cloud data and sign-in on this account. This can’t be undone.")
-                        .font(VS.TextStyle.caption2())
-                }
-                .listRowBackground(VS.Color.bgSecondary)
-
-                if let deleteAccountError {
-                    Section {
+                    if let deleteAccountError {
                         Text(deleteAccountError)
-                            .font(VS.TextStyle.caption())
+                            .font(VS.TextStyle.footnote())
                             .foregroundStyle(VS.Color.error)
                     }
-                    .listRowBackground(VS.Color.bgSecondary)
+                } header: {
+                    Text("Permanent deletion")
+                } footer: {
+                    Text("Deleting your account removes your sign-in and cloud data. This can’t be undone.")
                 }
+                .listRowBackground(VS.Color.bgSecondary)
             }
             .scrollContentBackground(.hidden)
             .veloseetePage()
             .foregroundStyle(VS.Color.textPrimary)
+            .disabled(isDeletingAccount)
             .navigationTitle("Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -3216,10 +3223,13 @@ struct ProfileView: View {
             .alert(TrackyVoice.Calm.deleteAccountTitle, isPresented: $showDeleteAccountConfirm) {
                 Button("Cancel", role: .cancel) {}
                 Button("Delete forever", role: .destructive) {
+                    guard !isDeletingAccount else { return }
+                    isDeletingAccount = true
+                    deleteAccountError = nil
                     Task { await deleteAccount() }
                 }
             } message: {
-                Text("This removes your vehicles, fuel, service, trips, and sign-in. Photos saved only on this iPhone are cleared too.")
+                Text("Deletion starts immediately. Your vehicles, fuel logs, service history, trips, feedback and sign-in will be removed. Veloseete also clears its saved photos on this iPhone. This can’t be undone.")
             }
             .fullScreenCover(item: $cropDraft, onDismiss: {
                 abandonAvatarReplacementIfNeeded()
@@ -3459,8 +3469,6 @@ struct ProfileView: View {
     }
 
     private func deleteAccount() async {
-        isDeletingAccount = true
-        deleteAccountError = nil
         defer { isDeletingAccount = false }
         do {
             try await auth.deleteAccount()
