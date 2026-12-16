@@ -10,6 +10,7 @@ struct ProductShotsPreview: View {
     @StateObject private var vehiclePhotos = VehiclePhotoStore.shared
     @State private var tab: AppTab
     /// `-ShotSheet`: open Add fill on launch, to check sheet sizing per screen.
+    @State private var showProfile = ProcessInfo.processInfo.arguments.contains("-ShotProfile")
     @State private var showSheet = ProcessInfo.processInfo.arguments.contains("-ShotSheet")
     @Environment(\.windowSize) private var windowSize
 
@@ -73,6 +74,12 @@ struct ProductShotsPreview: View {
         .environmentObject(TripRecordingService.shared)
         .preferredColorScheme(.dark)
         .tint(VS.Color.accent)
+        .sheet(isPresented: $showProfile) {
+            ProfileView()
+                .environmentObject(store)
+                .environmentObject(AuthService.shared)
+                .environmentObject(avatarStore)
+        }
         .sheet(isPresented: $showSheet) {
             if let vehicle = store.currentVehicle {
                 RefuelSheetView(vehicleId: vehicle.id)

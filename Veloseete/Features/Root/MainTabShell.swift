@@ -2816,7 +2816,6 @@ struct ProfileView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var avatarStore: ProfileAvatarStore
-    @ObservedObject private var efficiencyUnit = EfficiencyUnitStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var avatarError: String?
@@ -2857,44 +2856,40 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(spacing: VS.Spacing.row) {
-                        ZStack(alignment: .bottomTrailing) {
-                            ProfileAvatarView(image: headerAvatar, size: 104)
-
-                            PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                                VSIcon(icon: .plusCircle, size: 20, weight: .fill, tint: VS.Color.navPill)
-                                    .frame(width: 34, height: 34)
-                                    .background(VS.Color.accent, in: Circle())
-                                    .overlay(Circle().stroke(VS.Color.bgSecondary, lineWidth: 3))
-                                    .vsTapTarget(34)
-                            }
-                            .accessibilityLabel(headerAvatar == nil ? "Add profile photo" : "Change profile photo")
-                            .disabled(isPreparingCrop || isSavingAvatar || avatarStore.isReplacing)
+                    HStack(spacing: VS.Spacing.md) {
+                        PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                            ProfileAvatarView(image: headerAvatar, size: 68)
+                                .overlay(alignment: .bottomTrailing) {
+                                    Image(systemName: "camera.fill")
+                                        .font(VS.TextStyle.caption())
+                                        .foregroundStyle(VS.Color.navPill)
+                                        .frame(width: 26, height: 26)
+                                        .background(VS.Color.accent, in: Circle())
+                                }
                         }
-
-                        VStack(spacing: VS.Spacing.xxs) {
+                        .accessibilityLabel(headerAvatar == nil ? "Add profile photo" : "Change profile photo")
+                        .disabled(isPreparingCrop || isSavingAvatar || avatarStore.isReplacing)
+                        VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                             Text(store.userName.isEmpty ? "Your profile" : store.userName)
                                 .font(VS.TextStyle.title2())
                                 .foregroundStyle(VS.Color.textPrimary)
-                            Text(headerAvatar == nil ? "Add a photo from your library" : "Saved on this iPhone")
-                                .font(VS.TextStyle.caption())
-                                .foregroundStyle(VS.Color.textTertiary)
+                            if let email = auth.user?.email {
+                                Text(email)
+                                    .font(VS.TextStyle.footnote())
+                                    .foregroundStyle(VS.Color.textSecondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                            }
+                            Button("Edit profile", action: editProfile)
+                                .font(VS.TextStyle.callout(.semibold))
+                                .foregroundStyle(VS.Color.accentInk)
                         }
-
-                        if isSavingAvatar {
-                            ProgressView("Saving photo…")
-                                .font(VS.TextStyle.caption())
-                                .tint(VS.Color.accent)
-                        } else if isPreparingCrop {
-                            ProgressView("Opening photo…")
-                                .font(VS.TextStyle.caption())
-                                .tint(VS.Color.accent)
+                        Spacer(minLength: 0)
+                        if isSavingAvatar || isPreparingCrop {
+                            ProgressView()
                         } else if headerAvatar != nil {
-                            HStack(spacing: VS.Spacing.relaxed) {
-                                PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                                    Text("Change photo")
-                                }
-                                Button("Remove", role: .destructive) {
+                            Menu {
+                                Button("Remove photo", role: .destructive) {
                                     guard let userId = auth.userId else { return }
                                     do {
                                         try avatarStore.remove(userId: userId)
@@ -2903,57 +2898,39 @@ struct ProfileView: View {
                                         avatarError = error.localizedDescription
                                     }
                                 }
+                            } label: {
+                                Image(systemName: "ellipsis").frame(width: 44, height: 44)
                             }
-                            .font(VS.TextStyle.footnote(.semibold))
-                        }
-
-                        if let avatarError {
-                            Text(avatarError)
-                                .font(VS.TextStyle.caption2())
-                                .foregroundStyle(VS.Color.error)
-                                .multilineTextAlignment(.center)
+                            .accessibilityLabel("Profile photo options")
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, VS.Spacing.row)
+                    .buttonStyle(.borderless)
+                    .padding(.vertical, VS.Spacing.xs)
+                    if let avatarError {
+                        Text(avatarError).font(VS.TextStyle.footnote()).foregroundStyle(VS.Color.error)
+                    }
                 }
                 .listRowBackground(VS.Color.bgSecondary)
 
-                Section {
-                    LabeledContent("Name", value: store.userName.isEmpty ? "—" : store.userName)
-                    LabeledContent("Currency", value: store.userDocument?.profile.defaultCurrency ?? "QAR")
-                    LabeledContent("Distance", value: store.defaultDistanceUnit == "mi" ? "Miles" : "Kilometres")
-                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
-                        Text("Fuel efficiency")
-                            .font(VS.TextStyle.footnote())
-                            .foregroundStyle(VS.Color.textSecondary)
-                        EfficiencyUnitToggle()
-                        Text(efficiencyUnit.unit.higherIsBetter
-                            ? "Higher km/L is better"
-                            : "Lower L/100km is better")
-                            .font(VS.TextStyle.caption2())
-                            .foregroundStyle(VS.Color.textTertiary)
+                Section("Preferences") {
+                    Button(action: editProfile) {
+                        LabeledContent("Currency", value: store.userDocument?.profile.defaultCurrency ?? "QAR")
+                    }
+                    Button(action: editProfile) {
+                        LabeledContent("Distance", value: store.defaultDistanceUnit == "mi" ? "Miles" : "Kilometres")
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            Text("Fuel efficiency").fixedSize()
+                            Spacer()
+                            EfficiencyUnitToggle(compact: true).fixedSize()
+                        }
+                        VStack(alignment: .leading) {
+                            Text("Fuel efficiency")
+                            EfficiencyUnitToggle(compact: true)
+                        }
                     }
                     .padding(.vertical, VS.Spacing.xxs)
-
-                    VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
-                        LabeledContent("Email", value: auth.user?.email ?? "Hidden / not shared")
-                        Text("Managed by your linked sign-in methods.")
-                            .font(VS.TextStyle.caption2())
-                            .foregroundStyle(VS.Color.textTertiary)
-                    }
-
-                    Button {
-                        prepareProfileDrafts()
-                        profileError = nil
-                        showEditAccount = true
-                    } label: {
-                        Label("Edit account", systemImage: "pencil")
-                            .font(VS.TextStyle.callout(.semibold))
-                            .foregroundStyle(VS.Color.accentInk)
-                    }
-                } header: {
-                    Text("Account")
                 }
                 .listRowBackground(VS.Color.bgSecondary)
 
@@ -3446,6 +3423,12 @@ struct ProfileView: View {
         // Successful save clears `isReplacing` first so dismiss will not undo it.
         guard avatarStore.isReplacing else { return }
         displayAvatar = avatarStore.cancelReplacement()
+    }
+
+    private func editProfile() {
+        prepareProfileDrafts()
+        profileError = nil
+        showEditAccount = true
     }
 
     private func prepareProfileDrafts() {
