@@ -2812,6 +2812,7 @@ private struct ChipFlowLayout: Layout {
 }
 
 struct ProfileView: View {
+    @State private var vehicleToEdit: Vehicle?
     @ObservedObject private var appearance = AppearanceStore.shared
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var store: DataStore
@@ -2933,6 +2934,10 @@ struct ProfileView: View {
                     .padding(.vertical, VS.Spacing.xxs)
                 }
                 .listRowBackground(VS.Color.bgSecondary)
+
+                if let vehicle = store.currentVehicle {
+                    vehicleSettings(vehicle)
+                }
 
                 Section {
                     TrackyInlineMoodRow(embedded: true)
@@ -3168,6 +3173,11 @@ struct ProfileView: View {
                     }
                     .accessibilityLabel("Close")
                 }
+            }
+            .sheet(item: $vehicleToEdit) { vehicle in
+                VehicleEditorView(vehicle: vehicle)
+                    .environmentObject(store)
+                    .environmentObject(VehiclePhotoStore.shared)
             }
             .sheet(item: $legalDocument) { doc in
                 LegalDocumentView(document: doc)
@@ -3423,6 +3433,38 @@ struct ProfileView: View {
         // Successful save clears `isReplacing` first so dismiss will not undo it.
         guard avatarStore.isReplacing else { return }
         displayAvatar = avatarStore.cancelReplacement()
+    }
+
+    private func vehicleSettings(_ vehicle: Vehicle) -> some View {
+        let volumeUnit = VolumeFormat.normalize(vehicle.fuelVolumeUnit)
+            ?? VolumeFormat.defaultUnit(currency: vehicle.currency)
+        let tank = vehicle.fuelTankCapacity.map { VolumeFormat.format($0, unit: volumeUnit) } ?? "Not set"
+        return Section("Vehicle settings") {
+            Button {
+                vehicleToEdit = vehicle
+            } label: {
+                VStack(alignment: .leading, spacing: VS.Spacing.sm) {
+                    HStack {
+                        Label(vehicle.nickname, systemImage: "car.fill")
+                            .font(VS.TextStyle.headline())
+                            .foregroundStyle(VS.Color.textPrimary)
+                        Spacer()
+                        Label("Edit", systemImage: "pencil")
+                            .font(VS.TextStyle.callout(.semibold))
+                            .foregroundStyle(VS.Color.accentInk)
+                    }
+                    LabeledContent("Recorded odometer", value: DistanceFormat.formatOdometer(
+                        vehicle.currentOdometer, unit: store.defaultDistanceUnit))
+                    LabeledContent("Tank capacity", value: tank)
+                }
+                .foregroundStyle(VS.Color.textSecondary)
+                .padding(.vertical, VS.Spacing.xxs)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Edit the active vehicle")
+        }
+        .listRowBackground(VS.Color.bgSecondary)
     }
 
     private func editProfile() {
