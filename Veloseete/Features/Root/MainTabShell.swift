@@ -168,8 +168,8 @@ struct MainTabHeader<Accessory: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .top, spacing: VS.Spacing.sm) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 Text(title)
                     .font(VS.TextStyle.title())
                     .foregroundStyle(VS.Color.textPrimary)
@@ -246,13 +246,14 @@ struct SyncStatusBadge: View {
             showDetails = true
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(VS.TextStyle.Symbol.control(.semibold))
                 .foregroundStyle(tint)
                 .symbolEffect(.pulse, isActive: state == .syncing)
                 .frame(width: 40, height: 40)
                 // Solid, so it reads the same over the Trips map as on plain pages.
                 .background(VS.Color.surface, in: Circle())
                 .overlay(Circle().stroke(state == .offline ? VS.Color.warning.opacity(0.4) : VS.Color.hairline, lineWidth: 1))
+                .vsTapTarget(40)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityLabel("Sync status: \(title)")
@@ -263,10 +264,10 @@ struct SyncStatusBadge: View {
     }
 
     private var details: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             Label(title, systemImage: symbol)
                 .font(VS.TextStyle.headline())
-                .foregroundStyle(state == .offline ? VS.Color.warning : VS.Color.textPrimary)
+                .foregroundStyle(state == .offline ? VS.Color.warningInk : VS.Color.textPrimary)
             Text(TrackyVoice.Soft.syncChip(cars: store.vehicles.count, fills: store.fuelLogs.count))
                 .font(VS.TextStyle.footnote(.medium))
                 .foregroundStyle(VS.Color.textSecondary)
@@ -278,14 +279,14 @@ struct SyncStatusBadge: View {
             if state == .offline {
                 Text(store.loadWarnings.joined(separator: "\n"))
                     .font(VS.TextStyle.caption())
-                    .foregroundStyle(VS.Color.warning)
+                    .foregroundStyle(VS.Color.warningInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Pull down on any tab to refresh.")
                 .font(VS.TextStyle.caption())
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .padding(16)
+        .padding(VS.Spacing.md)
         .frame(width: 260, alignment: .leading)
         // Solid surface: the default glass picked up the lime hero card behind it
         // and washed out the grey text.
@@ -414,7 +415,7 @@ struct NavRail: View {
     @Binding var active: AppTab
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: VS.Spacing.xxs) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -438,7 +439,7 @@ struct NavRail: View {
                 .accessibilityAddTraits(active == item ? .isSelected : [])
             }
         }
-        .padding(4)
+        .padding(VS.Spacing.xxs)
         .background(
             Capsule()
                 .fill(VS.Color.navPill)
@@ -534,7 +535,7 @@ struct PlaceholderPane: View {
     let icon: VSIconName
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: VS.Spacing.sm) {
             VSIcon(icon: icon, size: 40, weight: .regular, tint: VS.Color.accentInk)
             Text(title)
                 .font(VS.TextStyle.title2(.semibold))
@@ -635,8 +636,9 @@ struct DetailsListView: View {
                     } label: {
                         VSIcon(icon: .plusCircle, size: 20, weight: .regular, tint: VS.Color.accentInk)
                             .frame(width: 40, height: 40)
-                            .background(VS.Color.chip, in: Circle())
+                            .background(VS.Color.surface, in: Circle())
                             .overlay(Circle().strokeBorder(VS.Color.hairline, lineWidth: 1))
+                            .vsTapTarget(40)
                     }
                     .buttonStyle(ScaleButtonStyle())
                     .accessibilityLabel("Add car")
@@ -728,7 +730,7 @@ struct DetailsListView: View {
     }
 
     private func garageBentoStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text(value)
                 .font(VS.TextStyle.title())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -738,7 +740,7 @@ struct DetailsListView: View {
                 .font(VS.TextStyle.caption(.medium))
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
@@ -747,7 +749,7 @@ struct DetailsListView: View {
     }
 
     private func garageBentoCount(_ value: Int, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text("\(value)")
                 .font(VS.TextStyle.largeTitle())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -755,7 +757,7 @@ struct DetailsListView: View {
                 .font(VS.TextStyle.caption(.medium))
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
@@ -835,20 +837,20 @@ private struct VehicleEditorView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: VS.Spacing.module) {
                     appearanceSection
 
                     glassTextField(label: "Name", placeholder: "My car", text: $nickname, large: true)
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         glassTextField(label: "Make", placeholder: "Toyota", text: $make)
                         VehicleMakeChipRow(make: $make)
                         glassTextField(label: "Model", placeholder: "Camry", text: $model)
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         fieldLabel("Fuel type")
-                        HStack(spacing: 8) {
+                        HStack(spacing: VS.Spacing.xs) {
                             ForEach(fuelTypes, id: \.0) { type in
                                 capsuleChip(type.1, selected: fuelType == type.0) {
                                     fuelType = type.0
@@ -857,10 +859,10 @@ private struct VehicleEditorView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         fieldLabel("Currency")
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: VS.Spacing.xs) {
                                 ForEach(currencies, id: \.self) { code in
                                     capsuleChip(code, selected: currency == code) {
                                         currency = code
@@ -870,9 +872,9 @@ private struct VehicleEditorView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         fieldLabel("Fuel volume")
-                        HStack(spacing: 8) {
+                        HStack(spacing: VS.Spacing.xs) {
                             capsuleChip("Litres", selected: fuelVolumeUnit == VolumeFormat.liters) {
                                 convertTankDisplay(to: VolumeFormat.liters)
                             }
@@ -904,9 +906,9 @@ private struct VehicleEditorView: View {
                             .foregroundStyle(VS.Color.error)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .navigationTitle(vehicle.nickname)
@@ -918,7 +920,7 @@ private struct VehicleEditorView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 10) {
+                VStack(spacing: VS.Spacing.snug) {
                     PrimaryCTAButton(
                         title: "Save changes",
                         icon: .checkCircle,
@@ -940,7 +942,7 @@ private struct VehicleEditorView: View {
                                     .font(VS.TextStyle.headline(.semibold))
                             }
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, VS.Spacing.row)
                             .background(VS.Color.chip, in: Capsule())
                             .foregroundStyle(VS.Color.textPrimary)
                         }
@@ -957,7 +959,7 @@ private struct VehicleEditorView: View {
                                 .font(VS.TextStyle.callout(.semibold))
                                 .foregroundStyle(VS.Color.error)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
+                                .padding(.vertical, VS.Spacing.sm)
                         }
                         .buttonStyle(.plain)
                         .disabled(isSaving || isSettingActive)
@@ -969,7 +971,7 @@ private struct VehicleEditorView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(20)
+                .padding(VS.Spacing.roomy)
                 .background(VS.Color.bgPrimary.opacity(0.96))
             }
             .onAppear {
@@ -1008,10 +1010,10 @@ private struct VehicleEditorView: View {
     }
 
     private var appearanceSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: VS.Spacing.md) {
             fieldLabel("Appearance")
 
-            HStack(spacing: 14) {
+            HStack(spacing: VS.Spacing.row) {
                 vehicleAppearancePreview(
                     image: usePhoto ? previewImage : nil,
                     emoji: icon,
@@ -1019,7 +1021,7 @@ private struct VehicleEditorView: View {
                     size: 72
                 )
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Text(previewImage == nil ? "Add car photo" : "Change photo")
                             .font(VS.TextStyle.callout(.semibold))
@@ -1076,7 +1078,7 @@ private struct VehicleEditorView: View {
         text: Binding<String>,
         large: Bool = false
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel(label)
             TextField(placeholder, text: text)
                 .font(large ? VS.TextStyle.title2(.semibold) : VS.TextStyle.title2(.semibold))
@@ -1092,7 +1094,7 @@ private struct VehicleEditorView: View {
         suffix: String,
         large: Bool
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel(label)
             HStack {
                 TextField(placeholder, text: text)
@@ -1309,8 +1311,8 @@ struct DriverProfileView: View {
                             Text("\(unlockedCount)/\(achievements.count)")
                                 .font(VS.TextStyle.label())
                                 .foregroundStyle(VS.Color.accentInk)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, VS.Spacing.snug)
+                                .padding(.vertical, VS.Spacing.tight)
                                 .background(VS.Color.chip, in: Capsule())
                                 .overlay(Capsule().strokeBorder(VS.Color.hairline, lineWidth: 1))
                         }
@@ -1389,7 +1391,7 @@ struct DriverProfileView: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let card = DriverIdentityCard(snapshot: snapshot, displayName: displayName, unit: unit)
             .frame(width: 360)
-            .padding(20)
+            .padding(VS.Spacing.roomy)
             .background(VS.Color.bgPrimary)
             .environment(\.colorScheme, .dark)
         let renderer = ImageRenderer(content: card)
@@ -1410,7 +1412,7 @@ struct DriverProfileView: View {
                 funInsightCard(insight)
                     .glassCard(elevated: true)
             } else {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                     Text(TrackyVoice.Soft.emptyInsightsTitle)
                         .font(VS.TextStyle.headline(.semibold))
                         .foregroundStyle(VS.Color.textPrimary)
@@ -1434,7 +1436,7 @@ struct DriverProfileView: View {
     }
 
     private func funInsightCard(_ insight: FunInsight) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text(insightKindLabel(insight.kind))
                 .font(VS.TextStyle.caption2(.medium))
                 .foregroundStyle(insightTint(insight.kind))
@@ -1448,7 +1450,7 @@ struct DriverProfileView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, VS.Spacing.md)
-        .padding(.vertical, 14)
+        .padding(.vertical, VS.Spacing.row)
     }
 
     private func insightKindLabel(_ kind: FunInsight.Kind) -> String {
@@ -1528,7 +1530,7 @@ struct DriverBadgesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VS.Spacing.floatStack) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                     Text("Collection")
                         .font(VS.TextStyle.title())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -1552,8 +1554,8 @@ struct DriverBadgesView: View {
                 }
             }
             .padding(.horizontal, VS.Spacing.pageInset)
-            .padding(.top, 8)
-            .padding(.bottom, 40)
+            .padding(.top, VS.Spacing.xs)
+            .padding(.bottom, VS.Spacing.xl)
         }
         .veloseetePage()
         .navigationBarBackButtonHidden(true)
@@ -1587,7 +1589,7 @@ struct DriverBadgesView: View {
                         .font(VS.TextStyle.footnote(filter == option ? .semibold : .medium))
                         .foregroundStyle(filter == option ? VS.Color.textPrimary : VS.Color.textTertiary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, VS.Spacing.snug)
                         .overlay(alignment: .bottom) {
                             Rectangle()
                                 .fill(filter == option ? VS.Color.accent : .clear)
@@ -1606,10 +1608,10 @@ struct DriverBadgesView: View {
         Button {
             selectedBadge = quest
         } label: {
-            HStack(spacing: 16) {
+            HStack(spacing: VS.Spacing.md) {
                 BadgeHexMark(badge: quest, size: 84)
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                     Text("Closest")
                         .font(VS.TextStyle.caption2(.medium))
                         .foregroundStyle(VS.Color.textTertiary)
@@ -1647,7 +1649,7 @@ struct DriverBadgesView: View {
 
     private func categoryBlock(category: DriverAchievement.Category, items: [DriverAchievement]) -> some View {
         let earned = items.filter(\.unlocked).count
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: VS.Spacing.row) {
             HStack(alignment: .firstTextBaseline) {
                 Text(category.label)
                     .font(VS.TextStyle.title3(.semibold))
@@ -1671,11 +1673,11 @@ struct DriverBadgesView: View {
 
             LazyVGrid(
                 columns: [
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12),
-                    GridItem(.flexible(), spacing: 12)
+                    GridItem(.flexible(), spacing: VS.Spacing.sm),
+                    GridItem(.flexible(), spacing: VS.Spacing.sm),
+                    GridItem(.flexible(), spacing: VS.Spacing.sm)
                 ],
-                spacing: 18
+                spacing: VS.Spacing.relaxed
             ) {
                 ForEach(items) { badge in
                     hexCell(badge)
@@ -1688,14 +1690,14 @@ struct DriverBadgesView: View {
         Button {
             selectedBadge = badge
         } label: {
-            VStack(spacing: 10) {
+            VStack(spacing: VS.Spacing.snug) {
                 ZStack(alignment: .bottom) {
                     BadgeHexMark(badge: badge, size: 86)
                     if !badge.unlocked, badge.progress > 0 {
                         Text("\(Int((badge.progress * 100).rounded()))%")
                             .font(VS.TextStyle.label())
                             .foregroundStyle(VS.Color.navPill)
-                            .padding(.horizontal, 6)
+                            .padding(.horizontal, VS.Spacing.tight)
                             .padding(.vertical, 2)
                             .background(VS.Color.accent, in: Capsule())
                             .offset(y: 6)
@@ -1847,7 +1849,7 @@ struct ServiceListView: View {
 
             if logs.isEmpty {
                 Button { showEditor = true } label: {
-                    VStack(spacing: 14) {
+                    VStack(spacing: VS.Spacing.row) {
                         FluentEmojiView(emoji: "🔧", size: 48)
                         Text(TrackyVoice.Soft.emptyServiceTitle)
                             .font(VS.TextStyle.headline(.semibold))
@@ -1878,7 +1880,7 @@ struct ServiceListView: View {
                 } else {
                     VStack(alignment: .leading, spacing: VS.Spacing.stack) {
                         ForEach(serviceMonths) { month in
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(month.title)
                                         .font(VS.TextStyle.headline())
@@ -1895,10 +1897,10 @@ struct ServiceListView: View {
                                             editingLog = log
                                             showEditor = true
                                         } label: {
-                                            HStack(spacing: 10) {
+                                            HStack(spacing: VS.Spacing.snug) {
                                                 serviceRow(log)
                                                 Image(systemName: "chevron.right")
-                                                    .font(.system(size: 12, weight: .semibold))
+                                                    .font(VS.TextStyle.Symbol.caption(.semibold))
                                                     .foregroundStyle(VS.Color.textTertiary)
                                             }
                                         }
@@ -1921,7 +1923,7 @@ struct ServiceListView: View {
 
     private var historyFilterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 VSSelectableChip(title: TrackyVoice.Soft.serviceFilterAll, selected: typeFilter == nil, compact: true) {
                     withAnimation(.snappy(duration: 0.22)) {
                         typeFilter = nil
@@ -1946,9 +1948,9 @@ struct ServiceListView: View {
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
 
-        return HStack(spacing: 12) {
+        return HStack(spacing: VS.Spacing.sm) {
             ServiceTypeIcon(type: log.serviceType, size: 44, tile: true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(log.serviceType)
                     .font(VS.TextStyle.subheadline(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
@@ -1969,7 +1971,7 @@ struct ServiceListView: View {
                     .foregroundStyle(VS.Color.textPrimary)
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, VS.Spacing.snug)
         .accessibilityElement(children: .combine)
     }
 
@@ -2050,7 +2052,7 @@ struct ServiceHeroCard: View {
         let head = headline
         // Compact on purpose: the header already names the car and History lists the
         // last service, so the card only answers "what's next, and how close is it".
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             HStack(alignment: .center) {
                 Text(nextUp == nil ? "SERVICE" : "NEXT UP")
                     .font(VS.TextStyle.label())
@@ -2059,14 +2061,14 @@ struct ServiceHeroCard: View {
                 Text(statusLabel)
                     .font(VS.TextStyle.caption(.semibold))
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, VS.Spacing.sm)
                     .padding(.vertical, 7)
                     .background(nextUp?.status == .overdue ? VS.Color.navPill.opacity(0.12) : .clear, in: Capsule())
                     .overlay(Capsule().strokeBorder(VS.Color.navPill.opacity(0.35), lineWidth: 1.5))
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
+                HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xs) {
                     Text(head.value)
                         .font(VS.TextStyle.display())
                         .foregroundStyle(VS.Color.navPill)
@@ -2096,7 +2098,7 @@ struct ServiceHeroCard: View {
 
     /// Last service → reminder, filled by how far along the car is.
     private func progressBar(_ nextUp: ServiceSchedule.NextUp) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -2187,14 +2189,14 @@ struct ServiceEditorSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: VS.Spacing.module) {
                     typeSection
 
                     if isNewTires {
                         tireBrandSection
                     }
 
-                    HStack(spacing: 12) {
+                    HStack(spacing: VS.Spacing.sm) {
                         numberField(
                             label: "Odometer at service",
                             placeholder: "0",
@@ -2213,7 +2215,7 @@ struct ServiceEditorSheet: View {
                         .font(VS.TextStyle.caption())
                         .foregroundStyle(VS.Color.textTertiary)
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                         fieldLabel("Date")
                         DatePicker(
                             "Service date",
@@ -2224,7 +2226,7 @@ struct ServiceEditorSheet: View {
                         .datePickerStyle(.compact)
                         .labelsHidden()
                         .tint(VS.Color.accent)
-                        .padding(14)
+                        .padding(VS.Spacing.row)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .glassCard(elevated: true)
 
@@ -2233,13 +2235,13 @@ struct ServiceEditorSheet: View {
                             .foregroundStyle(VS.Color.textTertiary)
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                         fieldLabel("Notes")
                         TextField("What was done?", text: $notes, axis: .vertical)
                             .lineLimit(3...5)
                             .font(VS.TextStyle.body())
                             .foregroundStyle(VS.Color.textPrimary)
-                            .padding(14)
+                            .padding(VS.Spacing.row)
                             .glassCard(elevated: true)
                     }
 
@@ -2257,13 +2259,13 @@ struct ServiceEditorSheet: View {
                         }
                         .font(VS.TextStyle.callout(.semibold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, VS.Spacing.row)
                         .glassCard(elevated: true)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .navigationTitle(log == nil ? TrackyVoice.Soft.logServiceNav : TrackyVoice.Soft.editServiceNav)
@@ -2283,7 +2285,7 @@ struct ServiceEditorSheet: View {
                 ) {
                     Task { await save() }
                 }
-                .padding(20)
+                .padding(VS.Spacing.roomy)
                 .background(VS.Color.bgPrimary.opacity(0.96))
             }
             .onAppear {
@@ -2305,14 +2307,14 @@ struct ServiceEditorSheet: View {
     }
 
     private var typeSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel("Service type")
             // One row, one decision — the full list lives in a searchable sheet.
             Button {
                 UISelectionFeedbackGenerator().selectionChanged()
                 showTypePicker = true
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: VS.Spacing.sm) {
                     ServiceTypeIcon(type: serviceType, size: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(serviceType)
@@ -2327,10 +2329,10 @@ struct ServiceEditorSheet: View {
                         .font(VS.TextStyle.footnote(.semibold))
                         .foregroundStyle(VS.Color.accentInk)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(VS.TextStyle.Symbol.caption(.semibold))
                         .foregroundStyle(VS.Color.textTertiary)
                 }
-                .padding(14)
+                .padding(VS.Spacing.row)
                 .glassCard(elevated: true)
             }
             .buttonStyle(.plain)
@@ -2349,16 +2351,16 @@ struct ServiceEditorSheet: View {
                 TextField("Custom type", text: $customType)
                     .font(VS.TextStyle.title3(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
-                    .padding(14)
+                    .padding(VS.Spacing.row)
                     .glassCard(elevated: true)
             }
         }
     }
 
     private var tireBrandSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             ForEach(TireBrandCatalog.sections, id: \.title) { section in
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                     fieldLabel(section.title)
                     FlowChipWrap(items: section.brands, selected: tireBrand) { brand in
                         UISelectionFeedbackGenerator().selectionChanged()
@@ -2371,14 +2373,14 @@ struct ServiceEditorSheet: View {
                 TextField("Custom tire brand", text: $customTireBrand)
                     .font(VS.TextStyle.title3(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
-                    .padding(14)
+                    .padding(VS.Spacing.row)
                     .glassCard(elevated: true)
             }
         }
     }
 
     private var reminderSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             fieldLabel("Next reminder")
             if let hint = intervalHint {
                 Text(hint)
@@ -2397,7 +2399,7 @@ struct ServiceEditorSheet: View {
                 .font(VS.TextStyle.headline(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
                 .tint(VS.Color.accent)
-                .padding(14)
+                .padding(VS.Spacing.row)
                 .glassCard(elevated: true)
 
             if hasNextDate {
@@ -2409,7 +2411,7 @@ struct ServiceEditorSheet: View {
                 )
                 .datePickerStyle(.compact)
                 .tint(VS.Color.accent)
-                .padding(14)
+                .padding(VS.Spacing.row)
                 .glassCard(elevated: true)
                 .foregroundStyle(VS.Color.textPrimary)
             }
@@ -2471,7 +2473,7 @@ struct ServiceEditorSheet: View {
         text: Binding<String>,
         suffix: String
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             fieldLabel(label)
             HStack {
                 TextField(placeholder, text: text)
@@ -2482,7 +2484,7 @@ struct ServiceEditorSheet: View {
                     .font(VS.TextStyle.footnote(.medium))
                     .foregroundStyle(VS.Color.textTertiary)
             }
-            .padding(14)
+            .padding(VS.Spacing.row)
             .glassCard(elevated: true)
         }
     }
@@ -2580,13 +2582,13 @@ struct ServiceTypePickerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: VS.Spacing.card) {
                     ForEach(sections, id: \.title) { section in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                             Text(section.title.uppercased())
                                 .font(VS.TextStyle.label())
                                 .foregroundStyle(VS.Color.textTertiary)
-                                .padding(.horizontal, 4)
+                                .padding(.horizontal, VS.Spacing.xxs)
                             VStack(spacing: 0) {
                                 ForEach(section.types, id: \.self) { type in
                                     row(type)
@@ -2599,9 +2601,9 @@ struct ServiceTypePickerSheet: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.xs)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search services")
@@ -2624,7 +2626,7 @@ struct ServiceTypePickerSheet: View {
             onPick(type)
             dismiss()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: VS.Spacing.sm) {
                 ServiceTypeIcon(type: type, size: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(type == "Other" ? "Other (name it)" : type)
@@ -2639,11 +2641,11 @@ struct ServiceTypePickerSheet: View {
                 Spacer(minLength: 8)
                 if type == selected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(VS.TextStyle.Symbol.body(.bold))
                         .foregroundStyle(VS.Color.accentInk)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, VS.Spacing.row)
             .padding(.vertical, 11)
             .contentShape(Rectangle())
         }
@@ -2742,7 +2744,7 @@ private struct FlowChipWrap: View {
     let onSelect: (String) -> Void
 
     var body: some View {
-        ChipFlowLayout(spacing: 8) {
+        ChipFlowLayout(spacing: VS.Spacing.xs) {
             ForEach(items, id: \.self) { item in
                 let isOn = selected == item
                 Button {
@@ -2750,8 +2752,8 @@ private struct FlowChipWrap: View {
                 } label: {
                     Text(item)
                         .font(VS.TextStyle.caption(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, VS.Spacing.sm)
+                        .padding(.vertical, VS.Spacing.xs)
                         .background(Capsule().fill(isOn ? VS.Color.accent : VS.Color.chip))
                         .foregroundStyle(isOn ? VS.Color.navPill : VS.Color.textSecondary)
                 }
@@ -2854,7 +2856,7 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 Section {
-                    VStack(spacing: 14) {
+                    VStack(spacing: VS.Spacing.row) {
                         ZStack(alignment: .bottomTrailing) {
                             ProfileAvatarView(image: headerAvatar, size: 104)
 
@@ -2863,12 +2865,13 @@ struct ProfileView: View {
                                     .frame(width: 34, height: 34)
                                     .background(VS.Color.accent, in: Circle())
                                     .overlay(Circle().stroke(VS.Color.bgSecondary, lineWidth: 3))
+                                    .vsTapTarget(34)
                             }
                             .accessibilityLabel(headerAvatar == nil ? "Add profile photo" : "Change profile photo")
                             .disabled(isPreparingCrop || isSavingAvatar || avatarStore.isReplacing)
                         }
 
-                        VStack(spacing: 4) {
+                        VStack(spacing: VS.Spacing.xxs) {
                             Text(store.userName.isEmpty ? "Your profile" : store.userName)
                                 .font(VS.TextStyle.title2())
                                 .foregroundStyle(VS.Color.textPrimary)
@@ -2886,7 +2889,7 @@ struct ProfileView: View {
                                 .font(VS.TextStyle.caption())
                                 .tint(VS.Color.accent)
                         } else if headerAvatar != nil {
-                            HStack(spacing: 18) {
+                            HStack(spacing: VS.Spacing.relaxed) {
                                 PhotosPicker(selection: $selectedPhoto, matching: .images) {
                                     Text("Change photo")
                                 }
@@ -2911,7 +2914,7 @@ struct ProfileView: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+                    .padding(.vertical, VS.Spacing.row)
                 }
                 .listRowBackground(VS.Color.bgSecondary)
 
@@ -2919,7 +2922,7 @@ struct ProfileView: View {
                     LabeledContent("Name", value: store.userName.isEmpty ? "—" : store.userName)
                     LabeledContent("Currency", value: store.userDocument?.profile.defaultCurrency ?? "QAR")
                     LabeledContent("Distance", value: store.defaultDistanceUnit == "mi" ? "Miles" : "Kilometres")
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Fuel efficiency")
                             .font(VS.TextStyle.footnote())
                             .foregroundStyle(VS.Color.textSecondary)
@@ -2930,9 +2933,9 @@ struct ProfileView: View {
                             .font(VS.TextStyle.caption2())
                             .foregroundStyle(VS.Color.textTertiary)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, VS.Spacing.xxs)
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                         LabeledContent("Email", value: auth.user?.email ?? "Hidden / not shared")
                         Text("Managed by your linked sign-in methods.")
                             .font(VS.TextStyle.caption2())
@@ -2964,9 +2967,9 @@ struct ProfileView: View {
 
                 Section {
                     ForEach(AuthProviderKind.allCases) { provider in
-                        HStack(spacing: 12) {
+                        HStack(spacing: VS.Spacing.sm) {
                             Image(systemName: providerIcon(provider))
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(VS.TextStyle.Symbol.title(.semibold))
                                 .foregroundStyle(VS.Color.accentInk)
                                 .frame(width: 28)
 
@@ -3025,7 +3028,7 @@ struct ProfileView: View {
                 .listRowBackground(VS.Color.bgSecondary)
 
                 Section("App setup") {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Appearance")
                             .foregroundStyle(VS.Color.textPrimary)
                         Picker("Appearance", selection: $appearance.mode) {
@@ -3035,7 +3038,7 @@ struct ProfileView: View {
                         }
                         .pickerStyle(.segmented)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, VS.Spacing.xxs)
 
                     NavigationLink {
                         OBDAdaptersView()
@@ -3121,7 +3124,7 @@ struct ProfileView: View {
                             }
                         } icon: {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 18, weight: .regular))
+                                .font(VS.TextStyle.Symbol.title(.regular))
                                 .foregroundStyle(VS.Color.accentInk)
                                 .frame(width: 20)
                         }
@@ -3238,7 +3241,7 @@ struct ProfileView: View {
             }
             .sheet(isPresented: $showLinkEmail) {
                 NavigationStack {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.md) {
                         Text("Link email & password")
                             .font(VS.TextStyle.title2(.semibold))
                         Text("Add email sign-in to this account so you can open Veloseete without Apple or Google.")
@@ -3283,7 +3286,7 @@ struct ProfileView: View {
                                     .font(VS.TextStyle.headline(.semibold))
                             }
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, VS.Spacing.row)
                             .background(VS.Color.accent)
                             .foregroundStyle(VS.Color.navPill)
                             .clipShape(RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous))
@@ -3292,7 +3295,7 @@ struct ProfileView: View {
 
                         Spacer()
                     }
-                    .padding(20)
+                    .padding(VS.Spacing.roomy)
                     .veloseetePage()
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -3305,7 +3308,7 @@ struct ProfileView: View {
             }
             .sheet(isPresented: $showLinkApple) {
                 NavigationStack {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.relaxed) {
                         Text("Link Apple")
                             .font(VS.TextStyle.title2(.semibold))
                         Text("Connect Sign in with Apple to this Veloseete account.")
@@ -3349,7 +3352,7 @@ struct ProfileView: View {
 
                         Spacer()
                     }
-                    .padding(20)
+                    .padding(VS.Spacing.roomy)
                     .veloseetePage()
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
@@ -3514,24 +3517,24 @@ private struct EditAccountDrawer: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: VS.Spacing.roomy) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                         Text("Display name")
                             .font(VS.TextStyle.caption(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
                         TextField("Your name", text: $draftName)
                             .font(VS.TextStyle.title3(.semibold))
                             .foregroundStyle(VS.Color.textPrimary)
-                            .padding(14)
+                            .padding(VS.Spacing.row)
                             .glassCard(elevated: true)
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Currency")
                             .font(VS.TextStyle.caption(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: VS.Spacing.xs) {
                                 ForEach(currencies, id: \.self) { code in
                                     Button {
                                         UISelectionFeedbackGenerator().selectionChanged()
@@ -3539,8 +3542,8 @@ private struct EditAccountDrawer: View {
                                     } label: {
                                         Text(code)
                                             .font(VS.TextStyle.footnote(.semibold))
-                                            .padding(.horizontal, 14)
-                                            .padding(.vertical, 10)
+                                            .padding(.horizontal, VS.Spacing.row)
+                                            .padding(.vertical, VS.Spacing.snug)
                                             .background(
                                                 Capsule().fill(draftCurrency == code ? VS.Color.accent : VS.Color.chip)
                                             )
@@ -3552,17 +3555,17 @@ private struct EditAccountDrawer: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Distance")
                             .font(VS.TextStyle.caption(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
-                        HStack(spacing: 8) {
+                        HStack(spacing: VS.Spacing.xs) {
                             distanceChip("km", title: "Kilometres")
                             distanceChip("mi", title: "Miles")
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Fuel efficiency")
                             .font(VS.TextStyle.caption(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
@@ -3580,7 +3583,7 @@ private struct EditAccountDrawer: View {
                             .foregroundStyle(VS.Color.error)
                     }
                 }
-                .padding(20)
+                .padding(VS.Spacing.roomy)
             }
             .veloseetePage()
             .navigationTitle("Edit account")
@@ -3593,14 +3596,14 @@ private struct EditAccountDrawer: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button(action: onSave) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: VS.Spacing.snug) {
                         if isSaving { ProgressView().tint(VS.Color.navPill) }
                         Text("Save")
                             .font(VS.TextStyle.headline(.semibold))
                     }
                     .foregroundStyle(VS.Color.navPill)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)
                             .fill(canSave ? VS.Color.accent : VS.Color.chip)
@@ -3608,7 +3611,7 @@ private struct EditAccountDrawer: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canSave)
-                .padding(20)
+                .padding(VS.Spacing.roomy)
                 .background(VS.Color.bgPrimary.opacity(0.96))
             }
         }
@@ -3624,8 +3627,8 @@ private struct EditAccountDrawer: View {
         } label: {
             Text(title)
                 .font(VS.TextStyle.footnote(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, VS.Spacing.row)
+                .padding(.vertical, VS.Spacing.snug)
                 .frame(maxWidth: .infinity)
                 .background(
                     Capsule().fill(draftDistance == tag ? VS.Color.accent : VS.Color.chip)
@@ -3947,7 +3950,7 @@ struct ProfilePhotoCropView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
+            VStack(spacing: VS.Spacing.lg) {
                 VStack(spacing: 7) {
                     Text(title)
                         .font(VS.TextStyle.title())
@@ -3959,7 +3962,7 @@ struct ProfilePhotoCropView: View {
 
                 cropCanvas
 
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     VSIcon(icon: .user, size: 15, weight: .regular, tint: VS.Color.textTertiary)
                     Slider(value: $zoom, in: 1...4)
                         .tint(VS.Color.accent)
@@ -3985,14 +3988,14 @@ struct ProfilePhotoCropView: View {
                         .font(VS.TextStyle.title3(.semibold))
                         .foregroundStyle(VS.Color.navPill)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, VS.Spacing.md)
                         .background(VS.Color.accent, in: RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
                 }
                 .buttonStyle(ScaleButtonStyle())
-                .padding(.horizontal, 22)
-                .padding(.bottom, 12)
+                .padding(.horizontal, VS.Spacing.card)
+                .padding(.bottom, VS.Spacing.sm)
             }
-            .padding(.top, 18)
+            .padding(.top, VS.Spacing.relaxed)
             .veloseetePage()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

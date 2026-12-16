@@ -98,8 +98,8 @@ struct FillDetailSheet: View {
                     actions
                 }
                 .padding(.horizontal, VS.Spacing.pageInset)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .navigationTitle("Fill details")
@@ -130,7 +130,7 @@ struct FillDetailSheet: View {
     }
 
     private var heroCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             Text(currentLog.timestamp.formatted(date: .complete, time: .omitted))
                 .font(VS.TextStyle.caption(.medium))
                 .foregroundStyle(VS.Color.textTertiary)
@@ -139,7 +139,7 @@ struct FillDetailSheet: View {
                 .font(VS.TextStyle.largeTitle())
                 .foregroundStyle(VS.Color.textPrimary)
 
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 tankPill
                 Text(String(
                     format: "%@ %.3f / %@",
@@ -160,7 +160,7 @@ struct FillDetailSheet: View {
         Text(currentLog.isFullTank ? "Full tank" : "Partial fill")
             .font(VS.TextStyle.caption2(.semibold))
             .foregroundStyle(currentLog.isFullTank ? VS.Color.accentSecondary : VS.Color.textSecondary)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, VS.Spacing.snug)
             .padding(.vertical, 5)
             .background(
                 Capsule().fill(
@@ -172,8 +172,8 @@ struct FillDetailSheet: View {
     }
 
     private var metricGrid: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(spacing: VS.Spacing.sm) {
+            HStack(spacing: VS.Spacing.sm) {
                 metricTile(
                     icon: .gasPump,
                     label: "Volume",
@@ -196,8 +196,8 @@ struct FillDetailSheet: View {
     }
 
     private func metricTile(icon: VSIconName, label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
+            HStack(spacing: VS.Spacing.tight) {
                 VSIcon(icon: icon, size: 12, weight: .regular, tint: VS.Color.textTertiary)
                 Text(label.uppercased())
                     .font(VS.TextStyle.caption2(.medium))
@@ -210,15 +210,15 @@ struct FillDetailSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .padding(12)
+        .padding(VS.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         .metricInset()
     }
 
     private func efficiencyCard(_ efficiency: Double, isEstimate: Bool = false) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: VS.Spacing.sm) {
             VSIcon(icon: .chartLine, size: 20, weight: .bold, tint: VS.Color.accentInk)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(isEstimate ? "SINCE LAST FILL · ROUGH" : "THIS TANK")
                     .font(VS.TextStyle.caption2(.medium))
                     .foregroundStyle(VS.Color.textTertiary)
@@ -239,7 +239,7 @@ struct FillDetailSheet: View {
                 ).rounded())
                 Text(deviation <= 0 ? "\(abs(deviation))% better than spec" : "\(deviation)% thirstier than spec")
                     .font(VS.TextStyle.caption(.medium))
-                    .foregroundStyle(deviation <= 0 ? VS.Color.accentSecondary : VS.Color.warning)
+                    .foregroundStyle(deviation <= 0 ? VS.Color.accentSecondary : VS.Color.warningInk)
             }
         }
         .padding(VS.Spacing.md)
@@ -247,8 +247,8 @@ struct FillDetailSheet: View {
     }
 
     private var stationSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
+            HStack(spacing: VS.Spacing.xs) {
                 VSIcon(icon: .mapPin, size: 14, weight: .fill, tint: VS.Color.accentInk)
                 Text(currentLog.stationName ?? "")
                     .font(VS.TextStyle.headline(.semibold))
@@ -286,7 +286,7 @@ struct FillDetailSheet: View {
     }
 
     private var actions: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: VS.Spacing.row) {
             PrimaryCTAButton(title: TrackyVoice.Calm.editThisFill, icon: .gasPump) {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 showEdit = true
@@ -295,19 +295,19 @@ struct FillDetailSheet: View {
             Button {
                 confirmDelete = true
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     if isDeleting {
                         ProgressView().tint(VS.Color.error)
                     } else {
                         Image(systemName: "trash")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(VS.TextStyle.Symbol.body(.semibold))
                     }
                     Text("Delete fill")
                         .font(VS.TextStyle.callout(.semibold))
                 }
                 .foregroundStyle(VS.Color.error)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, VS.Spacing.row)
                 .glassCard(radius: VS.Radius.card)
             }
             .buttonStyle(.plain)

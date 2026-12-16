@@ -92,4 +92,35 @@ enum VSTextStyle {
         default: return "SpaceGrotesk-Regular"
         }
     }
+
+    /// Sizes for SF Symbols drawn as glyphs (chevrons, check marks, toolbar icons).
+    /// Symbols use the system font on purpose, so they sit outside the text scale.
+    enum Symbol {
+        /// 8 — tiny disclosure arrows.
+        static func tick(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 8, weight: weight) }
+        /// 10 — inline chevrons and map glyphs.
+        static func mini(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { .system(size: 10, weight: weight) }
+        /// 11 — badge check marks.
+        static func small(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { .system(size: 11, weight: weight) }
+        /// 12 — row chevrons.
+        static func caption(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 12, weight: weight) }
+        /// 13 — small circle-button glyphs.
+        static func compact(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { .system(size: 13, weight: weight) }
+        /// 14 — standard inline glyph.
+        static func body(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 14, weight: weight) }
+        /// 15 — control glyphs.
+        static func control(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 15, weight: weight) }
+        /// 16 — prominent glyph.
+        static func large(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { .system(size: 16, weight: weight) }
+        /// 18 — row leading icon.
+        static func title(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 18, weight: weight) }
+        /// 20 — card icon.
+        static func xl(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 20, weight: weight) }
+        /// 22 — action icon.
+        static func xxl(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 22, weight: weight) }
+        /// 24 — selection indicator.
+        static func jumbo(_ weight: SwiftUI.Font.Weight = .regular) -> SwiftUI.Font { .system(size: 24, weight: weight) }
+        /// 84 — announcement hero symbol.
+        static func hero(_ weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font { .system(size: 84, weight: weight) }
+    }
 }

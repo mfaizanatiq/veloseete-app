@@ -97,8 +97,8 @@ struct DriverStatChip: View {
     var emphasized: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
+            HStack(spacing: VS.Spacing.tight) {
                 VSIcon(
                     icon: icon,
                     size: 14,
@@ -120,7 +120,7 @@ struct DriverStatChip: View {
             if let trend {
                 Text(trend)
                     .font(VS.TextStyle.caption2(.semibold))
-                    .foregroundStyle(trendUp ? VS.Color.warning : VS.Color.accentInk)
+                    .foregroundStyle(trendUp ? VS.Color.warningInk : VS.Color.accentInk)
                     .lineLimit(1)
             } else if let detail {
                 Text(detail)
@@ -130,7 +130,7 @@ struct DriverStatChip: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)

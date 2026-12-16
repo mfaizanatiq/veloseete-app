@@ -498,6 +498,8 @@ final class TripRecordingService: NSObject, ObservableObject {
     func setAutoTracking(_ enabled: Bool) {
         autoTrackingEnabled = enabled
         persistAutoTrackingPreference()
+        // Turning Auto-start on cancels the reminder; turning it off is picked up on the next refresh.
+        if enabled { Task { await AutoStartNudge.sync(autoOn: true) } }
         if enabled {
             startWatchingIfNeeded()
         } else if phase == .watching {

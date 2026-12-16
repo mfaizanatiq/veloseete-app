@@ -27,8 +27,8 @@ enum TrackyVoice {
         switch phase {
         case .idle:
             return autoOn
-                ? "Auto ON — I'll jump in when you roll"
-                : "Auto OFF — poke the capsule if you want me hunting"
+                ? "Auto-start is on — I'll record when you drive"
+                : "Auto-start is off — tap it to log drives for you"
         case .watching:
             return "Just vibing till the wheels move"
         case .recording:
@@ -52,11 +52,11 @@ enum TrackyVoice {
     }
 
     static func autoCapsule(isOn: Bool) -> String {
-        isOn ? "Auto ON" : "Auto OFF"
+        "Auto-start"
     }
 
     static func autoAccessibility(isOn: Bool) -> String {
-        isOn ? "Tracky auto-detect on" : "Tracky auto-detect off"
+        isOn ? "Auto-start is on" : "Auto-start is off"
     }
 
     static func pendingTitle(count: Int) -> String {
@@ -80,9 +80,11 @@ enum TrackyVoice {
     static func pauseCTA() -> String { "Pause" }
     static func resumeCTA() -> String { "Back on" }
 
-    static func mapChip(recording: Bool, trackingMode: Bool) -> String {
+    static func mapChip(recording: Bool, trackingMode: Bool, autoOn: Bool = false, needsAlways: Bool = false) -> String {
         if recording { return "LIVE ROUTE" }
-        return trackingMode ? "TRACKY'S WATCHING" : "PICK A DRIVE"
+        guard trackingMode else { return "PICK A DRIVE" }
+        if autoOn { return needsAlways ? "AUTO-START NEEDS ALWAYS" : "AUTO-START ON" }
+        return "AUTO-START OFF"
     }
 
     static func routeStatus(accuracy: CLLocationAccuracy?) -> String {
@@ -176,7 +178,7 @@ enum TrackyVoice {
 
         static let emptyDrivesTitle = "No drives yet — let’s fix that"
         static let emptyDrivesBody =
-            "Hit Let’s roll or flip Auto ON. I’ll catch the route, km, and that spicy top speed."
+            "Hit Let’s roll or switch on Auto-start. I’ll catch the route, km, and that spicy top speed."
 
         static let odometerStepTitle = "Current odometer"
         static let odometerStepBody = "Dashboard reading right now — you can refine later"

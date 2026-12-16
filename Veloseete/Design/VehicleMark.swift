@@ -570,15 +570,15 @@ struct VehicleMarkPickerCell: View {
             UISelectionFeedbackGenerator().selectionChanged()
             action()
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: VS.Spacing.tight) {
                 VehicleMark(style: style, size: mark, paint: paint)
                     .frame(width: tile, height: tile)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
                             .fill(VS.Color.navPill.opacity(selected ? 0.92 : 0.72))
                     )
                     .overlay {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
                             .strokeBorder(
                                 selected ? VS.Color.accent : VS.Color.hairline.opacity(0.45),
                                 lineWidth: selected ? 2.5 : 1
@@ -616,7 +616,7 @@ struct VehicleMarkCarousel: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
+                HStack(spacing: VS.Spacing.row) {
                     ForEach(VehicleMarkStyle.selectable) { style in
                         VehicleMarkPickerCell(
                             style: style,
@@ -631,8 +631,8 @@ struct VehicleMarkCarousel: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.horizontal, 4)
-                .padding(.vertical, 6)
+                .padding(.horizontal, VS.Spacing.xxs)
+                .padding(.vertical, VS.Spacing.tight)
             }
             .scrollTargetBehavior(.viewAligned)
             .scrollClipDisabled()
@@ -663,13 +663,13 @@ struct VehiclePaintSwatchRow: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
+            HStack(spacing: VS.Spacing.snug) {
                 ForEach(VehiclePaintColor.allCases) { color in
                     Button {
                         UISelectionFeedbackGenerator().selectionChanged()
                         paint = color
                     } label: {
-                        VStack(spacing: 6) {
+                        VStack(spacing: VS.Spacing.tight) {
                             ZStack {
                                 Circle()
                                     .fill(color.swatch)

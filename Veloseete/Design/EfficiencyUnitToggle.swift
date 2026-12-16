@@ -7,7 +7,7 @@ struct EfficiencyUnitToggle: View {
     var onAccent: Bool = false
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: VS.Spacing.xxs) {
             ForEach(EfficiencyUnit.allCases) { option in
                 Button {
                     guard store.unit != option else { return }

@@ -14,14 +14,14 @@ struct OBDAdaptersView: View {
         List {
             Section {
                 if adapters.adapters.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                         Text("No adapters yet")
                             .foregroundStyle(VS.Color.textPrimary)
                         Text("Plug an OBD-II Bluetooth LE adapter into your car, then add it here. Veloseete asks the car what it reports — fuel level, speed, odometer — so you can see what's possible.")
                             .font(VS.TextStyle.caption2())
                             .foregroundStyle(VS.Color.textTertiary)
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, VS.Spacing.xxs)
                 } else {
                     ForEach(adapters.adapters) { adapter in
                         Button { openId = adapter.id } label: { row(adapter) }
@@ -123,7 +123,7 @@ private struct OBDScanView: View {
                 case .unknown, .ready:
                     Section {
                         if obd.discovered.isEmpty {
-                            HStack(spacing: 10) {
+                            HStack(spacing: VS.Spacing.snug) {
                                 ProgressView()
                                 Text(obd.isScanning ? "Looking for adapters nearby…" : "Nothing found.")
                                     .foregroundStyle(VS.Color.textSecondary)
@@ -176,7 +176,7 @@ private struct OBDScanView: View {
     @ViewBuilder
     private func message(_ title: String, detail: String?, showsSettings: Bool = false) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 Text(title).foregroundStyle(VS.Color.textPrimary)
                 if let detail {
                     Text(detail).font(VS.TextStyle.caption2()).foregroundStyle(VS.Color.textTertiary)

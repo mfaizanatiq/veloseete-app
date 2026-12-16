@@ -32,7 +32,7 @@ struct ActiveDriveHUDContent: View {
     var pulseOpacity: Double = 1
 
     var body: some View {
-        VStack(alignment: .center, spacing: 14) {
+        VStack(alignment: .center, spacing: VS.Spacing.row) {
             DriveEfficiencyArcMeter(
                 fillLevel: model.efficiencyReserve,
                 vehicleName: model.showsVehicleName ? model.vehicleName : nil,
@@ -54,8 +54,8 @@ struct ActiveDriveHUDContent: View {
             }
 
             // Range copy left · dynamic tank bar right
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: VS.Spacing.md) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                     Text(model.intelligence.rangeCardTitle)
                         .font(VS.TextStyle.headline())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -203,12 +203,12 @@ private struct DriveEfficiencyArcMeter: View {
                 .position(x: start.x, y: start.y + iconDrop)
 
                 Image(systemName: "leaf.fill")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(VS.TextStyle.Symbol.large(.bold))
                     .foregroundStyle(VS.Color.accent.opacity(snapped > 0.4 ? 0.95 : 0.45))
                     .accessibilityHidden(true)
                     .position(x: end.x, y: end.y + iconDrop)
 
-                VStack(spacing: 6) {
+                VStack(spacing: VS.Spacing.tight) {
                     if let vehicleName, !vehicleName.isEmpty {
                         Text(vehicleName)
                             .font(VS.TextStyle.subheadline())
@@ -217,7 +217,7 @@ private struct DriveEfficiencyArcMeter: View {
                     }
 
                     // Hidden matching unit keeps the number optically centered.
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xxs) {
                         Text("km/h")
                             .font(VS.TextStyle.subheadline())
                             .hidden()
@@ -254,8 +254,8 @@ private struct DriveEfficiencyArcMeter: View {
                 .font(VS.TextStyle.label())
                 .foregroundStyle(isPaused ? VS.Color.warning : VS.Color.navPill)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        .padding(.horizontal, VS.Spacing.xs)
+        .padding(.vertical, VS.Spacing.xxs)
         .background(
             (isPaused ? VS.Color.warning : VS.Color.accent).opacity(isPaused ? 0.18 : 1),
             in: Capsule()
@@ -349,10 +349,10 @@ private struct DriveFuelTankBattery: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.tiny, style: .continuous)
                 .fill(VS.Color.bgPrimary.opacity(0.65))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.tiny, style: .continuous)
                         .stroke(
                             statusTint.opacity(isLearning ? 0.35 : (displayFill < 0.35 ? 0.55 : 0.28)),
                             style: isLearning

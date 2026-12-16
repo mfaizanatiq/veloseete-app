@@ -71,7 +71,7 @@ struct VehicleMakeChipRow: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 ForEach(chips, id: \.self) { name in
                     VSSelectableChip(title: name, selected: isSelected(name)) {
                         select(name, pinFromMore: false)
@@ -137,9 +137,9 @@ private struct VehicleMakeSearchSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(VS.TextStyle.Symbol.control(.semibold))
                         .foregroundStyle(VS.Color.textTertiary)
                     TextField("Search makes", text: $query)
                         .font(VS.TextStyle.bodyLarge())
@@ -156,15 +156,15 @@ private struct VehicleMakeSearchSheet: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.horizontal, VS.Spacing.row)
+                .padding(.vertical, VS.Spacing.sm)
+                .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.compact, style: .continuous))
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.xs)
+                .padding(.bottom, VS.Spacing.sm)
 
                 if results.isEmpty {
-                    VStack(spacing: 10) {
+                    VStack(spacing: VS.Spacing.snug) {
                         Text("No matches")
                             .font(VS.TextStyle.title3())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -190,8 +190,8 @@ private struct VehicleMakeSearchSheet: View {
                                             VSIcon(icon: .checkCircle, size: 18, weight: .fill, tint: VS.Color.accentInk)
                                         }
                                     }
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 14)
+                                    .padding(.horizontal, VS.Spacing.roomy)
+                                    .padding(.vertical, VS.Spacing.row)
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -199,10 +199,10 @@ private struct VehicleMakeSearchSheet: View {
                                 Rectangle()
                                     .fill(VS.Color.hairline.opacity(0.7))
                                     .frame(height: 1)
-                                    .padding(.leading, 20)
+                                    .padding(.leading, VS.Spacing.roomy)
                             }
                         }
-                        .padding(.bottom, 28)
+                        .padding(.bottom, VS.Spacing.module)
                     }
                 }
             }

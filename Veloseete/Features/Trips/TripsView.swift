@@ -258,23 +258,25 @@ struct TripsView: View {
             // Top chrome in the ZStack (not an overlay) so MapKit can't steal hits.
             // safeAreaPadding keeps Tracking / My Drives below the status bar.
             VStack(spacing: 0) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: VS.Spacing.sm) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         modePicker
                             .frame(maxWidth: 255)
 
                         HStack(spacing: 7) {
                             Circle()
-                                .fill(recorder.phase == .recording ? VS.Color.success : VS.Color.textTertiary)
+                                .fill(mapChipDotColor)
                                 .frame(width: 7, height: 7)
                             Text(TrackyVoice.mapChip(
                                 recording: recorder.phase == .recording,
-                                trackingMode: mode == .tracking
+                                trackingMode: mode == .tracking,
+                                autoOn: recorder.autoTrackingEnabled,
+                                needsAlways: autoNeedsAlways
                             ))
                                 .font(VS.TextStyle.caption2(.bold))
                         }
                         .foregroundStyle(VS.Color.textPrimary)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, VS.Spacing.snug)
                         .padding(.vertical, 7)
                         .background {
                             Capsule()
@@ -309,8 +311,8 @@ struct TripsView: View {
                     .accessibilityLabel("Open profile")
                 }
                 .padding(.leading, VS.Spacing.frameGutter + 6)
-                .padding(.trailing, 16)
-                .padding(.top, 8)
+                .padding(.trailing, VS.Spacing.md)
+                .padding(.top, VS.Spacing.xs)
                 .safeAreaPadding(.top)
 
                 Spacer(minLength: 0)
@@ -439,6 +441,17 @@ struct TripsView: View {
 
     private var isWide: Bool { VS.Layout.isWide(windowSize) }
 
+    /// Auto-start is on, but iOS Location isn't Always, so background drives won't be caught.
+    private var autoNeedsAlways: Bool {
+        recorder.autoTrackingEnabled && !tripPermissions.locationStatus.supportsBackgroundAutoTrack
+    }
+
+    private var mapChipDotColor: Color {
+        if recorder.phase == .recording { return VS.Color.success }
+        guard mode == .tracking, recorder.autoTrackingEnabled else { return VS.Color.textTertiary }
+        return autoNeedsAlways ? VS.Color.warning : VS.Color.success
+    }
+
     /// Tracking or My Drives, sliding in from the edge it lives on.
     private func tripsPanel(edge: Edge) -> some View {
         Group {
@@ -484,7 +497,7 @@ struct TripsView: View {
         case .recording:
             return windowSize.height * 0.60 + errorExtra
         case .confirming: return 320 + railExtra
-        default: return 276 + railExtra
+        default: return 276 + railExtra + (showsAutoStartCard ? 76 : 0)
         }
     }
 
@@ -506,73 +519,54 @@ struct TripsView: View {
     }
 
     private var modePicker: some View {
-        HStack(spacing: 4) {
-            ForEach(TripsMode.allCases) { item in
-                Button {
-                    guard mode != item else { return }
-                    UISelectionFeedbackGenerator().selectionChanged()
-                    withAnimation(.snappy(duration: 0.34, extraBounce: 0.06)) {
-                        mode = item
-                    }
-                } label: {
-                    HStack(spacing: 7) {
-                        VSIcon(
-                            icon: item == .tracking ? .navigationArrow : .roadHorizon,
-                            size: 15,
-                            weight: mode == item ? .fill : .regular,
-                            tint: mode == item ? VS.Color.navPill : VS.Color.textTertiary
-                        )
-                        Text(item.rawValue)
-                            .font(VS.TextStyle.subheadline(.semibold))
-                        if item == .drives, reviewBadgeCount > 0 {
-                            Text("\(reviewBadgeCount)")
-                                .font(VS.TextStyle.caption2(.bold))
-                                .foregroundStyle(VS.Color.navPill)
-                                .frame(minWidth: 19, minHeight: 19)
-                                .background(VS.Color.warning, in: Circle())
-                        }
-                    }
-                    .foregroundStyle(mode == item ? VS.Color.navPill : VS.Color.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-                    .background(mode == item ? VS.Color.accent : .clear, in: Capsule())
+        VSSegmentedControl(items: Array(TripsMode.allCases), selection: $mode, style: .map, animation: .snappy(duration: 0.34, extraBounce: 0.06)) { item, isSelected in
+            HStack(spacing: 7) {
+                VSIcon(
+                    icon: item == .tracking ? .navigationArrow : .roadHorizon,
+                    size: 15,
+                    weight: isSelected ? .fill : .regular,
+                    tint: isSelected ? VS.Color.navPill : VS.Color.textTertiary
+                )
+                Text(item.rawValue)
+                if item == .drives, reviewBadgeCount > 0 {
+                    Text("\(reviewBadgeCount)")
+                        .font(VS.TextStyle.caption2(.bold))
+                        .foregroundStyle(VS.Color.navPill)
+                        .frame(minWidth: 19, minHeight: 19)
+                        .background(VS.Color.warning, in: Circle())
                 }
-                .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
             }
         }
-        .padding(4)
-        .background {
-            Capsule()
-                .fill(.regularMaterial)
-                .overlay {
-                    Capsule()
-                        .fill(Color.vsMapChrome)
-                }
-                .overlay {
-                    Capsule()
-                        .stroke(Color.vsInk(0.12), lineWidth: 1)
-                }
-        }
-        .clipShape(Capsule())
-        .shadow(color: .black.opacity(0.28), radius: 12, y: 4)
-        .contentShape(Capsule())
-        .accessibilityElement(children: .contain)
+    }
+
+    /// Auto-start is a floating card above the drive card, only while it is off.
+    private var showsAutoStartCard: Bool {
+        !recorder.autoTrackingEnabled && (recorder.phase == .idle || recorder.phase == .watching)
     }
 
     private var trackingMode: some View {
+        VStack(spacing: VS.Spacing.snug) {
+            if showsAutoStartCard {
+                trackingAutoCard
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            trackingPanelCard
+        }
+        .animation(.snappy(duration: 0.3), value: showsAutoStartCard)
+    }
+
+    private var trackingPanelCard: some View {
         let recording = recorder.phase == .recording
         return VStack(alignment: .leading, spacing: 0) {
             Capsule()
                 .fill(Color.white.opacity(0.22))
                 .frame(width: 40, height: 4)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
                 .padding(.bottom, recording ? 16 : 12)
 
             trackingPanelBody
-                .padding(.horizontal, 16)
+                .padding(.horizontal, VS.Spacing.md)
                 .padding(.bottom, recording ? 22 : 18)
                 .frame(maxWidth: .infinity, maxHeight: recording ? .infinity : nil, alignment: .top)
         }
@@ -616,16 +610,15 @@ struct TripsView: View {
 
         return VStack(alignment: .leading, spacing: recorder.phase == .recording ? 14 : 14) {
             // Always visible — car + Auto OFF (never drop while recording)
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: VS.Spacing.sm) {
                 trackingVehiclePicker(vehicle: vehicle)
                 Spacer(minLength: 8)
-                trackingAutoCapsule
             }
 
             if recorder.phase != .recording {
                 // Hero odometer — idle / watching only (recording uses the performance HUD).
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xs) {
                         Text(odoValue)
                             .font(VS.TextStyle.hero())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -661,7 +654,7 @@ struct TripsView: View {
             if let error = recorder.lastError {
                 Text(error)
                     .font(VS.TextStyle.footnote(.medium))
-                    .foregroundStyle(VS.Color.warning)
+                    .foregroundStyle(VS.Color.warningInk)
                     .onTapGesture { recorder.clearError() }
             }
 
@@ -737,7 +730,7 @@ struct TripsView: View {
                     reviewPendingTrip = only
                 }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     VSIcon(icon: .roadHorizon, size: 16, weight: .fill, tint: VS.Color.warning)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TrackyVoice.pendingTitle(count: count))
@@ -754,15 +747,15 @@ struct TripsView: View {
                     Text(TrackyVoice.pendingCTA(count: count))
                         .font(VS.TextStyle.tag())
                         .foregroundStyle(VS.Color.navPill)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, VS.Spacing.snug)
                         .padding(.vertical, 7)
                         .background(VS.Color.accent, in: Capsule())
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
-                .background(VS.Color.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .padding(.horizontal, VS.Spacing.sm)
+                .padding(.vertical, VS.Spacing.sm)
+                .background(VS.Color.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous)
                         .stroke(VS.Color.warning.opacity(0.28), lineWidth: 1)
                 )
             }
@@ -770,7 +763,7 @@ struct TripsView: View {
             .accessibilityLabel(TrackyVoice.Soft.pendingSection)
 
         case let .fuel(title, detail, tint):
-            HStack(spacing: 10) {
+            HStack(spacing: VS.Spacing.snug) {
                 VSIcon(icon: .gasPump, size: 15, weight: .fill, tint: tint)
                 Text(TrackyVoice.fuelTitle(title))
                     .font(VS.TextStyle.subheadline())
@@ -781,8 +774,8 @@ struct TripsView: View {
                     .foregroundStyle(tint)
                     .lineLimit(1)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.horizontal, VS.Spacing.sm)
+            .padding(.vertical, VS.Spacing.snug)
             .background(tint.opacity(0.12), in: Capsule())
             .overlay(Capsule().stroke(tint.opacity(0.28), lineWidth: 1))
             .accessibilityElement(children: .combine)
@@ -806,7 +799,7 @@ struct TripsView: View {
     }
 
     private func trackingLivePill(paused: Bool) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: VS.Spacing.tight) {
             Circle()
                 .fill(paused ? VS.Color.warning : VS.Color.accent)
                 .frame(width: 6, height: 6)
@@ -830,45 +823,56 @@ struct TripsView: View {
         .accessibilityLabel(paused ? "Paused" : "Live recording")
     }
 
-    private var trackingAutoCapsule: some View {
-        Button {
-            UISelectionFeedbackGenerator().selectionChanged()
-            let newValue = !recorder.autoTrackingEnabled
-            if newValue {
-                tripPermissions.refreshStatuses()
-                guard tripPermissions.locationStatus.supportsBackgroundAutoTrack else {
-                    requestLocationAccess(for: .autoTrack)
-                    return
+    private func toggleAutoStart() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        let newValue = !recorder.autoTrackingEnabled
+        if newValue {
+            tripPermissions.refreshStatuses()
+            guard tripPermissions.locationStatus.supportsBackgroundAutoTrack else {
+                requestLocationAccess(for: .autoTrack)
+                return
+            }
+        }
+        recorder.setAutoTracking(newValue)
+        if newValue {
+            markAutoTrackNudgePrompted()
+        }
+    }
+
+    /// Floating card over the map, above the drive card. Shown only while Auto-start is off.
+    private var trackingAutoCard: some View {
+        Button(action: toggleAutoStart) {
+            HStack(spacing: VS.Spacing.sm) {
+                Image(systemName: "bolt.badge.automatic.fill")
+                    .font(VS.TextStyle.Symbol.xl(.semibold))
+                    .foregroundStyle(VS.Color.accentInk)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Turn on Auto-start")
+                        .font(VS.TextStyle.subheadline(.bold))
+                        .foregroundStyle(VS.Color.textPrimary)
+                    Text("Records your drives, no tapping needed")
+                        .font(VS.TextStyle.caption())
+                        .foregroundStyle(VS.Color.textSecondary)
+                        .lineLimit(1)
                 }
+                Spacer(minLength: 8)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.vsInk(0.16))
+                    Circle().fill(Color.white).frame(width: 22, height: 22).padding(2)
+                        .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+                }
+                .frame(width: 50, height: 26)
             }
-            recorder.setAutoTracking(newValue)
-            if newValue {
-                markAutoTrackNudgePrompted()
-            }
-        } label: {
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(recorder.autoTrackingEnabled ? VS.Color.accent : VS.Color.textTertiary.opacity(0.55))
-                    .frame(width: 7, height: 7)
-                Text(TrackyVoice.autoCapsule(isOn: recorder.autoTrackingEnabled))
-                    .font(VS.TextStyle.caption(.bold))
-            }
-            .foregroundStyle(VS.Color.textPrimary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .overlay(
-                Capsule()
-                    .strokeBorder(
-                        recorder.autoTrackingEnabled
-                            ? VS.Color.accent.opacity(0.55)
-                            : Color.vsInk(0.16),
-                        lineWidth: 1.5
-                    )
-            )
+            .padding(.horizontal, VS.Spacing.md)
+            .padding(.vertical, 13)
+            .frame(maxWidth: .infinity)
+            .background(panelBackground)
+            .shadow(color: .black.opacity(0.22), radius: 14, y: 5)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(TrackyVoice.autoAccessibility(isOn: recorder.autoTrackingEnabled))
-        .accessibilityHint("Toggles automatic trip start. Requires Always location access.")
+        .accessibilityLabel(TrackyVoice.autoAccessibility(isOn: false))
+        .accessibilityHint("Starts recording drives automatically. Needs Always location access.")
     }
 
     private func markAutoTrackNudgePrompted() {
@@ -906,7 +910,7 @@ struct TripsView: View {
     private func trackingVehiclePicker(vehicle: Vehicle?) -> some View {
         Group {
             if store.vehicles.isEmpty {
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: VS.Spacing.sm) {
                     VehicleMark(style: .defaultMapStyle, size: 44, paint: .defaultMapPaint)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Your drive")
@@ -937,7 +941,7 @@ struct TripsView: View {
                         }
                     }
                 } label: {
-                    HStack(alignment: .center, spacing: 12) {
+                    HStack(alignment: .center, spacing: VS.Spacing.sm) {
                         if let vehicle {
                             VehicleMark(
                                 style: VehicleMarkStyle.resolve(vehicle.icon),
@@ -995,7 +999,7 @@ struct TripsView: View {
     }
 
     private var trackingActionRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: VS.Spacing.snug) {
             if recorder.phase == .recording {
                 Button {
                     if recorder.snapshot?.isPaused == true {
@@ -1004,7 +1008,7 @@ struct TripsView: View {
                         recorder.pauseTrip()
                     }
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: VS.Spacing.xs) {
                         VSIcon(
                             icon: recorder.snapshot?.isPaused == true ? .play : .pause,
                             size: 18,
@@ -1018,7 +1022,7 @@ struct TripsView: View {
                     }
                     .foregroundStyle(VS.Color.textPrimary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.divider, in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -1150,10 +1154,10 @@ struct TripsView: View {
                 .foregroundStyle(VS.Color.accent.opacity(0.85))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(VS.Spacing.sm)
+        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
                 .stroke(VS.Color.accent.opacity(0.22), lineWidth: 1)
         )
     }
@@ -1709,11 +1713,11 @@ private struct DriveListRow: View, Equatable {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: VS.Spacing.sm) {
             // Own column left of the thumbnail, vertically centred — never on top of it.
             if let selection {
                 Image(systemName: selection ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 24, weight: .regular))
+                    .font(VS.TextStyle.Symbol.jumbo(.regular))
                     .foregroundStyle(selection ? VS.Color.accentInk : VS.Color.textTertiary)
                     .frame(width: 26)
                     .accessibilityHidden(true)
@@ -1734,12 +1738,12 @@ private struct DriveListRow: View, Equatable {
                     if let note = row.note, selection == nil {
                         Text(note)
                             .font(VS.TextStyle.caption2(.bold))
-                            .foregroundStyle(VS.Color.warning)
-                            .padding(.horizontal, 6)
+                            .foregroundStyle(VS.Color.warningInk)
+                            .padding(.horizontal, VS.Spacing.tight)
                             .padding(.vertical, 2)
                             .background(VS.Color.warning.opacity(0.14), in: Capsule())
                             .fixedSize()
-                            .padding(.trailing, 6)
+                            .padding(.trailing, VS.Spacing.tight)
                     }
                     if let origin {
                         // Lime start dot = "from", same marker as the thumbnail and maps.
@@ -1775,8 +1779,8 @@ private struct DriveListRow: View, Equatable {
                     .fixedSize()
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 16)
+        .padding(.horizontal, VS.Spacing.row)
+        .padding(.vertical, VS.Spacing.md)
         .background((highlight?.opacity(0.08) ?? VS.Color.chip), in: shape)
         .overlay(alignment: .top) {
             // Hairline between rows of the same card, inset evenly from both edges.
@@ -1784,7 +1788,7 @@ private struct DriveListRow: View, Equatable {
                 Rectangle()
                     .fill(VS.Color.hairline)
                     .frame(height: 1)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, VS.Spacing.row)
             }
         }
         .contentShape(shape)
@@ -2054,7 +2058,7 @@ struct TripDetailView: View {
     }
 
     private var detailsStack: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: VS.Spacing.card) {
             metaRow
             statGrid
             paceCard
@@ -2063,7 +2067,7 @@ struct TripDetailView: View {
             if let shareError {
                 Text(shareError)
                     .font(VS.TextStyle.footnote(.medium))
-                    .foregroundStyle(VS.Color.warning)
+                    .foregroundStyle(VS.Color.warningInk)
             }
             if let deleteError {
                 Text(deleteError)
@@ -2072,8 +2076,8 @@ struct TripDetailView: View {
             }
         }
         .padding(.horizontal, VS.Spacing.sheetInset)
-        .padding(.top, 18)
-        .padding(.bottom, 20)
+        .padding(.top, VS.Spacing.relaxed)
+        .padding(.bottom, VS.Spacing.roomy)
     }
 
     // MARK: Sections
@@ -2101,7 +2105,7 @@ struct TripDetailView: View {
     }
 
     private var heroTitle: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             Text(dayLine.uppercased())
                 .font(VS.TextStyle.label())
                 .foregroundStyle(VS.Color.accentInk)
@@ -2132,7 +2136,7 @@ struct TripDetailView: View {
     private static let markerTop: CGFloat = 7
 
     private func placeLine(_ place: TripPlaceNames.Place?, time: Date, isFinish: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: VS.Spacing.snug) {
             RouteStopMarker(isFinish: isFinish, size: 12)
                 .padding(.top, Self.markerTop)
             VStack(alignment: .leading, spacing: 1) {
@@ -2158,7 +2162,7 @@ struct TripDetailView: View {
 
     private var metaRow: some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 // Which vehicle moved. A drive in another vehicle is filed under a car of
                 // yours in the log, but it wasn't that car.
                 if let vehicle, trip.tripVehicle == .garage {
@@ -2201,7 +2205,7 @@ struct TripDetailView: View {
     }
 
     private var paceCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("PACE")
@@ -2224,14 +2228,14 @@ struct TripDetailView: View {
                 showsHeader: false
             )
         }
-        .padding(16)
+        .padding(VS.Spacing.md)
         .detailCard()
     }
 
     private var fuelCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             if let liters = estimatedLiters {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     fuelTile(
                         icon: "fuelpump.fill",
                         value: "~" + VolumeFormat.format(liters, unit: vehicle?.fuelVolumeUnit ?? VolumeFormat.liters),
@@ -2242,9 +2246,9 @@ struct TripDetailView: View {
                     }
                 }
             }
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: VS.Spacing.snug) {
                 Image(systemName: odometerIcon)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(VS.TextStyle.Symbol.body(.semibold))
                     .foregroundStyle(trip.countsAsDriven || trip.countsOnVehicle ? VS.Color.success : VS.Color.textTertiary)
                     .padding(.top, 1)
                 Text(odometerNote)
@@ -2252,7 +2256,7 @@ struct TripDetailView: View {
                     .foregroundStyle(VS.Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, VS.Spacing.xxs)
         }
     }
 
@@ -2268,8 +2272,8 @@ struct TripDetailView: View {
 
         }
         .padding(.horizontal, VS.Spacing.sheetInset)
-        .padding(.top, 14)
-        .padding(.bottom, 6)
+        .padding(.top, VS.Spacing.row)
+        .padding(.bottom, VS.Spacing.tight)
         .background {
             // Content fades out under the bar instead of a hard edge.
             LinearGradient(
@@ -2287,7 +2291,7 @@ struct TripDetailView: View {
     // MARK: Building blocks
 
     private func metaChip<Icon: View>(@ViewBuilder icon: () -> Icon, text: () -> String) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: VS.Spacing.tight) {
             icon()
             Text(text())
                 .font(VS.TextStyle.footnote(.semibold))
@@ -2312,20 +2316,20 @@ struct TripDetailView: View {
             VSIcon(icon: name, size: 15, weight: .fill, tint: tint)
         case .system(let name):
             Image(systemName: name)
-                .font(.system(size: 13, weight: .bold))
+                .font(VS.TextStyle.Symbol.compact(.bold))
                 .foregroundStyle(tint)
         }
     }
 
     private func statTile(value: String, unit: String, label: String, icon: StatIcon, isHero: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             HStack(spacing: 7) {
                 statIcon(icon, tint: isHero ? VS.Color.navPill : VS.Color.accentInk)
                 Text(label.uppercased())
                     .font(VS.TextStyle.label())
                     .foregroundStyle(isHero ? VS.Color.navPill.opacity(0.7) : VS.Color.textTertiary)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xxs) {
                 Text(value)
                     .font(VS.TextStyle.title())
                     .foregroundStyle(isHero ? VS.Color.navPill : VS.Color.textPrimary)
@@ -2336,17 +2340,17 @@ struct TripDetailView: View {
                     .foregroundStyle(isHero ? VS.Color.navPill.opacity(0.7) : VS.Color.textTertiary)
             }
         }
-        .padding(16)
+        .padding(VS.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             if isHero {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VS.Color.accent)
+                RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous).fill(VS.Color.accent)
             } else {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous)
                     .fill(VS.Color.surface)
                     .shadow(color: .vsShadow, radius: 12, y: 4)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous)
                             .stroke(VS.Color.hairline, lineWidth: 1)
                     )
             }
@@ -2355,12 +2359,11 @@ struct TripDetailView: View {
     }
 
     private func fuelTile(icon: String, value: String, label: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: VS.Spacing.sm) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(VS.TextStyle.Symbol.control(.semibold))
                 .foregroundStyle(VS.Color.accentInk)
                 .frame(width: 36, height: 36)
-                .background(VS.Color.accent.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(value)
                     .font(VS.TextStyle.headline())
@@ -2373,7 +2376,7 @@ struct TripDetailView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, alignment: .leading)
         .detailCard()
         .accessibilityElement(children: .combine)
@@ -2702,7 +2705,7 @@ private struct TripDetailRouteMap: View, Equatable {
 
     private func routeMarker(color: Color, icon: String) -> some View {
         Image(systemName: icon)
-            .font(.system(size: 10, weight: .bold))
+            .font(VS.TextStyle.Symbol.mini(.bold))
             .foregroundStyle(VS.Color.navPill)
             .frame(width: 28, height: 28)
             .background(color, in: Circle())
@@ -3156,7 +3159,7 @@ private struct DrivesListContent: View, Equatable {
             LazyVStack(spacing: 0) {
                 if !model.pendingRows.isEmpty {
                     pendingHeader
-                        .padding(.bottom, 10)
+                        .padding(.bottom, VS.Spacing.snug)
 
                     groupedRows(
                         model.pendingRows,
@@ -3190,12 +3193,12 @@ private struct DrivesListContent: View, Equatable {
                     ProgressView()
                         .tint(VS.Color.textTertiary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
+                        .padding(.vertical, VS.Spacing.relaxed)
                         .onAppear { actions.loadMore() }
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 28)
+            .padding(.horizontal, VS.Spacing.row)
+            .padding(.bottom, VS.Spacing.module)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Rows fade under the header with a plain gradient overlay: a mask forces an offscreen
@@ -3224,9 +3227,9 @@ private struct DrivesListContent: View, Equatable {
                     .lineLimit(1)
             }
         }
-        .padding(.horizontal, 4)
-        .padding(.top, 18)
-        .padding(.bottom, 8)
+        .padding(.horizontal, VS.Spacing.xxs)
+        .padding(.top, VS.Spacing.relaxed)
+        .padding(.bottom, VS.Spacing.xs)
     }
 
     /// One continuous card per section, but each row stays its own lazy item —
@@ -3255,14 +3258,14 @@ private struct DrivesListContent: View, Equatable {
     }
 
     private var pendingHeader: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: VS.Spacing.xs) {
             Text(TrackyVoice.reviewRequired())
                 .font(VS.TextStyle.subheadline())
-                .foregroundStyle(VS.Color.warning)
+                .foregroundStyle(VS.Color.warningInk)
             Text("\(model.pending.count)")
                 .font(VS.TextStyle.tag())
                 .foregroundStyle(VS.Color.navPill)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, VS.Spacing.xs)
                 .padding(.vertical, 3)
                 .background(VS.Color.warning, in: Capsule())
             Spacer()
@@ -3284,15 +3287,16 @@ private struct DrivesListContent: View, Equatable {
                     }
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(VS.TextStyle.Symbol.compact(.bold))
                         .foregroundStyle(VS.Color.textSecondary)
                         .frame(width: 32, height: 32)
                         .background(VS.Color.chip, in: Circle())
                         .overlay(Circle().stroke(VS.Color.hairline, lineWidth: 1))
+                        .vsTapTarget(32)
                 }
                 .accessibilityLabel("More review actions")
                 Button(action: actions.confirmAll) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: VS.Spacing.tight) {
                         if isConfirmingAll {
                             ProgressView()
                                 .controlSize(.mini)
@@ -3304,8 +3308,8 @@ private struct DrivesListContent: View, Equatable {
                             .font(VS.TextStyle.tag())
                             .foregroundStyle(VS.Color.navPill)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, VS.Spacing.sm)
+                    .padding(.vertical, VS.Spacing.xs)
                     .background(VS.Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -3321,8 +3325,8 @@ private struct DrivesListContent: View, Equatable {
             Text(title)
                 .font(VS.TextStyle.tag())
                 .foregroundStyle(VS.Color.textPrimary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, VS.Spacing.sm)
+                .padding(.vertical, VS.Spacing.xs)
                 .background(VS.Color.chip, in: Capsule())
                 .overlay(Capsule().stroke(VS.Color.hairline, lineWidth: 1))
         }
@@ -3341,14 +3345,14 @@ private struct DrivesListContent: View, Equatable {
                 .font(VS.TextStyle.subheadline(.semibold))
                 .foregroundStyle(selected.isEmpty ? VS.Color.textSecondary : VS.Color.navPill)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, VS.Spacing.row)
                 .background(selected.isEmpty ? Color(hex: 0x3A3D3A) : VS.Color.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(selected.isEmpty)
-        .padding(.horizontal, 18)
-        .padding(.bottom, 16)
-        .padding(.top, 22)
+        .padding(.horizontal, VS.Spacing.relaxed)
+        .padding(.bottom, VS.Spacing.md)
+        .padding(.top, VS.Spacing.card)
         .background(
             LinearGradient(colors: [.clear, VS.Color.surface], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.4))
         )
@@ -3420,7 +3424,7 @@ private struct DrivesDrawer: View, Equatable {
     }
 
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             header
                 .contentShape(Rectangle())
                 .onTapGesture { toggle() }
@@ -3454,15 +3458,15 @@ private struct DrivesDrawer: View, Equatable {
     }
 
     private var header: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: VS.Spacing.snug) {
             Capsule()
                 .fill(Color.vsInk(0.26))
                 .frame(width: 42, height: 5)
-                .padding(.top, 8)
+                .padding(.top, VS.Spacing.xs)
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 // Overline: section + car filter inline, then status and sort.
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     Text("MY DRIVES")
                         .font(VS.TextStyle.label())
                         .foregroundStyle(VS.Color.textTertiary)
@@ -3476,7 +3480,7 @@ private struct DrivesDrawer: View, Equatable {
                             Circle().fill(VS.Color.warning).frame(width: 6, height: 6)
                             Text("\(model.pending.count) to review")
                                 .font(VS.TextStyle.caption(.bold))
-                                .foregroundStyle(VS.Color.warning)
+                                .foregroundStyle(VS.Color.warningInk)
                         }
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
@@ -3486,7 +3490,7 @@ private struct DrivesDrawer: View, Equatable {
                 }
 
                 // Hero: the number is the headline.
-                HStack(alignment: .bottom, spacing: 12) {
+                HStack(alignment: .bottom, spacing: VS.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Text(model.heroValue)
@@ -3513,12 +3517,12 @@ private struct DrivesDrawer: View, Equatable {
                     if model.recentBars.count >= 2 {
                         DriveSparkBars(values: model.recentBars)
                             .frame(width: 108, height: 40)
-                            .padding(.bottom, 4)
+                            .padding(.bottom, VS.Spacing.xxs)
                             .accessibilityLabel("Distance of your last \(model.recentBars.count) drives")
                     }
                 }
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, VS.Spacing.relaxed)
         }
         .accessibilityHint(expanded ? "Collapses the drive list" : "Expands the drive list")
     }
@@ -3542,16 +3546,16 @@ private struct DrivesDrawer: View, Equatable {
                 }
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: VS.Spacing.xxs) {
                 Text(vehicleFilterLabel.uppercased())
                     .font(VS.TextStyle.label())
                     .foregroundStyle(VS.Color.accentInk)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .heavy))
+                    .font(VS.TextStyle.Symbol.tick(.heavy))
                     .foregroundStyle(VS.Color.accentInk)
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, VS.Spacing.tight)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("Car filter, \(vehicleFilterLabel)")
@@ -3574,17 +3578,18 @@ private struct DrivesDrawer: View, Equatable {
             // Lit when the list isn't in its default order, so a non-default sort is never hidden.
             let isDefault = sort == .recent
             Image(systemName: "arrow.up.arrow.down")
-                .font(.system(size: 12, weight: .bold))
+                .font(VS.TextStyle.Symbol.caption(.bold))
                 .foregroundStyle(isDefault ? VS.Color.textSecondary : VS.Color.navPill)
                 .frame(width: 32, height: 32)
                 .background(isDefault ? VS.Color.chip : VS.Color.accent, in: Circle())
                 .overlay(Circle().stroke(isDefault ? VS.Color.hairline : .clear, lineWidth: 1))
+                .vsTapTarget(32)
         }
         .accessibilityLabel("Sort, \(sort.label)")
     }
 
     private var emptyState: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: VS.Spacing.row) {
             VSIcon(icon: .mapTrifold, size: 40, weight: .regular, tint: VS.Color.accentInk)
             Text(TrackyVoice.emptyDrivesTitle())
                 .font(VS.TextStyle.title3(.semibold))
@@ -3593,26 +3598,26 @@ private struct DrivesDrawer: View, Equatable {
                 .font(VS.TextStyle.footnote())
                 .foregroundStyle(VS.Color.textSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
+                .padding(.horizontal, VS.Spacing.module)
             if showsSetUpTracking {
                 Button(action: actions.setUpTracking) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: VS.Spacing.xs) {
                         VSIcon(icon: .mapPin, size: 18, weight: .fill, tint: VS.Color.navPill)
                         Text(TrackyVoice.Soft.setUpTracking)
                             .font(VS.TextStyle.headline(.semibold))
                     }
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, VS.Spacing.md)
+                    .padding(.vertical, VS.Spacing.sm)
                     .background(VS.Color.accent, in: Capsule())
                 }
                 .buttonStyle(ScaleButtonStyle())
-                .padding(.top, 6)
+                .padding(.top, VS.Spacing.tight)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
+        .padding(.horizontal, VS.Spacing.md)
+        .padding(.bottom, VS.Spacing.md)
     }
 
     // MARK: Gesture
@@ -3750,9 +3755,9 @@ enum TripPlaceNames {
 private extension View {
     /// Single surface style for trip detail sections.
     func detailCard() -> some View {
-        background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous)
                     .stroke(VS.Color.hairline, lineWidth: 1)
             )
     }

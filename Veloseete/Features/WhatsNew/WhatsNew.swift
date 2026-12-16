@@ -38,6 +38,18 @@ enum WhatsNew {
     /// Newest first.
     static let releases: [Release] = [
         Release(
+            build: 50,
+            date: "15 Dec 2026",
+            headline: "Auto-start made clear",
+            notes: [
+                "Auto-start is now part of the intro: a new step explains it and turns it on, and the permissions page has an Auto-start row",
+                "On Drives, a card above the drive panel offers to switch Auto-start on, and the map chip shows whether it is on",
+                "If Auto-start stays off, you get a gentle reminder notification",
+                "Cleaner icons without the tinted boxes, and one matching switch style for Garage and Drives, with a sliding highlight",
+                "Easier-to-read grey, green, red and amber text in light mode",
+            ]
+        ),
+        Release(
             build: 49,
             date: "11 Dec 2026",
             headline: "What's new and clearer light-mode maps",

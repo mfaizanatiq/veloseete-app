@@ -65,6 +65,7 @@
 		8321F25A2142052560612E17 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1C0C7E4ABAB5F441BB129D0D /* Inter-Medium.ttf */; };
 		865DCF7E2300E32CFE578E0E /* TripTrackingLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38FEB5FAA114A73357C89CC1 /* TripTrackingLogic.swift */; };
 		8D4D2E4B958CCB91DF1DB921 /* TripsHeroPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE18C131B784603A03D94B0F /* TripsHeroPreview.swift */; };
+		9536E8E18E1673BD3685A21C /* AutoStartNudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F92E41750A3681DDCD71F6B /* AutoStartNudge.swift */; };
 		95D2A9711208A429498F6168 /* VehicleLearningModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8602C30F0FCDD1F45331D7B7 /* VehicleLearningModel.swift */; };
 		99BC245D41EA70E257B86FA5 /* TripActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45D0247EE51C0E3F476BACF /* TripActivityAttributes.swift */; };
 		9A302C9F574D60096305307C /* TripShareComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73208BD3A2A07DF47970B267 /* TripShareComposer.swift */; };
@@ -112,6 +113,7 @@
 		FAA097877C34864C14669E4D /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222F2B40313306BAE406CD4B /* DashboardView.swift */; };
 		FAB5471E7AE9ADBFD854F6E4 /* FillIntervalDistanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 114D27CF2B0E982F09BBDB4B /* FillIntervalDistanceTests.swift */; };
 		FAE309ED76A9E50CCA373CE6 /* WhatsNewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9030B33D52281A970B3851E7 /* WhatsNewViews.swift */; };
+		FDF179881224EEDF0C51E5BE /* VSSegmentedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A951CA5B8163441F11F5DBCA /* VSSegmentedControl.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +154,7 @@
 		03E2E1E23C22D331E66874CF /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Veloseete/Resources/Fonts; sourceTree = SOURCE_ROOT; };
 		0525EBB0DBFEA1A2FBC29AD3 /* TripsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsView.swift; sourceTree = "<group>"; };
 		075A976783919FF128C49ABB /* ActiveDriveHUDPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveDriveHUDPreview.swift; sourceTree = "<group>"; };
+		0F92E41750A3681DDCD71F6B /* AutoStartNudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoStartNudge.swift; sourceTree = "<group>"; };
 		114D27CF2B0E982F09BBDB4B /* FillIntervalDistanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FillIntervalDistanceTests.swift; sourceTree = "<group>"; };
 		1455C6E27E977E53DE7B98E6 /* BottomNavChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomNavChrome.swift; sourceTree = "<group>"; };
 		14616EDFBDE7DE5F2CAC1EB6 /* DriveMoodLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveMoodLogicTests.swift; sourceTree = "<group>"; };
@@ -211,6 +214,7 @@
 		A48B0482DD6A45AD9A4C48D5 /* SpaceGrotesk-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SpaceGrotesk-Regular.ttf"; sourceTree = "<group>"; };
 		A55172652626FF9444AE42A4 /* DriverBadgeChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverBadgeChrome.swift; sourceTree = "<group>"; };
 		A6F44383A6F29D4686EA54F1 /* DriverProfileWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverProfileWidgets.swift; sourceTree = "<group>"; };
+		A951CA5B8163441F11F5DBCA /* VSSegmentedControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VSSegmentedControl.swift; sourceTree = "<group>"; };
 		AE18C131B784603A03D94B0F /* TripsHeroPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsHeroPreview.swift; sourceTree = "<group>"; };
 		AE792FA01498EEABB68D8BCB /* FluentEmoji */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FluentEmoji; path = Veloseete/Resources/FluentEmoji; sourceTree = SOURCE_ROOT; };
 		AFBC4CDA302BB9A135469D07 /* VehicleLearningModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleLearningModelTests.swift; sourceTree = "<group>"; };
@@ -391,6 +395,7 @@
 		6DE536E1030510F9AA2EB906 /* Insights */ = {
 			isa = PBXGroup;
 			children = (
+				0F92E41750A3681DDCD71F6B /* AutoStartNudge.swift */,
 				9074F5196829543CFFCFC28C /* StationLookup.swift */,
 				BB94189745321CC429BA8CA8 /* VehicleInsightScheduler.swift */,
 				6AE3583B73D96135FD5FFF99 /* VehicleLearningStore.swift */,
@@ -553,6 +558,7 @@
 				227195C40E3CD106F2343B03 /* VehicleMakePicker.swift */,
 				7F3FDF18656D6A596D783A1C /* VehicleMark.swift */,
 				5BEBBFE3A0702FEF839CEEE5 /* VSIcon.swift */,
+				A951CA5B8163441F11F5DBCA /* VSSegmentedControl.swift */,
 			);
 			path = Design;
 			sourceTree = "<group>";
@@ -786,6 +792,7 @@
 				1A5D817177D5BC15C604CB3B /* AsyncTimeout.swift in Sources */,
 				3F60DBC1AFD8915F677AB407 /* AuthService.swift in Sources */,
 				0AAA22F6732EBCAE28AA5BAD /* AuthView.swift in Sources */,
+				9536E8E18E1673BD3685A21C /* AutoStartNudge.swift in Sources */,
 				BC566CBB50ED4FC839E3301F /* BottomNavChrome.swift in Sources */,
 				7D81E4254FFA8EA871AFE283 /* CarPlaySceneDelegate.swift in Sources */,
 				1BFAEF08CA04CA7ED8E6CDCD /* CarPlayWidgetState.swift in Sources */,
@@ -840,6 +847,7 @@
 				8D4D2E4B958CCB91DF1DB921 /* TripsHeroPreview.swift in Sources */,
 				63B8235E9A940B210302F60E /* TripsView.swift in Sources */,
 				AB69738B2377CB8010930622 /* VSIcon.swift in Sources */,
+				FDF179881224EEDF0C51E5BE /* VSSegmentedControl.swift in Sources */,
 				E379326E18B4EF78ABE883BE /* VehicleInsightScheduler.swift in Sources */,
 				DA5FFCBB52810A5D3BAB22CD /* VehicleLearningModel.swift in Sources */,
 				3CA9B04102149333490518C9 /* VehicleLearningStore.swift in Sources */,
@@ -904,7 +912,7 @@
 				CODE_SIGN_ENTITLEMENTS = VeloseeteTripWidget/VeloseeteTripWidgetDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = X978QRK3WP;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VeloseeteTripWidget/Info.plist;
@@ -1011,7 +1019,7 @@
 				CODE_SIGN_ENTITLEMENTS = Veloseete/VeloseeteDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = X978QRK3WP;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Veloseete/Info.plist;
@@ -1035,7 +1043,7 @@
 				CODE_SIGN_ENTITLEMENTS = Veloseete/Veloseete.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = X978QRK3WP;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Veloseete/Info.plist;
@@ -1077,7 +1085,7 @@
 				CODE_SIGN_ENTITLEMENTS = VeloseeteTripWidget/VeloseeteTripWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 49;
+				CURRENT_PROJECT_VERSION = 50;
 				DEVELOPMENT_TEAM = X978QRK3WP;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VeloseeteTripWidget/Info.plist;

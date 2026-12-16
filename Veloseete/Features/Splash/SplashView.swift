@@ -1,6 +1,4 @@
-import AVFoundation
 import SwiftUI
-import UIKit
 
 /// How much of the splash a launch gets.
 enum SplashMode: Equatable {
@@ -11,13 +9,7 @@ enum SplashMode: Equatable {
     /// Opened from a notification, Live Activity or widget — straight to the app.
     case skip
 
-    var playbackRate: Float { self == .full ? 1 : 2 }
-
-    /// Hard ceiling so a stalled AVPlayer never leaves a black screen.
-    var maximumSeconds: Double { self == .full ? 6 : 3 }
-
-    /// Quick mode holds at least this long so it reads as a beat, not a flash.
-    static let quickMinimumSeconds: Double = 0.8
+    var duration: Double { self == .full ? 0.8 : 0.4 }
 }
 
 /// Decides the splash for this launch and remembers which version saw the full one.
@@ -73,170 +65,137 @@ struct SplashView: View {
     let isAppReady: Bool
     let onFinished: () -> Void
 
-    /// Fraction of the screen the video occupies. Lower = smaller logo.
-    private let scale: CGFloat = 0.6
-
-    /// Match the splash mp4 plate (#050505) — not brand green — so no letterbox mask.
-    static let plate = Color(red: 5 / 255, green: 5 / 255, blue: 5 / 255)
-
-    @State private var appeared = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var settled = false
+    @State private var blinking = false
+    @State private var minimumElapsed = false
 
     var body: some View {
         GeometryReader { proxy in
+            let size = min(260, min(proxy.size.width, proxy.size.height) * 0.46)
             ZStack {
-                Self.plate.ignoresSafeArea()
-
-                SplashVideoPlayer(
-                    resourceName: "VeloseeteSplash",
-                    rate: mode.playbackRate,
-                    onFinished: onFinished
-                )
-                .frame(
-                    width: proxy.size.width * scale,
-                    height: proxy.size.height * scale
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VeloseeteBackground()
+                Ellipse()
+                    .fill(.black.opacity(0.32))
+                    .frame(width: size * 0.58, height: size * 0.06)
+                    .blur(radius: size * 0.035)
+                    .scaleEffect(settled || reduceMotion ? 1 : 1.35)
+                    .offset(y: size * 0.62)
+                    .opacity(settled || reduceMotion ? 1 : 0)
+                    .animation(.easeOut(duration: mode.duration * 0.25).delay(mode.duration * 0.22), value: settled)
+                TrackyOrb(size: size, blinking: blinking, lookingUp: !settled && !reduceMotion)
+                    .offset(y: settled || reduceMotion ? 0 : size * 0.30)
+                    .opacity(settled || reduceMotion ? 1 : 0)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Self.plate.ignoresSafeArea())
         .ignoresSafeArea()
-        // Any tap skips — the animation is a greeting, not a gate.
         .contentShape(Rectangle())
         .onTapGesture { onFinished() }
         .accessibilityHidden(true)
         .task {
-            try? await Task.sleep(nanoseconds: UInt64(mode.maximumSeconds * 1_000_000_000))
-            onFinished()
-        }
-        .task(id: isAppReady) {
-            guard mode == .quick, isAppReady else { return }
-            let remaining = SplashMode.quickMinimumSeconds - Date().timeIntervalSince(appeared)
-            if remaining > 0 {
-                try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+            let duration = mode.duration
+            withAnimation(reduceMotion ? nil : .spring(duration: duration * 0.85, bounce: 0.24)) {
+                settled = true
             }
-            guard !Task.isCancelled else { return }
-            onFinished()
-        }
-    }
-}
-
-private struct SplashVideoPlayer: UIViewRepresentable {
-    let resourceName: String
-    var rate: Float = 1
-    let onFinished: () -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onFinished: onFinished)
-    }
-
-    func makeUIView(context: Context) -> PlayerView {
-        let view = PlayerView()
-        // Same plate as SplashView so aspect-fit bars don't show green.
-        view.backgroundColor = UIColor(red: 5 / 255, green: 5 / 255, blue: 5 / 255, alpha: 1)
-        view.playerLayer.backgroundColor = UIColor(red: 5 / 255, green: 5 / 255, blue: 5 / 255, alpha: 1).cgColor
-
-        guard let url = Bundle.main.url(forResource: resourceName, withExtension: "mp4", subdirectory: "Media")
-            ?? Bundle.main.url(forResource: resourceName, withExtension: "mp4") else {
-            DispatchQueue.main.async { context.coordinator.finish() }
-            return view
-        }
-
-        let player = AVPlayer(url: url)
-        player.isMuted = true
-        player.actionAtItemEnd = .pause
-        view.playerLayer.player = player
-        context.coordinator.observe(player: player)
-        player.playImmediately(atRate: rate)
-        return view
-    }
-
-    func updateUIView(_ uiView: PlayerView, context: Context) {}
-
-    static func dismantleUIView(_ uiView: PlayerView, coordinator: Coordinator) {
-        uiView.playerLayer.player?.pause()
-        uiView.playerLayer.player = nil
-        coordinator.stopObserving()
-    }
-
-    final class Coordinator {
-        private let onFinished: () -> Void
-        private var playbackObserver: NSObjectProtocol?
-        private var failObserver: NSObjectProtocol?
-        private var statusObservation: NSKeyValueObservation?
-        private var didFinish = false
-
-        init(onFinished: @escaping () -> Void) {
-            self.onFinished = onFinished
-        }
-
-        func finish() {
-            guard !didFinish else { return }
-            didFinish = true
-            onFinished()
-        }
-
-        func observe(player: AVPlayer) {
-            guard let item = player.currentItem else {
-                finish()
-                return
-            }
-
-            playbackObserver = NotificationCenter.default.addObserver(
-                forName: .AVPlayerItemDidPlayToEndTime,
-                object: item,
-                queue: .main
-            ) { [weak self] _ in
-                self?.finish()
-            }
-
-            failObserver = NotificationCenter.default.addObserver(
-                forName: .AVPlayerItemFailedToPlayToEndTime,
-                object: item,
-                queue: .main
-            ) { [weak self] _ in
-                self?.finish()
-            }
-
-            statusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
-                if item.status == .failed {
-                    DispatchQueue.main.async { self?.finish() }
+            do {
+                if mode == .full && !reduceMotion {
+                    try await Task.sleep(for: .seconds(0.61))
+                    withAnimation(.easeInOut(duration: 0.075)) {
+                        blinking = true
+                    }
+                    try await Task.sleep(for: .seconds(0.075))
+                    withAnimation(.easeOut(duration: 0.075)) { blinking = false }
+                    try await Task.sleep(for: .seconds(0.115))
+                } else {
+                    try await Task.sleep(for: .seconds(duration))
                 }
-            }
+                minimumElapsed = true
+                if mode == .full {
+                    onFinished()
+                } else {
+                    // Bound the wait if authentication stalls.
+                    try await Task.sleep(for: .seconds(3 - duration))
+                    onFinished()
+                }
+            } catch { return } // Dismissed by a tap or deep link.
         }
-
-        func stopObserving() {
-            if let playbackObserver {
-                NotificationCenter.default.removeObserver(playbackObserver)
-                self.playbackObserver = nil
-            }
-            if let failObserver {
-                NotificationCenter.default.removeObserver(failObserver)
-                self.failObserver = nil
-            }
-            statusObservation?.invalidate()
-            statusObservation = nil
-        }
-
-        deinit {
-            stopObserving()
+        .onChange(of: mode == .quick && isAppReady && minimumElapsed) { _, ready in
+            if ready { onFinished() }
         }
     }
 }
 
-private final class PlayerView: UIView {
-    override class var layerClass: AnyClass { AVPlayerLayer.self }
+private struct TrackyOrb: View {
+    let size: CGFloat
+    let blinking: Bool
+    let lookingUp: Bool
 
-    var playerLayer: AVPlayerLayer {
-        layer as! AVPlayerLayer
+    var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(
+                colors: [Color(hex: 0xFBFBAB), Color(hex: 0xEBF37C),
+                         Color(hex: 0xCFDF54), Color(hex: 0xB6C53E)],
+                center: UnitPoint(x: 0.35, y: 0.29), startRadius: 0, endRadius: size * 0.74
+            ))
+            Circle().fill(LinearGradient(colors: [.white.opacity(0.88), .clear],
+                                         startPoint: .topLeading, endPoint: UnitPoint(x: 0.28, y: 0.32)))
+            ForEach([-1, 1], id: \.self) { side in
+                Circle().fill(RadialGradient(colors: [Color(hex: 0xB1BC24).opacity(0.55), .clear],
+                                             center: .center, startRadius: 0, endRadius: size * 0.09))
+                    .frame(width: size * 0.18)
+                    .offset(x: CGFloat(side) * size * 0.29, y: size * 0.048)
+            }
+            if let grain = Self.grain {
+                Image(decorative: grain, scale: 1)
+                    .resizable().interpolation(.none).opacity(0.065).clipShape(Circle())
+            }
+            Path { path in
+                path.move(to: CGPoint(x: size * 0.344, y: size * 0.588))
+                path.addQuadCurve(to: CGPoint(x: size * 0.658, y: size * 0.58),
+                                  control: CGPoint(x: size * 0.5, y: size * 0.7))
+            }
+            .stroke(style: StrokeStyle(lineWidth: size / 24, lineCap: .round))
+
+            HStack(spacing: size * 0.25) {
+                TrackyEye()
+                TrackyEye().scaleEffect(x: -1, y: 1)
+            }
+            .frame(width: size * 0.48, height: size * 0.09)
+            .scaleEffect(x: 1, y: blinking ? 0.09 : 1)
+            .offset(y: size * (lookingUp ? -0.01 : -0.054))
+        }
+        .foregroundStyle(Color(hex: 0x242220))
+        .frame(width: size, height: size)
     }
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        playerLayer.videoGravity = .resizeAspect
-    }
+    // A single monochrome texture keeps the grain stationary as Tracky moves.
+    private static let grain: CGImage? = {
+        let width = 256
+        var seed: UInt32 = 42
+        let pixels = Data((0..<(width * width)).map { _ -> UInt8 in
+            seed = 1664525 &* seed &+ 1013904223
+            return UInt8(seed >> 24)
+        })
+        guard let provider = CGDataProvider(data: pixels as CFData) else { return nil }
+        return CGImage(width: width, height: width, bitsPerComponent: 8, bitsPerPixel: 8,
+                       bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                       bitmapInfo: [], provider: provider, decode: nil,
+                       shouldInterpolate: false, intent: .defaultIntent)
+    }()
+}
 
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        playerLayer.videoGravity = .resizeAspect
+private struct TrackyEye: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        return Path { p in
+            p.move(to: CGPoint(x: 0, y: h * 0.33))
+            p.addQuadCurve(to: CGPoint(x: w * 0.1, y: h * 0.2), control: CGPoint(x: 0, y: h * 0.22))
+            p.addLine(to: CGPoint(x: w * 0.85, y: 0))
+            p.addQuadCurve(to: CGPoint(x: w, y: h * 0.33), control: CGPoint(x: w, y: 0))
+            p.addCurve(to: CGPoint(x: 0, y: h * 0.33),
+                       control1: CGPoint(x: w, y: h * 1.22), control2: CGPoint(x: 0, y: h * 1.22))
+            p.closeSubpath()
+        }
     }
 }

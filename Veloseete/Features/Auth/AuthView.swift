@@ -31,8 +31,8 @@ struct AuthView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: VS.Spacing.lg) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                     Text("Veloseete")
                         .font(VS.TextStyle.largeTitle())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -48,7 +48,7 @@ struct AuthView: View {
 
                 socialButtons
 
-                HStack(spacing: 12) {
+                HStack(spacing: VS.Spacing.sm) {
                     Rectangle().fill(VS.Color.divider).frame(height: 1)
                     Text(TrackyVoice.Soft.orEmail)
                         .font(VS.TextStyle.caption(.medium))
@@ -60,7 +60,7 @@ struct AuthView: View {
                     pendingLinkBanner
                 }
 
-                VStack(spacing: 14) {
+                VStack(spacing: VS.Spacing.row) {
                     if showingSignUp {
                         authField(
                             title: "Name",
@@ -81,7 +81,7 @@ struct AuthView: View {
                         textContentType: .username
                     )
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                         Text("Password")
                             .font(VS.TextStyle.caption(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
@@ -139,7 +139,7 @@ struct AuthView: View {
                             .font(VS.TextStyle.title3(.semibold))
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.accent)
                     .foregroundStyle(VS.Color.navPill)
                     .clipShape(RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
@@ -167,7 +167,7 @@ struct AuthView: View {
                             auth.clearErrorMessages()
                         }
                     } label: {
-                        HStack(spacing: 4) {
+                        HStack(spacing: VS.Spacing.xxs) {
                             Text(showingSignUp ? "Already have an account?" : "Don't have an account?")
                                 .foregroundStyle(VS.Color.textTertiary)
                             Text(showingSignUp ? "Sign In" : "Sign Up")
@@ -177,7 +177,7 @@ struct AuthView: View {
                         .font(VS.TextStyle.callout())
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, VS.Spacing.md)
                 } else {
                     Button("Cancel linking") {
                         auth.clearPendingLink()
@@ -186,14 +186,14 @@ struct AuthView: View {
                     .font(VS.TextStyle.callout(.medium))
                     .foregroundStyle(VS.Color.textSecondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, VS.Spacing.md)
                 }
 
                 LegalLinksRow { legalDocument = $0 }
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, VS.Spacing.xl)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, VS.Spacing.roomy)
         }
         .veloseetePage()
         .sheet(isPresented: $showForgot) {
@@ -222,7 +222,7 @@ struct AuthView: View {
     }
 
     private var socialButtons: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: VS.Spacing.sm) {
             SignInWithAppleButton(showingSignUp ? .signUp : .signIn) { request in
                 appleNonceHash = auth.startAppleSignIn()
                 request.requestedScopes = [.fullName, .email]
@@ -238,9 +238,9 @@ struct AuthView: View {
             Button {
                 Task { await handleGoogle() }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     Image(systemName: "g.circle.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(VS.TextStyle.Symbol.xxl(.semibold))
                     Text("Continue with Google")
                         .font(VS.TextStyle.headline(.semibold))
                 }
@@ -262,7 +262,7 @@ struct AuthView: View {
     }
 
     private var pendingLinkBanner: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text("Link your existing account")
                 .font(VS.TextStyle.subheadline(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
@@ -274,14 +274,14 @@ struct AuthView: View {
             .font(VS.TextStyle.caption())
             .foregroundStyle(VS.Color.textSecondary)
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous))
     }
 
     private var forgotSheet: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: VS.Spacing.md) {
                 Text("Reset password")
                     .font(VS.TextStyle.title2(.semibold))
                 Text("We'll send a reset link to your email.")
@@ -315,7 +315,7 @@ struct AuthView: View {
                     Text(auth.isLoading ? "Sending…" : "Send reset link")
                         .font(VS.TextStyle.headline(.semibold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .padding(.vertical, VS.Spacing.row)
                         .background(VS.Color.accent)
                         .foregroundStyle(VS.Color.navPill)
                         .clipShape(RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous))
@@ -324,7 +324,7 @@ struct AuthView: View {
 
                 Spacer()
             }
-            .padding(20)
+            .padding(VS.Spacing.roomy)
             .veloseetePage()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -345,7 +345,7 @@ struct AuthView: View {
         autocapitalization: TextInputAutocapitalization = .never,
         textContentType: UITextContentType? = nil
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             Text(title)
                 .font(VS.TextStyle.caption(.medium))
                 .foregroundStyle(VS.Color.textTertiary)

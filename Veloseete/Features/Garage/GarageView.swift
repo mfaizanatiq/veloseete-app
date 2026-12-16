@@ -81,9 +81,9 @@ struct GarageView: View {
                     default: stepOdometer
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: step)
             }
 
@@ -91,8 +91,8 @@ struct GarageView: View {
                 Text(errorMessage)
                     .font(VS.TextStyle.footnote())
                     .foregroundStyle(VS.Color.error)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, VS.Spacing.roomy)
+                    .padding(.bottom, VS.Spacing.xs)
             }
 
             PrimaryCTAButton(
@@ -105,7 +105,7 @@ struct GarageView: View {
             ) {
                 Task { await advance() }
             }
-            .padding(20)
+            .padding(VS.Spacing.roomy)
         }
         .veloseetePage()
         .navigationTitle(isSheet ? "Add vehicle" : "")
@@ -178,13 +178,13 @@ struct GarageView: View {
                 .font(VS.TextStyle.footnote(.medium))
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, VS.Spacing.roomy)
         .padding(.top, isSheet ? 8 : 12)
-        .padding(.bottom, 4)
+        .padding(.bottom, VS.Spacing.xxs)
     }
 
     private var accountBanner: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             Text(auth.user?.email ?? "Signed in")
                 .font(VS.TextStyle.footnote(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
@@ -192,10 +192,10 @@ struct GarageView: View {
             if !store.loadWarnings.isEmpty {
                 Text(store.loadWarnings.joined(separator: "\n"))
                     .font(VS.TextStyle.caption2())
-                    .foregroundStyle(VS.Color.warning)
+                    .foregroundStyle(VS.Color.warningInk)
             }
 
-            HStack(spacing: 14) {
+            HStack(spacing: VS.Spacing.row) {
                 Button {
                     Task {
                         isRetrying = true
@@ -205,7 +205,7 @@ struct GarageView: View {
                         isRetrying = false
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: VS.Spacing.tight) {
                         if isRetrying { ProgressView().tint(VS.Color.accent) }
                         Text("Retry sync")
                             .font(VS.TextStyle.footnote(.semibold))
@@ -222,11 +222,11 @@ struct GarageView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.horizontal, VS.Spacing.roomy)
+        .padding(.top, VS.Spacing.xs)
     }
 
     private var canContinue: Bool {
@@ -238,7 +238,7 @@ struct GarageView: View {
     }
 
     private var stepBasics: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: VS.Spacing.card) {
             titleBlock(
                 isFirstRun ? "Name your car" : (store.vehicles.isEmpty ? "Your first vehicle" : "New vehicle"),
                 isFirstRun ? "A nickname and mark is enough to start" : "Name it, pick a mark"
@@ -246,12 +246,12 @@ struct GarageView: View {
 
             glassTextField(label: "Name", placeholder: "My car", text: $nickname, large: true)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 fieldLabel("Colour")
                 VehiclePaintSwatchRow(paint: $paint)
             }
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 fieldLabel("Car mark")
                 VehicleMarkCarousel(icon: $icon, paint: paint)
             }
@@ -274,15 +274,15 @@ struct GarageView: View {
     }
 
     private var stepFuel: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: VS.Spacing.card) {
             titleBlock(
                 isFirstRun ? "How you fill up" : "Fuel & currency",
                 isFirstRun ? "Used for spends and efficiency" : "Used for fills and spend"
             )
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 fieldLabel("Fuel type")
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     ForEach(fuelTypes, id: \.0) { type in
                         capsuleChip(type.1, selected: fuelType == type.0) {
                             fuelType = type.0
@@ -291,10 +291,10 @@ struct GarageView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 fieldLabel("Currency")
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: VS.Spacing.xs) {
                         ForEach(currencies, id: \.self) { code in
                             capsuleChip(code, selected: currency == code) {
                                 currency = code
@@ -305,9 +305,9 @@ struct GarageView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 fieldLabel("Fuel volume")
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     capsuleChip("Litres", selected: fuelVolumeUnit == VolumeFormat.liters) {
                         fuelVolumeUnit = VolumeFormat.liters
                     }
@@ -320,7 +320,7 @@ struct GarageView: View {
     }
 
     private var stepOdometer: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: VS.Spacing.card) {
             titleBlock(
                 isFirstRun ? TrackyVoice.Soft.odometerStepTitle : TrackyVoice.Calm.currentOdometer,
                 isFirstRun ? TrackyVoice.Soft.odometerStepBody : "Dashboard reading right now"
@@ -356,7 +356,7 @@ struct GarageView: View {
     }
 
     private func titleBlock(_ title: String, _ subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text(title)
                 .font(VS.TextStyle.title())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -378,7 +378,7 @@ struct GarageView: View {
         text: Binding<String>,
         large: Bool = false
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel(label)
             TextField(placeholder, text: text)
                 .font(large ? VS.TextStyle.title2(.semibold) : VS.TextStyle.title2(.semibold))
@@ -394,7 +394,7 @@ struct GarageView: View {
         suffix: String,
         large: Bool
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel(label)
             HStack {
                 TextField(placeholder, text: text)

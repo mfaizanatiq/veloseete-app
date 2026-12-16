@@ -3,12 +3,14 @@ import SwiftUI
 private enum OnboardingPage: Int, CaseIterable {
     case drives
     case insights
+    case auto
     case permissions
 }
 
 struct TripPermissionsOnboardingView: View {
     @EnvironmentObject private var permissions: TripPermissionsManager
     @EnvironmentObject private var permissionsStore: TripPermissionsStore
+    @ObservedObject private var recorder = TripRecordingService.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -19,6 +21,9 @@ struct TripPermissionsOnboardingView: View {
     @State private var routeArrival = false
     @State private var insightProgress: Double = 0
     @State private var insightArrival = false
+    /// The user asked for Auto-start but Always location isn't granted yet.
+    @State private var wantsAuto = false
+    @State private var autoDemoOn = false
 
     init(startAtPermissions: Bool = false, onComplete: (() -> Void)? = nil) {
         self.onComplete = onComplete
@@ -49,6 +54,8 @@ struct TripPermissionsOnboardingView: View {
                             subtitle: "Fuel range, running costs and your next service, worked out from your drives and fill-ups.",
                             visual: AnyView(insightVisual)
                         )
+                    case .auto:
+                        autoPage
                     case .permissions:
                         permissionsPage
                     }
@@ -70,6 +77,15 @@ struct TripPermissionsOnboardingView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { permissions.refreshStatuses() }
         }
+        .onChange(of: permissions.locationStatus) { _, status in
+            guard wantsAuto else { return }
+            if status == .always {
+                recorder.setAutoTracking(true)
+                wantsAuto = false
+            } else if status == .whenInUse {
+                permissions.requestAlwaysLocation()
+            }
+        }
     }
 
     private var ambientGlow: some View {
@@ -83,7 +99,7 @@ struct TripPermissionsOnboardingView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: VS.Spacing.row) {
             Image("VeloseeteMark")
                 .resizable()
                 .scaledToFit()
@@ -92,7 +108,7 @@ struct TripPermissionsOnboardingView: View {
 
             Spacer()
 
-            HStack(spacing: 6) {
+            HStack(spacing: VS.Spacing.tight) {
                 ForEach(OnboardingPage.allCases, id: \.rawValue) { item in
                     Capsule()
                         .fill(item == page ? VS.Color.accent : Color.vsInk(0.16))
@@ -110,9 +126,9 @@ struct TripPermissionsOnboardingView: View {
                 Color.clear.frame(width: 44, height: 1)
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
+        .padding(.horizontal, VS.Spacing.card)
+        .padding(.top, VS.Spacing.row)
+        .padding(.bottom, VS.Spacing.xs)
     }
 
     private func valuePage(
@@ -138,24 +154,24 @@ struct TripPermissionsOnboardingView: View {
                 .font(VS.TextStyle.displaySmall())
                 .tracking(-1.2)
                 .foregroundStyle(VS.Color.textPrimary)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
 
             Text(subtitle)
                 .font(VS.TextStyle.body())
                 .foregroundStyle(VS.Color.textSecondary)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .padding(.top, VS.Spacing.sm)
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 10)
+        .padding(.horizontal, VS.Spacing.lg)
+        .padding(.bottom, VS.Spacing.snug)
     }
 
     private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: 38, style: .continuous)
+        RoundedRectangle(cornerRadius: VS.Radius.device, style: .continuous)
             .fill(Color.vsInk(0.035))
             .overlay {
-                RoundedRectangle(cornerRadius: 38, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.device, style: .continuous)
                     .stroke(VS.Color.divider, lineWidth: 1)
             }
     }
@@ -209,7 +225,7 @@ struct TripPermissionsOnboardingView: View {
                         .overlay(Circle().stroke(VS.Color.accent, lineWidth: 4))
                         .position(x: w * 0.16, y: mapH * 0.84)
                     Image(systemName: "flag.fill")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(VS.TextStyle.Symbol.control(.bold))
                         .foregroundStyle(VS.Color.navPill)
                         .frame(width: 38, height: 38)
                         .background(VS.Color.accent, in: Circle())
@@ -219,10 +235,9 @@ struct TripPermissionsOnboardingView: View {
                         .position(x: w * 0.82, y: mapH * 0.2)
 
                     // The drive row it becomes
-                    HStack(spacing: 12) {
+                    HStack(spacing: VS.Spacing.sm) {
                         VSIcon(icon: .car, size: 20, weight: .fill, tint: VS.Color.accentInk)
                             .frame(width: 44, height: 44)
-                            .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Afternoon drive")
                                 .font(VS.TextStyle.subheadline(.semibold))
@@ -241,9 +256,9 @@ struct TripPermissionsOnboardingView: View {
                                 .foregroundStyle(VS.Color.textTertiary)
                         }
                     }
-                    .padding(14)
+                    .padding(VS.Spacing.row)
                     .glassCard()
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, VS.Spacing.relaxed)
                     .position(x: w / 2, y: h - 50)
                     .offset(y: routeArrival ? 0 : 14)
                     .opacity(routeArrival ? 1 : 0)
@@ -257,8 +272,8 @@ struct TripPermissionsOnboardingView: View {
         ZStack {
             cardBackground
 
-            VStack(spacing: 12) {
-                HStack(spacing: 16) {
+            VStack(spacing: VS.Spacing.sm) {
+                HStack(spacing: VS.Spacing.md) {
                     ZStack {
                         Circle()
                             .stroke(Color.vsInk(0.10), lineWidth: 11)
@@ -279,19 +294,18 @@ struct TripPermissionsOnboardingView: View {
                     }
                     .frame(width: 112, height: 112)
 
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.sm) {
                         insightStat(value: "\(Int(410 * insightProgress)) km", label: "RANGE LEFT")
                         insightStat(value: String(format: "%.1f", 7.4 * insightProgress), label: "L / 100 KM")
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(18)
+                .padding(VS.Spacing.relaxed)
                 .glassCard(elevated: true)
 
-                HStack(spacing: 12) {
+                HStack(spacing: VS.Spacing.sm) {
                     VSIcon(icon: .wrench, size: 20, weight: .regular, tint: VS.Color.accentInk)
                         .frame(width: 44, height: 44)
-                        .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                     VStack(alignment: .leading, spacing: 7) {
                         Text("Oil change in 2,781 km")
                             .font(VS.TextStyle.subheadline(.semibold))
@@ -308,12 +322,12 @@ struct TripPermissionsOnboardingView: View {
                             }
                     }
                 }
-                .padding(14)
+                .padding(VS.Spacing.row)
                 .glassCard()
                 .offset(y: insightArrival ? 0 : 16)
                 .opacity(insightArrival ? 1 : 0)
             }
-            .padding(20)
+            .padding(VS.Spacing.roomy)
         }
     }
 
@@ -353,18 +367,144 @@ struct TripPermissionsOnboardingView: View {
             withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.35)) {
                 insightArrival = true
             }
+        case .auto:
+            autoDemoOn = false
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(0.5)) { autoDemoOn = true }
         case .permissions:
             break
         }
     }
 
+    // MARK: Auto-start
+
+    private var autoControlState: PermissionControlState {
+        if recorder.autoTrackingEnabled && permissions.locationStatus == .always { return .on }
+        if wantsAuto || recorder.autoTrackingEnabled { return permissions.locationStatus.needsSettings ? .settings : .partial }
+        return permissions.locationStatus.needsSettings && wantsAuto ? .settings : .off
+    }
+
+    private var autoDetail: String {
+        switch autoControlState {
+        case .on: return "Records every drive for you"
+        case .partial: return "Choose “Always” so it works in the background"
+        case .settings: return "Open Settings and set Location to Always"
+        case .off: return "Start and stop drives on its own"
+        }
+    }
+
+    private func handleAutoAction() {
+        if autoControlState == .on {
+            recorder.setAutoTracking(false)
+            wantsAuto = false
+            return
+        }
+        wantsAuto = true
+        switch permissions.locationStatus {
+        case .always:
+            recorder.setAutoTracking(true)
+            wantsAuto = false
+        case .notDetermined: permissions.requestWhenInUseLocation()
+        case .whenInUse: permissions.requestAlwaysLocation()
+        case .denied, .restricted: permissions.openSettings()
+        }
+    }
+
+    private var autoRow: some View {
+        permissionRow(
+            icon: .car,
+            title: "Auto-start drives",
+            detail: autoDetail,
+            state: autoControlState,
+            action: handleAutoAction
+        )
+    }
+
+    /// Explains Auto-start: the switch on the Drives card, and what it does.
+    private var autoPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 8)
+            ZStack {
+                cardBackground
+                VStack(spacing: VS.Spacing.md) {
+                    HStack(spacing: VS.Spacing.snug) {
+                        Image(systemName: "bolt.badge.automatic.fill")
+                            .font(VS.TextStyle.Symbol.control(.bold))
+                            .foregroundStyle(autoDemoOn ? VS.Color.accentInk : VS.Color.textTertiary)
+                        Text("Auto-start")
+                            .font(VS.TextStyle.subheadline(.bold))
+                            .foregroundStyle(VS.Color.textPrimary)
+                        ZStack(alignment: autoDemoOn ? .trailing : .leading) {
+                            Capsule().fill(autoDemoOn ? VS.Color.accent : Color.vsInk(0.16))
+                            Circle().fill(Color.white).frame(width: 20, height: 20).padding(2)
+                                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                        }
+                        .frame(width: 48, height: 26)
+                    }
+                    .padding(.horizontal, VS.Spacing.md)
+                    .padding(.vertical, 11)
+                    .background(Capsule().fill(VS.Color.bgPrimary.opacity(0.7)))
+                    .overlay(Capsule().strokeBorder(autoDemoOn ? VS.Color.accent.opacity(0.6) : Color.vsInk(0.16), lineWidth: 1.5))
+
+                    Image(systemName: "arrow.down")
+                        .font(VS.TextStyle.Symbol.body(.bold))
+                        .foregroundStyle(VS.Color.textTertiary)
+
+                    HStack(spacing: VS.Spacing.sm) {
+                        VSIcon(icon: .car, size: 20, weight: .fill, tint: VS.Color.accentInk)
+                            .frame(width: 44, height: 44)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Drive recorded")
+                                .font(VS.TextStyle.subheadline(.semibold))
+                                .foregroundStyle(VS.Color.textPrimary)
+                            Text("Started and stopped by itself")
+                                .font(VS.TextStyle.caption2())
+                                .foregroundStyle(VS.Color.textTertiary)
+                        }
+                        Spacer(minLength: 6)
+                        Text("12.4 km")
+                            .font(VS.TextStyle.subheadline(.semibold))
+                            .foregroundStyle(VS.Color.accentInk)
+                    }
+                    .padding(VS.Spacing.row)
+                    .glassCard()
+                    .padding(.horizontal, VS.Spacing.relaxed)
+                }
+            }
+            .frame(height: 250)
+
+            Spacer(minLength: 14)
+
+            Text("AUTO-START")
+                .font(VS.TextStyle.caption2(.bold))
+                .tracking(1.5)
+                .foregroundStyle(VS.Color.accentInk)
+            Text("Hands-free,\nevery drive.")
+                .font(VS.TextStyle.displaySmall())
+                .tracking(-1.2)
+                .foregroundStyle(VS.Color.textPrimary)
+                .padding(.top, VS.Spacing.snug)
+            Text("Turn on Auto-start and Veloseete records a drive the moment you set off and saves it when you stop. Find the switch on the Drives card any time. It needs Location set to Always.")
+                .font(VS.TextStyle.body())
+                .foregroundStyle(VS.Color.textSecondary)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, VS.Spacing.sm)
+
+            autoRow
+                .glassCard(elevated: true)
+                .padding(.top, VS.Spacing.md)
+        }
+        .padding(.horizontal, VS.Spacing.lg)
+        .padding(.bottom, VS.Spacing.snug)
+    }
+
     private var permissionsPage: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: VS.Spacing.md) {
                 permissionsVisual
                     .frame(height: 84)
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                     Text("ALLOW ACCESS")
                         .font(VS.TextStyle.caption2(.bold))
                         .tracking(1.5)
@@ -403,21 +543,23 @@ struct TripPermissionsOnboardingView: View {
                         state: notificationControlState,
                         action: handleNotificationAction
                     )
+                    divider
+                    autoRow
                 }
                 .glassCard(elevated: true)
 
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     VSIcon(icon: .eye, size: 16, weight: .regular, tint: VS.Color.textTertiary)
                     Text("No ads. We never sell your movement.")
                         .font(VS.TextStyle.caption2())
                         .foregroundStyle(VS.Color.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, VS.Spacing.xxs)
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 10)
-            .padding(.bottom, 20)
+            .padding(.horizontal, VS.Spacing.card)
+            .padding(.top, VS.Spacing.snug)
+            .padding(.bottom, VS.Spacing.roomy)
         }
     }
 
@@ -429,17 +571,16 @@ struct TripPermissionsOnboardingView: View {
                 ForEach(Array([VSIconName.mapPin, .personSimpleRun, .bell].enumerated()), id: \.offset) { index, icon in
                     VSIcon(icon: icon, size: 24, weight: .fill, tint: VS.Color.accentInk)
                                     .frame(width: 50, height: 50)
-                        .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                     if index < 2 {
                         Capsule()
                             .fill(VS.Color.accent.opacity(0.35))
                             .frame(height: 2)
                             .frame(maxWidth: .infinity)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, VS.Spacing.xs)
                     }
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, VS.Spacing.module)
         }
     }
 
@@ -447,7 +588,7 @@ struct TripPermissionsOnboardingView: View {
         Rectangle()
             .fill(VS.Color.divider)
             .frame(height: 1)
-            .padding(.leading, 72)
+            .padding(.leading, 62)
     }
 
     private enum PermissionControlState {
@@ -465,30 +606,41 @@ struct TripPermissionsOnboardingView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                VSIcon(icon: icon, size: 22, weight: .regular, tint: state == .on ? VS.Color.navPill : VS.Color.accent)
-                    .frame(width: 46, height: 46)
-                    .background(state == .on ? VS.Color.accent : VS.Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            HStack(spacing: VS.Spacing.row) {
+                permissionTile(icon: icon, state: state)
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                     Text(title)
                         .font(VS.TextStyle.headline(.semibold))
                         .foregroundStyle(VS.Color.textPrimary)
                     Text(detail)
                         .font(VS.TextStyle.caption2())
-                        .foregroundStyle(state == .settings ? VS.Color.warning : VS.Color.textTertiary)
+                        .foregroundStyle(state == .settings ? VS.Color.warningInk : VS.Color.textTertiary)
                         .lineLimit(2)
                 }
 
                 Spacer(minLength: 8)
                 permissionSwitch(state)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, VS.Spacing.row)
             .padding(.vertical, 13)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(accessibilityValue(for: state))
+    }
+
+    /// Plain icon, no box: filled and dark when granted, quiet when not, amber when it needs attention.
+    private func permissionTile(icon: VSIconName, state: PermissionControlState) -> some View {
+        let isOn = state == .on
+        let needsAttention = state == .settings || state == .partial
+        return VSIcon(
+            icon: icon,
+            size: 24,
+            weight: isOn ? .fill : .regular,
+            tint: isOn ? VS.Color.accentInk : (needsAttention ? VS.Color.warning : VS.Color.textSecondary)
+        )
+        .frame(width: 34, height: 44)
     }
 
     /// Modern switch: soft white knob that glides, a check when fully on, a centred
@@ -525,15 +677,15 @@ struct TripPermissionsOnboardingView: View {
                     switch state {
                     case .on:
                         Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .heavy))
+                            .font(VS.TextStyle.Symbol.small(.heavy))
                             .foregroundStyle(Color.white)
                     case .partial:
                         Image(systemName: "location.fill")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(VS.TextStyle.Symbol.mini(.bold))
                             .foregroundStyle(Color.white)
                     case .settings:
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(VS.TextStyle.Symbol.mini(.bold))
                             .foregroundStyle(Color.white)
                     case .off:
                         EmptyView()
@@ -546,7 +698,7 @@ struct TripPermissionsOnboardingView: View {
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: VS.Spacing.snug) {
             PrimaryCTAButton(
                 title: page == .permissions
                     ? TrackyVoice.Soft.permissionsStartExploring
@@ -562,9 +714,9 @@ struct TripPermissionsOnboardingView: View {
                     .foregroundStyle(VS.Color.textSecondary)
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 12)
-        .padding(.bottom, 18)
+        .padding(.horizontal, VS.Spacing.card)
+        .padding(.top, VS.Spacing.sm)
+        .padding(.bottom, VS.Spacing.relaxed)
         .background(
             LinearGradient(
                 colors: [.clear, VS.Color.bgPrimary.opacity(0.96), VS.Color.bgPrimary],

@@ -77,7 +77,7 @@ struct LegalDocumentView: View {
                     .font(VS.TextStyle.callout())
                     .foregroundStyle(VS.Color.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
+                    .padding(VS.Spacing.roomy)
                     .textSelection(.enabled)
             }
             .veloseetePage()
@@ -105,7 +105,7 @@ struct LegalLinksRow: View {
     var onOpen: (AppLegal.Document) -> Void
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: VS.Spacing.md) {
             Button("Privacy") { onOpen(.privacy) }
             Text("·").foregroundStyle(VS.Color.textTertiary)
             Button("Terms") { onOpen(.terms) }

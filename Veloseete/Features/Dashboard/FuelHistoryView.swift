@@ -78,8 +78,8 @@ struct FuelHistoryView: View {
                     }
                 }
                 .padding(.horizontal, VS.Spacing.pageInset)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .navigationTitle(TrackyVoice.Soft.fillHistory)
@@ -110,7 +110,7 @@ struct FuelHistoryView: View {
             statDivider
             lifetimeStat(value: VolumeFormat.format(volume, unit: volumeUnit, decimals: 0), label: "Fuel")
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, VS.Spacing.row)
         .glassCard()
     }
 
@@ -121,7 +121,7 @@ struct FuelHistoryView: View {
     }
 
     private func lifetimeStat(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: VS.Spacing.xxs) {
             Text(value)
                 .font(VS.TextStyle.headline())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -135,7 +135,7 @@ struct FuelHistoryView: View {
     }
 
     private func monthSection(_ group: MonthGroup) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(group.title)
                     .font(VS.TextStyle.headline())
@@ -151,7 +151,7 @@ struct FuelHistoryView: View {
                         UISelectionFeedbackGenerator().selectionChanged()
                         selectedLog = log
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: VS.Spacing.snug) {
                             RefuelRowView(
                                 log: log,
                                 distanceUnit: store.defaultDistanceUnit,
@@ -159,7 +159,7 @@ struct FuelHistoryView: View {
                                 drivenKm: drivenKmByFillId[log.id]
                             )
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(VS.TextStyle.Symbol.caption(.semibold))
                                 .foregroundStyle(VS.Color.textTertiary)
                         }
                     }

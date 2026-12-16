@@ -14,22 +14,33 @@ enum VS {
         static let surfaceElevated = SwiftUI.Color.vsDynamic(dark: 0x1C1C1E, light: 0xF7F7F4)
         /// Lime as a fill (buttons, tracks, highlights). Pair with `navPill` ink on top.
         static let accent = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0xBFD94E)
-        /// Lime as text or an icon on the page: stays lime on dark, deepens on light for contrast.
-        /// Route lines drawn over maps (lime on dark maps, deep green on light maps).
+        /// The same lime resolved for a scheme you read from outside a forced-dark region,
+        /// so dark artwork cards still match the lime used everywhere else on the page.
+        static func accent(for scheme: ColorScheme) -> SwiftUI.Color {
+            SwiftUI.Color(hex: scheme == .dark ? 0xD9FC55 : 0xBFD94E)
+        }
+        /// Route lines drawn over maps (lime on dark maps, violet with a white edge on light maps).
         static let route = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x5B3DF5)
         /// A white edge under the route line in light mode, so the violet reads on land, parks and water alike. Clear in dark.
         static let routeCasing = SwiftUI.Color(uiColor: UIColor { trait in
             trait.userInterfaceStyle == .dark ? .clear : UIColor(white: 1.0, alpha: 0.95)
         })
         static let routeCore = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0xE6E0FF)
+        /// Lime as text or an icon on the page: stays lime on dark, deepens on light for contrast.
         static let accentInk = SwiftUI.Color.vsDynamic(dark: 0xD9FC55, light: 0x4B6600)
         static let accentSecondary = SwiftUI.Color.vsDynamic(dark: 0x5FED9A, light: 0x0E7C45)
         static let textPrimary = SwiftUI.Color.vsDynamic(dark: 0xFFFFFF, light: 0x111311)
         static let textSecondary = SwiftUI.Color.vsDynamic(dark: 0xB8C5D6, light: 0x464E5C)
-        static let textTertiary = SwiftUI.Color.vsDynamic(dark: 0x7A8A9E, light: 0x6A7383)
-        static let success = SwiftUI.Color.vsDynamic(dark: 0x4ADE80, light: 0x15803D)
-        static let error = SwiftUI.Color.vsDynamic(dark: 0xF87171, light: 0xDC2626)
+        static let textTertiary = SwiftUI.Color.vsDynamic(dark: 0x7A8A9E, light: 0x5C6472)
+        static let success = SwiftUI.Color.vsDynamic(dark: 0x4ADE80, light: 0x14703A)
+        static let error = SwiftUI.Color.vsDynamic(dark: 0xF87171, light: 0xC21F1F)
         static let warning = SwiftUI.Color.vsDynamic(dark: 0xFBBF24, light: 0xD97706)
+        /// Amber as text. `warning` is for fills, dots and icons; on light surfaces it is only 3:1,
+        /// so words use this deeper amber (4.5:1+).
+        static let warningInk = SwiftUI.Color.vsDynamic(dark: 0xFBBF24, light: 0xA94E08)
+        /// Card fills used by `.glassCard()`. One place, so a card reads the same however it is built.
+        static let cardFill = SwiftUI.Color.vsDynamic(dark: 0x161618, light: 0xF8F8F5)
+        static let cardFillRaised = SwiftUI.Color.vsDynamic(dark: 0x1C1C1E, light: 0xFFFFFF)
         static let routeEnd = SwiftUI.Color(hex: 0xFF6B4A)
         /// Near-black ink and nav pill: the same in both modes (it sits on lime or floats as a dark pill).
         static let navPill = SwiftUI.Color(hex: 0x020206)
@@ -57,9 +68,25 @@ enum VS {
         static let sheet: CGFloat = 40
         /// Selectable chips / segmented controls
         static let chip: CGFloat = 20
+        // Intermediate steps, named so call sites stop hand-typing values.
+        static let tiny: CGFloat = 10
+        static let compact: CGFloat = 14
+        static let control: CGFloat = 16
+        static let row: CGFloat = 18
+        static let field: CGFloat = 22
+        static let hero: CGFloat = 28
+        static let modal: CGFloat = 34
+        static let device: CGFloat = 38
     }
 
     enum Spacing {
+        // Base steps. Every hand-typed gap in the app maps onto one of these.
+        static let xxs: CGFloat = 4
+        static let tight: CGFloat = 6
+        static let snug: CGFloat = 10
+        static let relaxed: CGFloat = 18
+        static let roomy: CGFloat = 20
+        static let xl: CGFloat = 40
         static let xs: CGFloat = 8
         static let sm: CGFloat = 12
         static let md: CGFloat = 16
@@ -166,9 +193,7 @@ struct GlassCard: ViewModifier {
     var bordered: Bool = false
 
     private var fill: Color {
-        elevated
-            ? Color.vsDynamic(dark: 0x1C1C1E, light: 0xFFFFFF)
-            : Color.vsDynamic(dark: 0x161618, light: 0xF8F8F5)
+        elevated ? VS.Color.cardFillRaised : VS.Color.cardFill
     }
 
     func body(content: Content) -> some View {
@@ -491,7 +516,7 @@ struct ModalBackButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(VS.TextStyle.Symbol.body(.semibold))
                 Text(title)
                     .font(VS.TextStyle.body(.semibold))
                     .lineLimit(1)
@@ -621,5 +646,16 @@ private struct CenteredSheetSizing: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+// MARK: - Tap target
+
+extension View {
+    /// Grows the touch area to Apple's 44pt minimum without changing layout or drawing.
+    /// Apply as the last modifier on a control's label.
+    func vsTapTarget(_ side: CGFloat) -> some View {
+        let inset = max(0, (44 - side) / 2)
+        return padding(inset).contentShape(Rectangle()).padding(-inset)
     }
 }

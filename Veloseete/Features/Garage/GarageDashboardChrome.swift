@@ -51,45 +51,35 @@ struct GarageFleetSegmentPicker: View {
     var archivedCount: Int
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(GarageFleetSegment.allCases) { item in
-                Button {
-                    guard segment != item else { return }
-                    UISelectionFeedbackGenerator().selectionChanged()
-                    withAnimation(.snappy(duration: 0.28)) {
-                        segment = item
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(item.rawValue)
-                            .font(VS.TextStyle.tag(.semibold))
-                        if item == .archived, archivedCount > 0 {
-                            Text("\(archivedCount)")
-                                .font(VS.TextStyle.label())
-                                .foregroundStyle(segment == item ? VS.Color.navPill : VS.Color.textSecondary)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(
-                                    (segment == item ? VS.Color.navPill.opacity(0.22) : VS.Color.chip),
-                                    in: Capsule()
-                                )
-                        }
-                    }
-                    .foregroundStyle(segment == item ? VS.Color.navPill : VS.Color.textSecondary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(segment == item ? VS.Color.accent : Color.clear, in: Capsule())
+        VSSegmentedControl(items: GarageFleetSegment.allCases, selection: $segment, style: .surface, animation: .snappy(duration: 0.28)) { item, isSelected in
+            HStack(spacing: 7) {
+                Text(item.rawValue)
+                if item == .archived, archivedCount > 0 {
+                    Text("\(archivedCount)")
+                        .font(VS.TextStyle.label())
+                        .foregroundStyle(isSelected ? VS.Color.navPill : VS.Color.textSecondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(
+                            (isSelected ? VS.Color.navPill.opacity(0.22) : VS.Color.chip),
+                            in: Capsule()
+                        )
                 }
-                .buttonStyle(.plain)
             }
         }
-        .padding(3)
-        .background {
-            Capsule()
-                .fill(VS.Color.navPill.opacity(0.92))
-                .overlay(Capsule().strokeBorder(VS.Color.hairline, lineWidth: 1))
-        }
-        .environment(\.colorScheme, .dark)
+    }
+}
+
+// The showroom cards sit on dark artwork in both appearances, so they run forced-dark.
+// This hands them the page's real lime so badges and rings match the rest of the app.
+private struct GarageAccentKey: EnvironmentKey {
+    static let defaultValue: Color = VS.Color.accent
+}
+
+private extension EnvironmentValues {
+    var garageAccent: Color {
+        get { self[GarageAccentKey.self] }
+        set { self[GarageAccentKey.self] = newValue }
     }
 }
 
@@ -154,6 +144,7 @@ private struct GarageShowroomLayout {
 }
 
 struct GarageHeroCarousel: View {
+    @Environment(\.colorScheme) private var pageScheme
     @EnvironmentObject private var store: DataStore
 
     @Binding var segment: GarageFleetSegment
@@ -191,7 +182,7 @@ struct GarageHeroCarousel: View {
     }
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: VS.Spacing.row) {
             GarageFleetSegmentPicker(
                 segment: $segment,
                 archivedCount: store.archivedVehicles.count
@@ -233,6 +224,7 @@ struct GarageHeroCarousel: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .environment(\.garageAccent, VS.Color.accent(for: pageScheme))
                 .contentMargins(.horizontal, layout.carouselPeek, for: .scrollContent)
                 .frame(height: layout.cardHeight)
                 .background(GaragePageTabClearBackground())
@@ -248,7 +240,7 @@ struct GarageHeroCarousel: View {
                 .id(segment)
 
                 if pageCount > 1 {
-                    HStack(spacing: 6) {
+                    HStack(spacing: VS.Spacing.tight) {
                         ForEach(0..<pageCount, id: \.self) { index in
                             Circle()
                                 .fill(index == page ? VS.Color.accent : Color.vsInk(0.18))
@@ -263,7 +255,7 @@ struct GarageHeroCarousel: View {
             if let activeSnack {
                 GarageActiveCarSnackBar(snack: activeSnack)
                     .padding(.horizontal, layout.cardGap)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, VS.Spacing.xxs)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -343,7 +335,7 @@ private struct GarageActiveCarSnackBar: View {
     private var markStyle: VehicleMarkStyle { VehicleMarkStyle.resolve(snack.icon ?? "🚗") }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: VS.Spacing.sm) {
             ZStack {
                 Circle()
                     .fill(VS.Color.chip)
@@ -368,12 +360,12 @@ private struct GarageActiveCarSnackBar: View {
             Text("Active")
                 .font(VS.TextStyle.tag())
                 .foregroundStyle(VS.Color.navPill)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
+                .padding(.horizontal, VS.Spacing.snug)
+                .padding(.vertical, VS.Spacing.tight)
                 .background(VS.Color.accent, in: Capsule(style: .continuous))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, VS.Spacing.sm)
+        .padding(.vertical, VS.Spacing.snug)
         .background {
             Capsule(style: .continuous)
                 .fill(VS.Color.navPill.opacity(0.96))
@@ -405,7 +397,7 @@ private struct GarageShowroomEmptyCard: View {
     var onAddVehicle: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: VS.Spacing.md) {
             Spacer(minLength: 0)
             Text(segment == .active ? "No cars yet" : "No archived cars")
                 .font(VS.TextStyle.title2())
@@ -418,14 +410,14 @@ private struct GarageShowroomEmptyCard: View {
             .font(VS.TextStyle.callout())
             .foregroundStyle(VS.Color.textSecondary)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, VS.Spacing.module)
             if segment == .active {
                 PrimaryCTAButton(title: "Add car", icon: .plusCircle, action: onAddVehicle)
                     .padding(.horizontal, VS.Spacing.card)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .padding(.bottom, 28)
+        .padding(.bottom, VS.Spacing.module)
         .background {
             RoundedRectangle(cornerRadius: VS.Radius.sheet, style: .continuous)
                 .fill(VS.Color.surface)
@@ -446,6 +438,7 @@ private struct GarageCarouselWidthKey: PreferenceKey {
 
 /// Garage hero card — Figma `Type=Default` (`74:75`): studio bg, vehicle + floor mirror, info, Active Car + sliders.
 private struct GarageShowroomCard: View {
+    @Environment(\.garageAccent) private var accent
     let vehicle: Vehicle
     let snapshot: GarageVehicleCardSnapshot
     var primaryAction: GarageShowroomCardPrimaryAction
@@ -486,12 +479,12 @@ private struct GarageShowroomCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: VS.Spacing.sm) {
                 garageInfoBlock
                 garageActionRow
             }
             .padding(.horizontal, VS.Spacing.card)
-            .padding(.bottom, 16)
+            .padding(.bottom, VS.Spacing.md)
         }
         .frame(maxWidth: .infinity)
         .frame(height: layout.cardHeight)
@@ -504,7 +497,7 @@ private struct GarageShowroomCard: View {
     }
 
     private var garageInfoBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text(makeModel.isEmpty ? "—" : makeModel)
                 .font(VS.TextStyle.subheadline())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -526,7 +519,7 @@ private struct GarageShowroomCard: View {
     }
 
     private var garageActionRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: VS.Spacing.sm) {
             primaryActionView
             Spacer(minLength: 8)
             Button {
@@ -534,12 +527,12 @@ private struct GarageShowroomCard: View {
                 onEdit()
             } label: {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(VS.Color.accentInk)
+                    .font(VS.TextStyle.Symbol.xl(.semibold))
+                    .foregroundStyle(accent)
                     .frame(width: 56, height: 56)
                     .overlay(
                         Capsule(style: .continuous)
-                            .strokeBorder(VS.Color.accent, lineWidth: 1.5)
+                            .strokeBorder(accent, lineWidth: 1.5)
                     )
             }
             .buttonStyle(.plain)
@@ -555,9 +548,9 @@ private struct GarageShowroomCard: View {
             Text("Active Car")
                 .font(VS.TextStyle.headline())
                 .foregroundStyle(VS.Color.navPill)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(VS.Color.accent, in: Capsule(style: .continuous))
+                .padding(.horizontal, VS.Spacing.sm)
+                .padding(.vertical, VS.Spacing.xs)
+                .background(accent, in: Capsule(style: .continuous))
                 .accessibilityLabel("Active car")
         case .setActive(let action):
             // CTA — same 56pt height as the settings control.
@@ -565,9 +558,9 @@ private struct GarageShowroomCard: View {
                 Text("Set active")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, VS.Spacing.roomy)
                     .frame(height: 56)
-                    .background(VS.Color.accent, in: Capsule(style: .continuous))
+                    .background(accent, in: Capsule(style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Set active car")
@@ -576,9 +569,9 @@ private struct GarageShowroomCard: View {
                 Text("Restore")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, VS.Spacing.roomy)
                     .frame(height: 56)
-                    .background(VS.Color.accent, in: Capsule(style: .continuous))
+                    .background(accent, in: Capsule(style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Restore car")
@@ -764,8 +757,8 @@ private struct GarageShowroomAddCard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: VS.Spacing.sm) {
+                VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                     Text("Add to garage")
                         .font(VS.TextStyle.subheadline())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -783,7 +776,7 @@ private struct GarageShowroomAddCard: View {
                 PrimaryCTAButton(title: "Add car", icon: .plusCircle, action: action)
             }
             .padding(.horizontal, VS.Spacing.card)
-            .padding(.bottom, 16)
+            .padding(.bottom, VS.Spacing.md)
         }
         .frame(maxWidth: .infinity)
         .frame(height: layout.cardHeight)

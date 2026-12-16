@@ -66,7 +66,7 @@ struct TripConfirmSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: VS.Spacing.md) {
                     if !pending.route.isEmpty || pending.startCoordinate != nil || pending.endCoordinate != nil {
                         PendingTripRouteMap(pending: pending)
                             .frame(height: 220)
@@ -80,7 +80,7 @@ struct TripConfirmSheet: View {
                     if let queueIndex, queuePeers.count > 1 {
                         Text("\(queueIndex) of \(queuePeers.count)")
                             .font(VS.TextStyle.footnote(.semibold))
-                            .foregroundStyle(VS.Color.warning)
+                            .foregroundStyle(VS.Color.warningInk)
                     }
 
                     TripReviewSummary(
@@ -118,11 +118,11 @@ struct TripConfirmSheet: View {
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.textTertiary)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 4)
+                    .padding(.top, VS.Spacing.xxs)
                 }
                 .padding(.horizontal, VS.Spacing.sheetInset)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .onAppear(perform: prefill)
@@ -157,9 +157,9 @@ struct TripConfirmSheet: View {
     // MARK: Who drove
 
     private var whoDrovePicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             sectionLabel("WHO WAS DRIVING?")
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 choicePill("I was driving", icon: .gauge, isSelected: role != .passenger) { role = .driver }
                 choicePill("Someone else", icon: .user, isSelected: role == .passenger) { role = .passenger }
             }
@@ -169,11 +169,11 @@ struct TripConfirmSheet: View {
     // MARK: Which vehicle
 
     private var vehiclePicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             sectionLabel("WHICH VEHICLE?")
             ScrollView(.horizontal) {
                 // Recording car first, then Another vehicle — both visible without scrolling.
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     if let first = pickerVehicles.first {
                         vehicleChip(first)
                     }
@@ -228,9 +228,9 @@ struct TripConfirmSheet: View {
     /// What this combination does to the odometer, fuel and your driving stats — in words.
     private var outcomeCard: some View {
         let copy = outcomeCopy
-        return HStack(alignment: .top, spacing: 12) {
+        return HStack(alignment: .top, spacing: VS.Spacing.sm) {
             VSIcon(icon: copy.icon, size: 22, weight: .duotone, tint: VS.Color.accentInk)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(copy.title)
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.textPrimary)
@@ -241,11 +241,11 @@ struct TripConfirmSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(VS.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.field, style: .continuous)
                 .stroke(VS.Color.hairline, lineWidth: 1)
         )
         .animation(.snappy(duration: 0.2), value: role)
@@ -306,14 +306,14 @@ struct TripConfirmSheet: View {
             UISelectionFeedbackGenerator().selectionChanged()
             select()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 VSIcon(icon: icon, size: 15, weight: .fill, tint: isSelected ? VS.Color.navPill : VS.Color.textSecondary)
                 Text(title)
                     .font(VS.TextStyle.subheadline(.semibold))
                     .foregroundStyle(isSelected ? VS.Color.navPill : VS.Color.textSecondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
+            .padding(.vertical, VS.Spacing.sm)
             .background(isSelected ? VS.Color.accent : VS.Color.chip, in: Capsule())
         }
         .buttonStyle(.plain)
@@ -339,8 +339,8 @@ struct TripConfirmSheet: View {
                     .foregroundStyle(isSelected ? VS.Color.navPill : VS.Color.textSecondary)
                     .lineLimit(1)
             }
-            .padding(.leading, 10)
-            .padding(.trailing, 14)
+            .padding(.leading, VS.Spacing.snug)
+            .padding(.trailing, VS.Spacing.row)
             .padding(.vertical, 9)
             .background(isSelected ? VS.Color.accent : VS.Color.chip, in: Capsule())
         }
@@ -480,8 +480,8 @@ struct TripReviewSummary: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(headline)
                     .font(VS.TextStyle.title2())
                     .foregroundStyle(VS.Color.textPrimary)
@@ -490,7 +490,7 @@ struct TripReviewSummary: View {
                     .foregroundStyle(VS.Color.textTertiary)
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: VS.Spacing.xs) {
                 reviewStat(distanceLabel, "Distance")
                 reviewStat(durationLabel, "Duration")
                 reviewStat(topSpeedLabel, "Top")
@@ -502,16 +502,16 @@ struct TripReviewSummary: View {
 
     private var speedDistribution: some View {
         SpeedMixView(speedBuckets: speedBuckets, avgSpeedKmh: avgSpeedKmh, maxSpeedKmh: maxSpeedKmh, unit: unit)
-            .padding(14)
-            .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(VS.Spacing.row)
+            .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous)
                     .stroke(VS.Color.hairline, lineWidth: 1)
             )
     }
 
     private func reviewStat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
             Text(label.uppercased())
                 .font(VS.TextStyle.label())
                 .foregroundStyle(VS.Color.textTertiary)
@@ -522,10 +522,10 @@ struct TripReviewSummary: View {
                 .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(VS.Spacing.sm)
+        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
                 .stroke(VS.Color.hairline, lineWidth: 1)
         )
     }
@@ -560,7 +560,7 @@ struct SpeedMixView: View {
 
     var body: some View {
         let shares = fractions
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             if showsHeader {
                 HStack {
                     Text("Speed")
@@ -585,7 +585,7 @@ struct SpeedMixView: View {
             .frame(height: 10)
             .clipShape(Capsule())
 
-            HStack(alignment: .top, spacing: 4) {
+            HStack(alignment: .top, spacing: VS.Spacing.xxs) {
                 ForEach(bandLabels.indices, id: \.self) { index in
                     VStack(spacing: 3) {
                         Circle()

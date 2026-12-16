@@ -30,6 +30,7 @@ final class VehicleInsightScheduler {
             return
         }
 
+        await AutoStartNudge.sync(autoOn: TripRecordingService.shared.autoTrackingEnabled, center: center)
         await cancelPendingInsights(center: center)
 
         guard let vehicle = store.currentVehicle else { return }

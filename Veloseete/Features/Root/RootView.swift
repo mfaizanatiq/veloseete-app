@@ -87,7 +87,7 @@ struct RootView: View {
     }
 
     private func connectionBanner(_ text: String, retry: @escaping () -> Void) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: VS.Spacing.sm) {
             Text(text)
                 .font(VS.TextStyle.caption())
                 .foregroundStyle(VS.Color.error)
@@ -95,11 +95,11 @@ struct RootView: View {
             Button("Retry", action: retry)
                 .font(VS.TextStyle.caption(.semibold))
                 .foregroundStyle(VS.Color.navPill)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
+                .padding(.horizontal, VS.Spacing.snug)
+                .padding(.vertical, VS.Spacing.tight)
                 .background(VS.Color.accent, in: Capsule())
         }
-        .padding(12)
+        .padding(VS.Spacing.sm)
         .frame(maxWidth: .infinity)
         .background(VS.Color.error.opacity(0.12))
     }
@@ -114,7 +114,7 @@ private struct LoadingView: View {
         ZStack {
             VeloseeteBackground()
 
-            VStack(spacing: 18) {
+            VStack(spacing: VS.Spacing.relaxed) {
                 Image("VeloseeteMark")
                     .resizable()
                     .scaledToFit()
@@ -134,8 +134,8 @@ private struct LoadingView: View {
                     Button(retryTitle, action: onRetry)
                         .font(VS.TextStyle.callout(.semibold))
                         .foregroundStyle(VS.Color.navPill)
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, VS.Spacing.relaxed)
+                        .padding(.vertical, VS.Spacing.snug)
                         .background(VS.Color.accent, in: Capsule())
                 }
             }

@@ -1,0 +1,79 @@
+{
+ "hand-rolled-segmented": {
+  "Veloseete/Design/EfficiencyUnitToggle.swift": 1,
+  "Veloseete/Features/Profile/RoadmapView.swift": 1
+ },
+ "hex-color": {
+  "Veloseete/Design/ActiveDriveHUDPreview.swift": 4,
+  "Veloseete/Design/TrackyFace.swift": 3,
+  "Veloseete/Features/Trips/TripConfirmSheet.swift": 1,
+  "Veloseete/Features/Trips/TripsView.swift": 1,
+  "Veloseete/Features/WhatsNew/WhatsNewViews.swift": 8
+ },
+ "padding-literal": {
+  "Veloseete/Design/DriverBadgeChrome.swift": 3,
+  "Veloseete/Design/EfficiencyUnitToggle.swift": 1,
+  "Veloseete/Design/TrackyFace.swift": 2,
+  "Veloseete/Design/TripsHeroPreview.swift": 2,
+  "Veloseete/Features/Auth/AuthView.swift": 2,
+  "Veloseete/Features/Dashboard/DashboardView.swift": 3,
+  "Veloseete/Features/Dashboard/FillDetailSheet.swift": 1,
+  "Veloseete/Features/Dashboard/FuelHistoryView.swift": 1,
+  "Veloseete/Features/Garage/GarageDashboardChrome.swift": 2,
+  "Veloseete/Features/Onboarding/FirstVehicleOnboardingView.swift": 1,
+  "Veloseete/Features/Onboarding/TripPermissionsOnboardingView.swift": 4,
+  "Veloseete/Features/Refuel/StationMapPickerView.swift": 2,
+  "Veloseete/Features/Root/MainTabShell.swift": 11,
+  "Veloseete/Features/Root/RootView.swift": 1,
+  "Veloseete/Features/Trips/TripConfirmSheet.swift": 1,
+  "Veloseete/Features/Trips/TripsView.swift": 19,
+  "Veloseete/Features/WhatsNew/WhatsNewViews.swift": 3
+ },
+ "radius-literal": {
+  "Veloseete/Design/ActiveDriveHUD.swift": 2,
+  "Veloseete/Features/Profile/DriverProfileWidgets.swift": 2,
+  "Veloseete/Features/Trips/TripsView.swift": 1
+ },
+ "raw-white-black": {
+  "Veloseete/Design/ActiveDriveHUD.swift": 3,
+  "Veloseete/Design/ActiveDriveHUDPreview.swift": 2,
+  "Veloseete/Design/DriverProfileChrome.swift": 1,
+  "Veloseete/Design/TripsHeroPreview.swift": 13,
+  "Veloseete/Features/Dashboard/FillDetailSheet.swift": 1,
+  "Veloseete/Features/Garage/GarageDashboardChrome.swift": 11,
+  "Veloseete/Features/Onboarding/TripPermissionsOnboardingView.swift": 5,
+  "Veloseete/Features/Profile/DriverProfileWidgets.swift": 1,
+  "Veloseete/Features/Refuel/StationMapPickerView.swift": 1,
+  "Veloseete/Features/Root/MainTabShell.swift": 1,
+  "Veloseete/Features/Trips/TripConfirmSheet.swift": 2,
+  "Veloseete/Features/Trips/TripsView.swift": 7,
+  "Veloseete/Features/WhatsNew/WhatsNewViews.swift": 2
+ },
+ "spacing-literal": {
+  "Veloseete/Design/ActiveDriveHUD.swift": 3,
+  "Veloseete/Design/DriverBadgeChrome.swift": 3,
+  "Veloseete/Design/TrackyFace.swift": 1,
+  "Veloseete/Design/TripsHeroPreview.swift": 4,
+  "Veloseete/Design/VehicleMakePicker.swift": 2,
+  "Veloseete/Features/Dashboard/DashboardView.swift": 2,
+  "Veloseete/Features/Dashboard/FuelHistoryView.swift": 3,
+  "Veloseete/Features/Garage/GarageDashboardChrome.swift": 4,
+  "Veloseete/Features/Garage/GarageView.swift": 1,
+  "Veloseete/Features/Onboarding/FirstVehicleOnboardingView.swift": 4,
+  "Veloseete/Features/Onboarding/TripPermissionsOnboardingView.swift": 11,
+  "Veloseete/Features/Profile/DriverProfileWidgets.swift": 11,
+  "Veloseete/Features/Profile/OBDAdaptersView.swift": 1,
+  "Veloseete/Features/Profile/RoadmapView.swift": 5,
+  "Veloseete/Features/Refuel/RefuelSheetView.swift": 1,
+  "Veloseete/Features/Refuel/StationMapPickerView.swift": 4,
+  "Veloseete/Features/Root/MainTabShell.swift": 15,
+  "Veloseete/Features/Root/RootView.swift": 1,
+  "Veloseete/Features/Trips/TripConfirmSheet.swift": 3,
+  "Veloseete/Features/Trips/TripsView.swift": 28,
+  "Veloseete/Features/WhatsNew/WhatsNewViews.swift": 5
+ },
+ "system-font": {
+  "Veloseete/Design/FluentEmoji.swift": 1,
+  "Veloseete/Features/Root/MainTabShell.swift": 1
+ }
+}

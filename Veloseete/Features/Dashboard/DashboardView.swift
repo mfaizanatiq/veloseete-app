@@ -25,8 +25,8 @@ struct DashboardView: View {
                 if !store.loadWarnings.isEmpty {
                     Text(store.loadWarnings.joined(separator: "\n"))
                         .font(VS.TextStyle.caption())
-                        .foregroundStyle(VS.Color.warning)
-                        .padding(14)
+                        .foregroundStyle(VS.Color.warningInk)
+                        .padding(VS.Spacing.row)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .glassCard(elevated: true)
                 }
@@ -108,11 +108,11 @@ struct DashboardView: View {
                         UISelectionFeedbackGenerator().selectionChanged()
                         showHistory = true
                     } label: {
-                        HStack(spacing: 4) {
+                        HStack(spacing: VS.Spacing.xxs) {
                             Text(TrackyVoice.Soft.seeAllFills)
                                 .font(VS.TextStyle.footnote(.semibold))
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(VS.TextStyle.Symbol.mini(.bold))
                         }
                         .foregroundStyle(VS.Color.accentInk)
                     }
@@ -121,7 +121,7 @@ struct DashboardView: View {
             }
 
             if logs.isEmpty {
-                VStack(spacing: 14) {
+                VStack(spacing: VS.Spacing.row) {
                     FluentEmojiView(emoji: "⛽", size: 48)
                     Text(TrackyVoice.Soft.emptyFuelsTitle)
                         .font(VS.TextStyle.headline(.semibold))
@@ -141,7 +141,7 @@ struct DashboardView: View {
                             UISelectionFeedbackGenerator().selectionChanged()
                             selectedLog = log
                         } label: {
-                            HStack(spacing: 10) {
+                            HStack(spacing: VS.Spacing.snug) {
                                 RefuelRowView(
                                     log: log,
                                     distanceUnit: store.defaultDistanceUnit,
@@ -149,7 +149,7 @@ struct DashboardView: View {
                                     drivenKm: drivenById[log.id]
                                 )
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(VS.TextStyle.Symbol.caption(.semibold))
                                     .foregroundStyle(VS.Color.textTertiary)
                             }
                         }
@@ -198,7 +198,7 @@ struct HeroCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.stack) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                     Text(vehicle.nickname)
                         .font(VS.TextStyle.title2())
                         .foregroundStyle(VS.Color.navPill)
@@ -210,13 +210,13 @@ struct HeroCard: View {
                 Text(vibe.label)
                     .font(VS.TextStyle.caption(.semibold))
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, VS.Spacing.sm)
                     .padding(.vertical, 7)
                     .overlay(Capsule().strokeBorder(VS.Color.navPill.opacity(0.35), lineWidth: 1.5))
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
+                HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xs) {
                     Text((estimate != nil ? "~" : "") + EfficiencyFormat.displayNumber(efficiency, unit: efficiencyUnit))
                         .font(VS.TextStyle.hero())
                         .foregroundStyle(VS.Color.navPill)
@@ -248,7 +248,7 @@ struct HeroCard: View {
                     .foregroundStyle(VS.Color.navPill.opacity(0.6))
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: VS.Spacing.md) {
                 footerStat(
                     icon: .car,
                     text: DistanceFormat.formatOdometer(vehicle.currentOdometer, unit: distanceUnit)
@@ -283,7 +283,7 @@ struct HeroCard: View {
         let youLabel = EfficiencyFormat.displayNumber(currentL100, unit: efficiencyUnit)
         let brochureLabel = EfficiencyFormat.displayNumber(standardL100, unit: efficiencyUnit)
 
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             GeometryReader { geo in
                 let width = geo.size.width
                 let markerX = width * fraction
@@ -392,7 +392,7 @@ struct BentoStatTile: View {
     let icon: VSIconName
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             HStack {
                 Spacer(minLength: 0)
                 VSIcon(icon: icon, size: 16, weight: .fill, tint: VS.Color.accentInk)
@@ -422,12 +422,11 @@ struct RefuelRowView: View {
     var drivenKm: Double? = nil
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: VS.Spacing.sm) {
             VSIcon(icon: .gasPump, size: 18, weight: .fill, tint: VS.Color.accentInk)
                 .frame(width: 44, height: 44)
-                .background(VS.Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(log.timestamp.formatted(date: .abbreviated, time: .omitted))
                     .font(VS.TextStyle.subheadline(.semibold))
                     .foregroundStyle(VS.Color.textPrimary)
@@ -446,7 +445,7 @@ struct RefuelRowView: View {
                 .font(VS.TextStyle.headline(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, VS.Spacing.snug)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilitySummary)
     }

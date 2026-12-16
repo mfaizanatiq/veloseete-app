@@ -76,10 +76,10 @@ struct TripsHeroPreview: View {
 
             if VS.Layout.isWide(windowSize) {
                 // Same as TripsView wide mode: chips on top, one full-height panel on the left.
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: VS.Spacing.sm) {
                     topChrome
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                        .padding(.horizontal, VS.Spacing.md)
+                        .padding(.top, VS.Spacing.xs)
                     Group {
                         if showDrives { drivesSheet } else { rideSheet }
                     }
@@ -92,8 +92,8 @@ struct TripsHeroPreview: View {
             } else {
             VStack(spacing: 0) {
                 topChrome
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
+                    .padding(.horizontal, VS.Spacing.md)
+                    .padding(.top, VS.Spacing.xs)
 
                 Spacer(minLength: 0)
                     .allowsHitTesting(false)
@@ -102,13 +102,13 @@ struct TripsHeroPreview: View {
                 if showDrives {
                     drivesSheet
                         .frame(maxWidth: VS.Layout.floatingPanelWidth)
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 18)
+                        .padding(.horizontal, VS.Spacing.row)
+                        .padding(.bottom, VS.Spacing.relaxed)
                 } else {
                     rideSheet
                         .frame(maxWidth: VS.Layout.floatingPanelWidth)
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 18)
+                        .padding(.horizontal, VS.Spacing.row)
+                        .padding(.bottom, VS.Spacing.relaxed)
                 }
             }
             }
@@ -121,8 +121,8 @@ struct TripsHeroPreview: View {
     }
 
     private var topChrome: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 10) {
+        HStack(alignment: .top, spacing: VS.Spacing.sm) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                 HStack(spacing: 0) {
                     chip("Tracking", active: !showDrives)
                     chip("My Drives", active: showDrives)
@@ -139,7 +139,7 @@ struct TripsHeroPreview: View {
                         .font(VS.TextStyle.caption2(.bold))
                 }
                 .foregroundStyle(VS.Color.textPrimary)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, VS.Spacing.snug)
                 .padding(.vertical, 7)
                 .background {
                     Capsule()
@@ -156,8 +156,8 @@ struct TripsHeroPreview: View {
         Text(title)
             .font(VS.TextStyle.caption(.semibold))
             .foregroundStyle(active ? VS.Color.navPill : VS.Color.textSecondary)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, VS.Spacing.row)
+            .padding(.vertical, VS.Spacing.xs)
             .background {
                 if active {
                     Capsule().fill(VS.Color.accent)
@@ -166,70 +166,70 @@ struct TripsHeroPreview: View {
     }
 
     private var rideSheet: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: VS.Spacing.md) {
             Capsule()
                 .fill(Color.white.opacity(0.22))
                 .frame(width: 40, height: 4)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
 
             ActiveDriveHUDContent(
                 model: hudModel,
                 pulseOpacity: tick % 2 == 0 ? 1 : 0.45
             )
 
-            HStack(spacing: 10) {
+            HStack(spacing: VS.Spacing.snug) {
                 Text("Pause")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.textPrimary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.divider, in: Capsule())
 
                 Text("End drive")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.navPill)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.accent, in: Capsule())
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, VS.Spacing.xs)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, VS.Spacing.md)
         .background {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                         .fill(Color.black.opacity(0.72))
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                         .stroke(Color.white.opacity(0.12), lineWidth: 1)
                 }
         }
     }
 
     private var drivesSheet: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             Capsule()
                 .fill(Color.white.opacity(0.22))
                 .frame(width: 40, height: 4)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
 
             Text("My Drives")
                 .font(VS.TextStyle.title2())
                 .foregroundStyle(VS.Color.textPrimary)
 
             ForEach(Array(demoTrips.prefix(3).enumerated()), id: \.element.id) { index, trip in
-                HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                HStack(spacing: VS.Spacing.sm) {
+                    RoundedRectangle(cornerRadius: VS.Radius.tiny, style: .continuous)
                         .fill(Color.white.opacity(0.06))
                         .frame(width: 44, height: 44)
                         .overlay {
                             Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(VS.TextStyle.Symbol.large(.semibold))
                                 .foregroundStyle(index == 0 ? VS.Color.accent : VS.Color.textSecondary)
                         }
 
@@ -246,12 +246,12 @@ struct TripsHeroPreview: View {
                         .font(VS.TextStyle.labelLarge())
                         .foregroundStyle(VS.Color.textSecondary)
                 }
-                .padding(12)
+                .padding(VS.Spacing.sm)
                 .background {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
                         .fill(Color.white.opacity(index == 0 ? 0.1 : 0.05))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
                                 .stroke(
                                     index == 0 ? VS.Color.accent.opacity(0.45) : Color.white.opacity(0.08),
                                     lineWidth: 1
@@ -259,18 +259,18 @@ struct TripsHeroPreview: View {
                         }
                 }
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, VS.Spacing.xs)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, VS.Spacing.md)
         .background {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                         .fill(Color.black.opacity(0.72))
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.hero, style: .continuous)
                         .stroke(Color.white.opacity(0.12), lineWidth: 1)
                 }
         }

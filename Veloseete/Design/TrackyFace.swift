@@ -49,8 +49,8 @@ struct TrackyInlineMoodRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
+            HStack(spacing: VS.Spacing.xs) {
                 TrackyFace(mood: trackyMood, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(TrackyVoice.Soft.trackysMoodTitle)
@@ -70,7 +70,7 @@ struct TrackyInlineMoodRow: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     ForEach(TrackyMood.selectable) { mood in
                         inlineMoodChip(mood)
                     }
@@ -98,7 +98,7 @@ struct TrackyInlineMoodRow: View {
             }
             TrackyAppIcon.apply(mood: mood)
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: VS.Spacing.tight) {
                 TrackyFace(mood: mood, size: 36)
                     .overlay {
                         Circle()
@@ -110,7 +110,7 @@ struct TrackyInlineMoodRow: View {
                     .font(VS.TextStyle.caption2(isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? VS.Color.accentInk : VS.Color.textTertiary)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, VS.Spacing.xxs)
             .padding(.horizontal, 2)
         }
         .buttonStyle(.plain)
@@ -133,7 +133,7 @@ struct TrackyPickerCard: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             showMoodDrawer = true
         } label: {
-            VStack(spacing: 14) {
+            VStack(spacing: VS.Spacing.row) {
                 Text(TrackyVoice.Soft.trackysMoodTitle)
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.textTertiary)
@@ -148,7 +148,7 @@ struct TrackyPickerCard: View {
                     .frame(width: 108, height: 108)
                     .shadow(color: VS.Color.accent.opacity(0.22), radius: 16)
 
-                VStack(spacing: 6) {
+                VStack(spacing: VS.Spacing.tight) {
                     Text(trackyMood.label)
                         .font(VS.TextStyle.title2())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -161,8 +161,8 @@ struct TrackyPickerCard: View {
                 }
             }
             .padding(.horizontal, VS.Spacing.card)
-            .padding(.top, 18)
-            .padding(.bottom, 20)
+            .padding(.top, VS.Spacing.relaxed)
+            .padding(.bottom, VS.Spacing.roomy)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
@@ -194,11 +194,11 @@ private struct TrackyMoodDrawer: View {
         TrackyMood(rawValue: selectedRaw) ?? .chill
     }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: VS.Spacing.snug), count: 3)
 
     var body: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.stack) {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(alignment: .center, spacing: VS.Spacing.row) {
                 TrackyFace(mood: selected, size: 56)
                     .overlay {
                         Circle()
@@ -207,7 +207,7 @@ private struct TrackyMoodDrawer: View {
                     }
                     .frame(width: 64, height: 64)
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                     Text(TrackyVoice.Soft.trackysMoodTitle)
                         .font(VS.TextStyle.title2())
                         .foregroundStyle(VS.Color.textPrimary)
@@ -218,10 +218,11 @@ private struct TrackyMoodDrawer: View {
                 Spacer(minLength: 8)
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(VS.TextStyle.Symbol.compact(.bold))
                         .foregroundStyle(VS.Color.textSecondary)
                         .frame(width: 32, height: 32)
                         .background(VS.Color.chip, in: Circle())
+                        .vsTapTarget(32)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
@@ -230,9 +231,9 @@ private struct TrackyMoodDrawer: View {
             Text("SELECTED")
                 .font(VS.TextStyle.caption2(.bold))
                 .foregroundStyle(VS.Color.textTertiary)
-                .padding(.top, 4)
+                .padding(.top, VS.Spacing.xxs)
 
-            HStack(spacing: 12) {
+            HStack(spacing: VS.Spacing.sm) {
                 TrackyFace(mood: selected, size: 44)
                 Text(selected.label)
                     .font(VS.TextStyle.title3())
@@ -241,11 +242,11 @@ private struct TrackyMoodDrawer: View {
                 Text("Active")
                     .font(VS.TextStyle.caption2(.bold))
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, VS.Spacing.snug)
                     .padding(.vertical, 5)
                     .background(VS.Color.accent, in: Capsule())
             }
-            .padding(14)
+            .padding(VS.Spacing.row)
             .background(
                 RoundedRectangle(cornerRadius: VS.Radius.metric, style: .continuous)
                     .fill(VS.Color.accent.opacity(0.12))
@@ -258,9 +259,9 @@ private struct TrackyMoodDrawer: View {
             Text("OTHERS")
                 .font(VS.TextStyle.caption2(.bold))
                 .foregroundStyle(VS.Color.textTertiary)
-                .padding(.top, 6)
+                .padding(.top, VS.Spacing.tight)
 
-            LazyVGrid(columns: columns, spacing: 10) {
+            LazyVGrid(columns: columns, spacing: VS.Spacing.snug) {
                 ForEach(TrackyMood.selectable) { mood in
                     moodCell(mood)
                 }
@@ -269,7 +270,7 @@ private struct TrackyMoodDrawer: View {
             Spacer(minLength: 0)
         }
         .padding(VS.Spacing.card)
-        .padding(.top, 8)
+        .padding(.top, VS.Spacing.xs)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(VS.Color.bgPrimary)
     }
@@ -284,7 +285,7 @@ private struct TrackyMoodDrawer: View {
             }
             TrackyAppIcon.apply(mood: mood)
         } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: VS.Spacing.xs) {
                 TrackyFace(mood: mood, size: 44)
                     .opacity(isSelected ? 1 : 0.4)
                     .saturation(isSelected ? 1 : 0.4)
@@ -304,7 +305,7 @@ private struct TrackyMoodDrawer: View {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
+            .padding(.vertical, VS.Spacing.sm)
             .background(
                 RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous)
                     .fill(isSelected ? VS.Color.accent.opacity(0.14) : VS.Color.chip)

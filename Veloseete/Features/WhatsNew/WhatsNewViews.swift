@@ -23,8 +23,8 @@ struct WhatsNewAnnouncementView: View {
                     .foregroundStyle(VS.Color.textSecondary)
                     .opacity(isLast ? 0 : 1)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 18)
+            .padding(.horizontal, VS.Spacing.lg)
+            .padding(.top, VS.Spacing.relaxed)
 
             TabView(selection: $page) {
                 ForEach(Array(features.enumerated()), id: \.element.id) { index, feature in
@@ -37,7 +37,7 @@ struct WhatsNewAnnouncementView: View {
                 if features.indices.contains(new) { WhatsNew.markSeen([features[new]]) }
             }
 
-            VStack(spacing: 18) {
+            VStack(spacing: VS.Spacing.relaxed) {
                 if features.count > 1 {
                     HStack(spacing: 7) {
                         ForEach(features.indices, id: \.self) { i in
@@ -56,8 +56,8 @@ struct WhatsNewAnnouncementView: View {
                     }
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 28)
+            .padding(.horizontal, VS.Spacing.lg)
+            .padding(.bottom, VS.Spacing.module)
         }
         .veloseetePage()
         // A full-screen cover doesn't follow the root's scheme live, and this page has the picker on it.
@@ -73,14 +73,14 @@ struct WhatsNewAnnouncementView: View {
     }
 
     private func featurePage(_ feature: WhatsNew.Feature) -> some View {
-        VStack(spacing: 22) {
+        VStack(spacing: VS.Spacing.card) {
             Spacer(minLength: 0)
             WhatsNewArt(art: feature.art)
                 .frame(maxWidth: .infinity)
                 .frame(height: 300)
-                .padding(.top, 8)
+                .padding(.top, VS.Spacing.xs)
 
-            VStack(spacing: 10) {
+            VStack(spacing: VS.Spacing.snug) {
                 Text(feature.title)
                     .font(VS.TextStyle.title())
                     .foregroundStyle(VS.Color.textPrimary)
@@ -91,7 +91,7 @@ struct WhatsNewAnnouncementView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, VS.Spacing.module)
 
             if feature.action == .appearancePicker {
                 Picker("Appearance", selection: $appearance.mode) {
@@ -100,7 +100,7 @@ struct WhatsNewAnnouncementView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, VS.Spacing.lg)
             }
             Spacer(minLength: 0)
             Spacer(minLength: 0)
@@ -125,7 +125,7 @@ struct WhatsNewArt: View {
         ZStack {
             Circle().fill(VS.Color.accent.opacity(0.35)).frame(width: 220, height: 220)
             Image(systemName: symbol)
-                .font(.system(size: 84, weight: .semibold))
+                .font(VS.TextStyle.Symbol.hero(.semibold))
                 .foregroundStyle(VS.Color.accentInk)
         }
         .accessibilityHidden(true)
@@ -144,9 +144,9 @@ struct WhatsNewArt: View {
                 half(dark: false)
             }
             .frame(width: 210, height: 280)
-            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: VS.Radius.modal, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.modal, style: .continuous)
                     .strokeBorder(Color.vsInk(0.14), lineWidth: 1.5)
             )
             .shadow(color: .black.opacity(0.18), radius: 22, y: 12)
@@ -159,7 +159,7 @@ struct WhatsNewArt: View {
                     Image(systemName: "moon.fill").foregroundStyle(Color(hex: 0x3A3F5C))
                     Image(systemName: "sun.max.fill").foregroundStyle(Color(hex: 0xF2A900))
                 }
-                .font(.system(size: 14, weight: .bold))
+                .font(VS.TextStyle.Symbol.body(.bold))
             }
         }
         .accessibilityHidden(true)
@@ -172,25 +172,25 @@ struct WhatsNewArt: View {
         let lime = dark ? Color(hex: 0xD9FC55) : Color(hex: 0xBFD94E)
         return ZStack(alignment: .top) {
             bg
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: VS.Spacing.sm) {
                 Capsule().fill(ink.opacity(0.85)).frame(width: 56, height: 9)
                 Capsule().fill(ink.opacity(0.3)).frame(width: 40, height: 6)
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
                     .fill(lime)
                     .frame(height: 76)
                     .overlay(alignment: .topLeading) {
-                        Capsule().fill(Color(hex: 0x111311)).frame(width: 34, height: 8).padding(14)
+                        Capsule().fill(Color(hex: 0x111311)).frame(width: 34, height: 8).padding(VS.Spacing.row)
                     }
                 ForEach(0..<2, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.compact, style: .continuous)
                         .fill(card)
                         .frame(height: 44)
                         .overlay(alignment: .leading) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: VS.Spacing.xs) {
                                 Circle().fill(lime.opacity(0.9)).frame(width: 18, height: 18)
                                 Capsule().fill(ink.opacity(0.5)).frame(width: 30, height: 6)
                             }
-                            .padding(.leading, 10)
+                            .padding(.leading, VS.Spacing.snug)
                         }
                 }
                 Spacer(minLength: 0)
@@ -199,9 +199,9 @@ struct WhatsNewArt: View {
                     .frame(height: 30)
                     .overlay(Capsule().strokeBorder(ink.opacity(0.08), lineWidth: 1))
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, VS.Spacing.sm)
             .padding(.top, 26)
-            .padding(.bottom, 14)
+            .padding(.bottom, VS.Spacing.row)
         }
         .frame(width: 105, height: 280)
     }
@@ -217,7 +217,7 @@ struct ChangelogView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VS.Spacing.floatStack) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                         Text("What's new")
                             .font(VS.TextStyle.title())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -230,9 +230,9 @@ struct ChangelogView: View {
                         releaseCard(release)
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.top, VS.Spacing.xs)
+                .padding(.bottom, VS.Spacing.xl)
             }
             .veloseetePage()
             .navigationBarTitleDisplayMode(.inline)
@@ -249,7 +249,7 @@ struct ChangelogView: View {
     }
 
     private func releaseCard(_ release: WhatsNew.Release) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Build \(release.build)")
                     .font(VS.TextStyle.label())
@@ -267,7 +267,7 @@ struct ChangelogView: View {
 
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(release.notes, id: \.self) { note in
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: VS.Spacing.snug) {
                         Circle().fill(VS.Color.accent).frame(width: 7, height: 7).padding(.top, 7)
                         Text(note)
                             .font(VS.TextStyle.callout())
@@ -281,20 +281,20 @@ struct ChangelogView: View {
                 Button {
                     announcement = release.features
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: VS.Spacing.tight) {
                         Image(systemName: "sparkles")
                         Text("Replay the announcement")
                     }
                     .font(VS.TextStyle.subheadline(.semibold))
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, VS.Spacing.row)
                     .padding(.vertical, 9)
                     .background(VS.Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(18)
+        .padding(VS.Spacing.relaxed)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
     }

@@ -225,7 +225,7 @@ struct FeatureRequestComposerView: View {
                         .font(VS.TextStyle.callout())
                         .foregroundStyle(VS.Color.textSecondary)
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Title")
                             .font(VS.TextStyle.footnote(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
@@ -235,7 +235,7 @@ struct FeatureRequestComposerView: View {
                             .vsInputField()
                     }
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text("Detail")
                             .font(VS.TextStyle.footnote(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
@@ -248,11 +248,11 @@ struct FeatureRequestComposerView: View {
                     }
 
                     if asModeratorItem {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                             Text("Status")
                                 .font(VS.TextStyle.footnote(.medium))
                                 .foregroundStyle(VS.Color.textTertiary)
-                            HStack(spacing: 8) {
+                            HStack(spacing: VS.Spacing.xs) {
                                 ForEach(RoadmapStatus.allCases) { option in
                                     VSSelectableChip(title: option.label, selected: status == option) {
                                         status = option
@@ -330,7 +330,7 @@ struct RoadmapView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VS.Spacing.floatStack) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                         Text("Roadmap")
                             .font(VS.TextStyle.title())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -353,7 +353,7 @@ struct RoadmapView: View {
                         ProgressView()
                             .tint(VS.Color.accent)
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 40)
+                            .padding(.top, VS.Spacing.xl)
                     } else if voice.items.isEmpty {
                         emptyRoadmap
                     } else {
@@ -381,7 +381,7 @@ struct RoadmapView: View {
                                     .font(VS.TextStyle.headline(.semibold))
                                     .foregroundStyle(VS.Color.textPrimary)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 14)
+                                    .padding(.vertical, VS.Spacing.row)
                                     .background(VS.Color.surfaceElevated, in: Capsule())
                             }
                             .buttonStyle(.plain)
@@ -389,8 +389,8 @@ struct RoadmapView: View {
                     }
                 }
                 .padding(.horizontal, VS.Spacing.pageInset)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
+                .padding(.top, VS.Spacing.xs)
+                .padding(.bottom, VS.Spacing.xl)
             }
             .veloseetePage()
             .navigationBarTitleDisplayMode(.inline)
@@ -417,7 +417,7 @@ struct RoadmapView: View {
     }
 
     private var emptyRoadmap: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text("Nothing on the board yet")
                 .font(VS.TextStyle.headline(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
@@ -435,7 +435,7 @@ struct RoadmapView: View {
             VSSectionHeader(title: "Requests", subtitle: "Promote a request onto the public timeline.")
             VStack(spacing: 0) {
                 ForEach(Array(voice.openRequests.enumerated()), id: \.element.id) { index, request in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.snug) {
                         Text(request.title)
                             .font(VS.TextStyle.headline())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -449,14 +449,14 @@ struct RoadmapView: View {
                             .font(VS.TextStyle.caption2())
                             .foregroundStyle(VS.Color.textTertiary)
 
-                        HStack(spacing: 10) {
+                        HStack(spacing: VS.Spacing.snug) {
                             Button("Add to roadmap") {
                                 Task { await voice.promote(request) }
                             }
                             .font(VS.TextStyle.footnote(.semibold))
                             .foregroundStyle(VS.Color.navPill)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, VS.Spacing.sm)
+                            .padding(.vertical, VS.Spacing.xs)
                             .background(VS.Color.accent, in: Capsule())
 
                             Button("Decline") {
@@ -481,7 +481,7 @@ struct RoadmapView: View {
             VSSectionHeader(title: "Your requests")
             VStack(spacing: 0) {
                 ForEach(Array(voice.myRequests.enumerated()), id: \.element.id) { index, request in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                         Text(request.title)
                             .font(VS.TextStyle.body(.semibold))
                             .foregroundStyle(VS.Color.textPrimary)
@@ -501,7 +501,7 @@ struct RoadmapView: View {
     }
 
     private func timelineSection(status: RoadmapStatus, items: [RoadmapItem]) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             Text(status.label)
                 .font(VS.TextStyle.title3())
                 .foregroundStyle(VS.Color.textPrimary)
@@ -515,7 +515,7 @@ struct RoadmapView: View {
     }
 
     private func timelineRow(_ item: RoadmapItem, isLast: Bool, status: RoadmapStatus) -> some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: VS.Spacing.row) {
             VStack(spacing: 0) {
                 Circle()
                     .fill(status == .released ? VS.Color.accent : VS.Color.navPill)
@@ -532,9 +532,9 @@ struct RoadmapView: View {
             }
             .frame(width: 14)
 
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.snug) {
+                HStack(alignment: .top, spacing: VS.Spacing.snug) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                         Text(item.title)
                             .font(VS.TextStyle.title3())
                             .foregroundStyle(VS.Color.textPrimary)
@@ -561,7 +561,7 @@ struct RoadmapView: View {
                 }
 
                 if voice.isModerator {
-                    HStack(spacing: 8) {
+                    HStack(spacing: VS.Spacing.xs) {
                         ForEach(RoadmapStatus.allCases) { option in
                             VSSelectableChip(title: option.label, selected: item.status == option) {
                                 Task { await voice.setStatus(item, status: option) }
@@ -585,13 +585,13 @@ struct RoadmapView: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: voted ? "arrow.up.circle.fill" : "arrow.up.circle")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(VS.TextStyle.Symbol.xxl(.semibold))
                 Text("\(item.voteCount)")
                     .font(VS.TextStyle.labelLarge())
             }
             .foregroundStyle(voted ? VS.Color.navPill : VS.Color.textSecondary)
             .frame(width: 52, height: 52)
-            .background(voted ? VS.Color.accent : VS.Color.chip, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(voted ? VS.Color.accent : VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(voted ? "Remove vote, \(item.voteCount)" : "Upvote, \(item.voteCount)")

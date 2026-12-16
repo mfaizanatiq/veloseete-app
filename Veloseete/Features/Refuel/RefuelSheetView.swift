@@ -109,20 +109,20 @@ struct RefuelSheetView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: VS.Spacing.module) {
                     if carPlayDraft != nil {
                         Label("From CarPlay", systemImage: "car.side.fill")
                             .font(VS.TextStyle.footnote(.semibold))
                             .foregroundStyle(VS.Color.accentInk)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
+                            .padding(.horizontal, VS.Spacing.row)
+                            .padding(.vertical, VS.Spacing.snug)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .glassCard()
                     }
 
                     // Receipt amounts
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.row) {
+                        HStack(spacing: VS.Spacing.sm) {
                             costField
                             litersField
                         }
@@ -142,23 +142,23 @@ struct RefuelSheetView: View {
                     }
 
                     // Odometer
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.sm) {
                         odometerSection
 
                         if !isEditing, let entered = Double(odometer), entered < lastOdometer {
                             Text("Below last reading (\(DistanceFormat.formatOdometer(lastOdometer, unit: "km")))")
                                 .font(VS.TextStyle.caption())
-                                .foregroundStyle(VS.Color.warning)
+                                .foregroundStyle(VS.Color.warningInk)
                         }
                     }
 
                     // Fill details
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.md) {
                         Toggle("Full tank", isOn: $isFullTank)
                             .font(VS.TextStyle.headline(.semibold))
                             .foregroundStyle(VS.Color.textPrimary)
                             .tint(VS.Color.accent)
-                            .padding(14)
+                            .padding(VS.Spacing.row)
                             .glassCard()
 
                         stationCard
@@ -166,7 +166,7 @@ struct RefuelSheetView: View {
                         DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
                             .datePickerStyle(.compact)
                             .tint(VS.Color.accent)
-                            .padding(14)
+                            .padding(VS.Spacing.row)
                             .glassCard()
                             .foregroundStyle(VS.Color.textPrimary)
                     }
@@ -183,9 +183,9 @@ struct RefuelSheetView: View {
                             .foregroundStyle(VS.Color.success)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.roomy)
+                .padding(.top, VS.Spacing.sm)
+                .padding(.bottom, VS.Spacing.module)
             }
             .veloseetePage()
             .navigationTitle(isEditing ? TrackyVoice.Calm.editFillNav : TrackyVoice.Calm.addFillNav)
@@ -205,7 +205,7 @@ struct RefuelSheetView: View {
                 ) {
                     Task { await submit() }
                 }
-                .padding(20)
+                .padding(VS.Spacing.roomy)
                 .background(VS.Color.bgPrimary.opacity(0.96))
             }
             .onAppear {
@@ -245,8 +245,8 @@ struct RefuelSheetView: View {
     }
 
     private var stationCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
+            HStack(spacing: VS.Spacing.xs) {
                 Image(systemName: "mappin.and.ellipse")
                     .foregroundStyle(VS.Color.accentInk)
                 Text("Station")
@@ -275,7 +275,7 @@ struct RefuelSheetView: View {
             }
 
             if stationLookupFailed, station == nil, !isResolvingStation {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     Text("Couldn’t find stations nearby.")
                         .font(VS.TextStyle.caption())
                         .foregroundStyle(VS.Color.textTertiary)
@@ -289,7 +289,7 @@ struct RefuelSheetView: View {
 
             if !nearbyStations.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: VS.Spacing.snug) {
                         ForEach(nearbyStations) { candidate in
                             let selected = station?.id == candidate.id && !stationSkipped
                             VSSelectableChip(title: candidate.name, selected: selected) {
@@ -301,7 +301,7 @@ struct RefuelSheetView: View {
                 }
             }
 
-            HStack(spacing: 14) {
+            HStack(spacing: VS.Spacing.row) {
                 Button(station == nil || stationSkipped ? "Skip" : "Clear") {
                     UISelectionFeedbackGenerator().selectionChanged()
                     stationSkipped = true
@@ -321,7 +321,7 @@ struct RefuelSheetView: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(14)
+        .padding(VS.Spacing.row)
         .glassCard()
     }
 
@@ -365,7 +365,7 @@ struct RefuelSheetView: View {
     }
 
     private var odometerSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             HStack {
                 fieldLabel("Odometer (km)")
                 Spacer()
@@ -389,7 +389,7 @@ struct RefuelSheetView: View {
             }
 
             if let varianceKm {
-                HStack(spacing: 8) {
+                HStack(spacing: VS.Spacing.xs) {
                     VSIcon(
                         icon: abs(varianceKm) <= 2 ? .checkCircle : .warningCircle,
                         size: 16,
@@ -411,8 +411,8 @@ struct RefuelSheetView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.horizontal, VS.Spacing.sm)
+                .padding(.vertical, VS.Spacing.snug)
                 .metricInset()
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -421,7 +421,7 @@ struct RefuelSheetView: View {
     }
 
     private var costField: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel("Cost")
             HStack {
                 TextField("0.00", text: $totalCost)
@@ -437,11 +437,11 @@ struct RefuelSheetView: View {
     }
 
     private var currencyPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel("Currency")
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(spacing: VS.Spacing.snug) {
                     ForEach(entryCurrencies, id: \.self) { code in
                         VSSelectableChip(title: code, selected: selectedCurrency == code) {
                             selectedCurrency = code
@@ -462,7 +462,7 @@ struct RefuelSheetView: View {
     }
 
     private var litersField: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: VS.Spacing.snug) {
             fieldLabel(VolumeFormat.label(volumeUnit))
             HStack {
                 TextField("0.0", text: $liters)

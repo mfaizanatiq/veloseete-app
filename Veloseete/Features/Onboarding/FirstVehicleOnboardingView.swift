@@ -65,7 +65,7 @@ struct FirstVehicleOnboardingView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: VS.Spacing.sm) {
             Image("VeloseeteMark")
                 .resizable()
                 .scaledToFit()
@@ -96,19 +96,19 @@ struct FirstVehicleOnboardingView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 20, weight: .medium))
+                    .font(VS.TextStyle.Symbol.xl(.medium))
                     .foregroundStyle(VS.Color.textSecondary)
                     .frame(width: 44, height: 32, alignment: .trailing)
             }
             .accessibilityLabel("Account")
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
+        .padding(.horizontal, VS.Spacing.card)
+        .padding(.top, VS.Spacing.row)
+        .padding(.bottom, VS.Spacing.xs)
     }
 
     private var phaseDots: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: VS.Spacing.tight) {
             Capsule()
                 .fill(phase == .restore || phase == .setup ? VS.Color.accent : Color.vsInk(0.16))
                 .frame(width: phase == .restore || phase == .setup ? 24 : 7, height: 7)
@@ -140,18 +140,18 @@ struct FirstVehicleOnboardingView: View {
                 .font(VS.TextStyle.displaySmall())
                 .tracking(-1.2)
                 .foregroundStyle(VS.Color.textPrimary)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
 
             Text(TrackyVoice.Soft.firstVehicleBody)
                 .font(VS.TextStyle.body())
                 .foregroundStyle(VS.Color.textSecondary)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .padding(.top, VS.Spacing.sm)
 
             Spacer(minLength: 20)
 
-            VStack(spacing: 12) {
+            VStack(spacing: VS.Spacing.sm) {
                 PrimaryCTAButton(title: "Add your car", icon: nil) {
                     goToSetup()
                 }
@@ -166,36 +166,36 @@ struct FirstVehicleOnboardingView: View {
                             .font(VS.TextStyle.callout(.semibold))
                             .foregroundStyle(VS.Color.textSecondary)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, VS.Spacing.sm)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.bottom, 28)
+            .padding(.bottom, VS.Spacing.module)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, VS.Spacing.lg)
     }
 
     private var markVisual: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 38, style: .continuous)
+            RoundedRectangle(cornerRadius: VS.Radius.device, style: .continuous)
                 .fill(Color.vsInk(0.035))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 38, style: .continuous)
+                    RoundedRectangle(cornerRadius: VS.Radius.device, style: .continuous)
                         .stroke(VS.Color.divider, lineWidth: 1)
                 }
                 .rotationEffect(.degrees(-3))
 
-            HStack(spacing: 18) {
+            HStack(spacing: VS.Spacing.relaxed) {
                 ForEach([VehicleMarkStyle.sedan, .suv, .sport], id: \.self) { style in
                     VehicleMark(style: style, size: 72)
                         .scaleEffect(markPulse && style == .suv ? 1.06 : 1)
                         .opacity(style == .suv ? 1 : 0.55)
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, VS.Spacing.module)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, VS.Spacing.xs)
     }
 
     private var restorePage: some View {
@@ -210,50 +210,50 @@ struct FirstVehicleOnboardingView: View {
                     .foregroundStyle(VS.Color.textSecondary)
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 24)
-            .padding(.top, 4)
+            .padding(.horizontal, VS.Spacing.lg)
+            .padding(.top, VS.Spacing.xxs)
 
             Text("RESTORE")
                 .font(VS.TextStyle.caption2(.bold))
                 .tracking(1.5)
                 .foregroundStyle(VS.Color.accentInk)
-                .padding(.horizontal, 24)
-                .padding(.top, 22)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.top, VS.Spacing.card)
 
             Text("Bring a car back.")
                 .font(VS.TextStyle.largeTitle())
                 .tracking(-0.8)
                 .foregroundStyle(VS.Color.textPrimary)
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.top, VS.Spacing.snug)
 
             Text("History stays intact — you only need to restore it to the garage.")
                 .font(VS.TextStyle.body())
                 .foregroundStyle(VS.Color.textSecondary)
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.top, VS.Spacing.snug)
 
             if let restoreError {
                 Text(restoreError)
                     .font(VS.TextStyle.footnote())
                     .foregroundStyle(VS.Color.error)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
+                    .padding(.horizontal, VS.Spacing.lg)
+                    .padding(.top, VS.Spacing.sm)
             }
 
             ScrollView {
-                VStack(spacing: 10) {
+                VStack(spacing: VS.Spacing.snug) {
                     ForEach(store.archivedVehicles) { vehicle in
                         Button {
                             Task { await restore(vehicle.id) }
                         } label: {
-                            HStack(spacing: 14) {
+                            HStack(spacing: VS.Spacing.row) {
                                 VehicleMark(
                                     style: VehicleMarkStyle.resolve(vehicle.icon),
                                     size: 44,
                                     paint: VehiclePaintColor.resolve(vehicle.paintColor)
                                 )
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                                     Text(vehicle.nickname.isEmpty ? "\(vehicle.make) \(vehicle.model)" : vehicle.nickname)
                                         .font(VS.TextStyle.title3())
                                         .foregroundStyle(VS.Color.textPrimary)
@@ -268,28 +268,28 @@ struct FirstVehicleOnboardingView: View {
                                     Text("Restore")
                                         .font(VS.TextStyle.footnote(.semibold))
                                         .foregroundStyle(VS.Color.navPill)
-                                        .padding(.horizontal, 12)
+                                        .padding(.horizontal, VS.Spacing.sm)
                                         .padding(.vertical, 7)
                                         .background(VS.Color.accent, in: Capsule())
                                 }
                             }
-                            .padding(14)
+                            .padding(VS.Spacing.row)
                             .glassCard()
                         }
                         .buttonStyle(.plain)
                         .disabled(isRestoring)
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 12)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.top, VS.Spacing.roomy)
+                .padding(.bottom, VS.Spacing.sm)
             }
 
             PrimaryCTAButton(title: "Add a new car instead", icon: nil) {
                 goToSetup()
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 28)
+            .padding(.horizontal, VS.Spacing.lg)
+            .padding(.bottom, VS.Spacing.module)
         }
     }
 
@@ -336,18 +336,18 @@ struct FirstVehicleSyncRecoveryView: View {
                     .font(VS.TextStyle.title())
                     .foregroundStyle(VS.Color.textPrimary)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 20)
+                    .padding(.top, VS.Spacing.roomy)
 
                 Text(store.loadError ?? "Check your connection and try again.")
                     .font(VS.TextStyle.body())
                     .foregroundStyle(VS.Color.textSecondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-                    .padding(.top, 10)
+                    .padding(.horizontal, VS.Spacing.module)
+                    .padding(.top, VS.Spacing.snug)
 
                 Spacer()
 
-                VStack(spacing: 12) {
+                VStack(spacing: VS.Spacing.sm) {
                     PrimaryCTAButton(title: "Retry", icon: nil, action: onRetry)
 
                     Button(action: onContinueEmpty) {
@@ -355,7 +355,7 @@ struct FirstVehicleSyncRecoveryView: View {
                             .font(VS.TextStyle.callout(.semibold))
                             .foregroundStyle(VS.Color.textSecondary)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, VS.Spacing.sm)
                     }
                     .buttonStyle(.plain)
 
@@ -364,10 +364,10 @@ struct FirstVehicleSyncRecoveryView: View {
                     }
                     .font(VS.TextStyle.callout(.semibold))
                     .foregroundStyle(VS.Color.textTertiary)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, VS.Spacing.xs)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 28)
+                .padding(.horizontal, VS.Spacing.lg)
+                .padding(.bottom, VS.Spacing.module)
             }
         }
     }

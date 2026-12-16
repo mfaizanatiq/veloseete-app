@@ -248,7 +248,7 @@ struct DriverBadgesShelfSection: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                         Text("Board cleared")
                             .font(VS.TextStyle.body(.semibold))
                             .foregroundStyle(VS.Color.textPrimary)
@@ -267,7 +267,7 @@ struct DriverBadgesShelfSection: View {
     }
 
     private var emptyShelf: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: VS.Spacing.tight) {
             Text(TrackyVoice.Soft.emptyBadgesTitle)
                 .font(VS.TextStyle.body(.semibold))
                 .foregroundStyle(VS.Color.textPrimary)
@@ -282,12 +282,12 @@ struct DriverBadgesShelfSection: View {
 
     private var shelfStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: VS.Spacing.md) {
                 ForEach(unlocked.prefix(10)) { badge in
                     Button {
                         onSelectBadge(badge)
                     } label: {
-                        VStack(spacing: 8) {
+                        VStack(spacing: VS.Spacing.xs) {
                             BadgeDiscMark(badge: badge, size: 58)
                             Text(badge.title)
                                 .font(VS.TextStyle.caption2(.medium))
@@ -301,7 +301,7 @@ struct DriverBadgesShelfSection: View {
                     .accessibilityLabel("\(badge.title), unlocked")
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, VS.Spacing.xxs)
             .padding(.horizontal, 2)
         }
     }
@@ -310,10 +310,10 @@ struct DriverBadgesShelfSection: View {
         Button {
             onSelectBadge(badge)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: VS.Spacing.sm) {
                 BadgeDiscMark(badge: badge, size: 40)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(badge.title)
                             .font(VS.TextStyle.callout(.semibold))
@@ -336,7 +336,7 @@ struct DriverBadgesShelfSection: View {
                 }
             }
             .padding(.horizontal, VS.Spacing.md)
-            .padding(.vertical, 12)
+            .padding(.vertical, VS.Spacing.sm)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -351,11 +351,11 @@ struct DriverBadgesShelfSection: View {
                     .foregroundStyle(VS.Color.textSecondary)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(VS.TextStyle.Symbol.caption(.semibold))
                     .foregroundStyle(VS.Color.textTertiary)
             }
             .padding(.horizontal, VS.Spacing.md)
-            .padding(.vertical, 14)
+            .padding(.vertical, VS.Spacing.row)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -415,7 +415,7 @@ struct BadgeShareCard: View {
 
             Spacer(minLength: 0)
 
-            VStack(spacing: 10) {
+            VStack(spacing: VS.Spacing.snug) {
                 Text(badge.title)
                     .font(VS.TextStyle.largeTitle())
                     .multilineTextAlignment(.center)
@@ -457,7 +457,7 @@ struct BadgeDetailDrawer: View {
         VStack(spacing: VS.Spacing.module) {
             BadgeHexMark(badge: badge, size: 168)
 
-            VStack(spacing: 10) {
+            VStack(spacing: VS.Spacing.snug) {
                 Text(badge.title)
                     .font(VS.TextStyle.title())
                     .foregroundStyle(VS.Color.textPrimary)
@@ -473,7 +473,7 @@ struct BadgeDetailDrawer: View {
                         .font(VS.TextStyle.headline())
                         .foregroundStyle(VS.Color.accentInk)
                 } else if !badge.unlocked {
-                    VStack(spacing: 8) {
+                    VStack(spacing: VS.Spacing.xs) {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
                                 Rectangle().fill(VS.Color.chip)
@@ -487,7 +487,7 @@ struct BadgeDetailDrawer: View {
                             .font(VS.TextStyle.labelLarge(.medium))
                             .foregroundStyle(VS.Color.textTertiary)
                     }
-                    .padding(.top, 6)
+                    .padding(.top, VS.Spacing.tight)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -505,8 +505,8 @@ struct BadgeDetailDrawer: View {
             }
         }
         .padding(.horizontal, VS.Spacing.sheetInset)
-        .padding(.top, 12)
-        .padding(.bottom, 28)
+        .padding(.top, VS.Spacing.sm)
+        .padding(.bottom, VS.Spacing.module)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .veloseetePage()
     }

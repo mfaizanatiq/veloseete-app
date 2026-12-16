@@ -54,36 +54,36 @@ struct ActiveDriveHUDPreview: View {
     }
 
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: VS.Spacing.relaxed) {
             Capsule()
                 .fill(Color.white.opacity(0.22))
                 .frame(width: 40, height: 4)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 10)
+                .padding(.top, VS.Spacing.snug)
 
             ActiveDriveHUDContent(
                 model: model,
                 pulseOpacity: tick % 2 == 0 ? 1 : 0.45
             )
 
-            HStack(spacing: 10) {
+            HStack(spacing: VS.Spacing.snug) {
                 Text("Pause")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.textPrimary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.divider, in: Capsule())
 
                 Text("End drive")
                     .font(VS.TextStyle.headline())
                     .foregroundStyle(VS.Color.navPill)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, VS.Spacing.md)
                     .background(VS.Color.accent, in: Capsule())
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, VS.Spacing.xs)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, VS.Spacing.md)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.panel, style: .continuous)
                 .fill(Color(hex: 0x161916))

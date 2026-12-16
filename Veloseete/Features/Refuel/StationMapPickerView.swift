@@ -83,20 +83,20 @@ struct StationMapPickerView: View {
 
                 VStack(spacing: 0) {
                     searchBar
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                        .padding(.horizontal, VS.Spacing.md)
+                        .padding(.top, VS.Spacing.xs)
 
                     if isSearching {
                         ProgressView()
                             .tint(VS.Color.accent)
-                            .padding(.top, 10)
+                            .padding(.top, VS.Spacing.snug)
                     }
 
                     if let errorMessage {
                         Text(errorMessage)
                             .font(VS.TextStyle.caption())
-                            .foregroundStyle(VS.Color.warning)
-                            .padding(.top, 8)
+                            .foregroundStyle(VS.Color.warningInk)
+                            .padding(.top, VS.Spacing.xs)
                     }
 
                     Spacer(minLength: 0)
@@ -132,7 +132,7 @@ struct StationMapPickerView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: VS.Spacing.snug) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(VS.Color.textTertiary)
             TextField("Search WOQOD, Shell, area…", text: $searchText)
@@ -158,13 +158,13 @@ struct StationMapPickerView: View {
                 Text("Go")
                     .font(VS.TextStyle.footnote(.bold))
                     .foregroundStyle(VS.Color.navPill)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, VS.Spacing.sm)
                     .padding(.vertical, 7)
                     .background(VS.Color.accent, in: Capsule())
             }
             .disabled(isSearching)
         }
-        .padding(12)
+        .padding(VS.Spacing.sm)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VS.Radius.chip, style: .continuous)
@@ -173,14 +173,14 @@ struct StationMapPickerView: View {
     }
 
     private var bottomPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: VS.Spacing.sm) {
             if stations.isEmpty && !isSearching {
                 Text("No stations on the map yet — search a brand or tap Nearby.")
                     .font(VS.TextStyle.footnote())
                     .foregroundStyle(VS.Color.textSecondary)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: VS.Spacing.xs) {
                         ForEach(stations.prefix(12)) { station in
                             let isOn = selected?.id == station.id
                             Button {
@@ -196,7 +196,7 @@ struct StationMapPickerView: View {
                                         .font(VS.TextStyle.caption2())
                                         .opacity(0.8)
                                 }
-                                .padding(.horizontal, 12)
+                                .padding(.horizontal, VS.Spacing.sm)
                                 .padding(.vertical, 9)
                                 .background(Capsule().fill(isOn ? VS.Color.accent : VS.Color.chip))
                                 .foregroundStyle(isOn ? VS.Color.navPill : VS.Color.textSecondary)
@@ -208,7 +208,7 @@ struct StationMapPickerView: View {
             }
 
             if let selected {
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: VS.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(selected.name)
                             .font(VS.TextStyle.headline(.semibold))
@@ -227,14 +227,14 @@ struct StationMapPickerView: View {
                         Text("Use station")
                             .font(VS.TextStyle.callout(.bold))
                             .foregroundStyle(VS.Color.navPill)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, VS.Spacing.md)
+                            .padding(.vertical, VS.Spacing.sm)
                             .background(VS.Color.accent, in: Capsule())
                     }
                 }
             }
         }
-        .padding(16)
+        .padding(VS.Spacing.md)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: VS.Radius.card, topTrailingRadius: VS.Radius.card)
                 .fill(VS.Color.bgPrimary.opacity(0.96))
@@ -242,7 +242,7 @@ struct StationMapPickerView: View {
                     Capsule()
                         .fill(Color.vsInk(0.18))
                         .frame(width: 36, height: 4)
-                        .padding(.top, 8)
+                        .padding(.top, VS.Spacing.xs)
                 }
                 .shadow(color: .black.opacity(0.35), radius: 18, y: -6)
         )
@@ -343,7 +343,7 @@ private struct StationMapPin: View {
                         Circle().strokeBorder(isSelected ? Color.black.opacity(0.2) : VS.Color.accent, lineWidth: 2)
                     )
                 Image(systemName: "fuelpump.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(VS.TextStyle.Symbol.body(.bold))
                     .foregroundStyle(isSelected ? VS.Color.navPill : VS.Color.accent)
             }
             .shadow(color: .black.opacity(0.35), radius: 6, y: 2)

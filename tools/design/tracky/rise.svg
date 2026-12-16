@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" width="640" height="720">
+<defs>
+ <radialGradient id="lime" cx=".35" cy=".29" r=".74">
+  <stop stop-color="#fbfbab"/><stop offset=".54" stop-color="#ebf37c"/><stop offset=".83" stop-color="#cfdf54"/><stop offset=".96" stop-color="#b6c53e"/><stop offset="1" stop-color="#ced86a"/>
+ </radialGradient>
+ <linearGradient id="light" x2=".68" y2=".76">
+  <stop stop-color="#fffef4"/><stop offset=".18" stop-color="#ffffda" stop-opacity=".84"/><stop offset=".43" stop-color="#fffddd" stop-opacity="0"/>
+ </linearGradient>
+ <radialGradient id="blush"><stop stop-color="#b1bc24" stop-opacity=".56"/><stop offset="1" stop-color="#b1bc24" stop-opacity="0"/></radialGradient>
+ <radialGradient id="ambient"><stop stop-color="#181909" stop-opacity=".55"/><stop offset="1" stop-color="#555b13" stop-opacity="0"/></radialGradient>
+ <filter id="grain" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+</defs>
+<g id="shadow" transform="translate(320 616)">
+ <ellipse rx="158" ry="23" fill="url(#ambient)">
+  <animate attributeName="rx" values="208;145;158" dur=".78s" fill="freeze"/>
+  <animate attributeName="opacity" values="0;1;.64;.74" dur=".78s" fill="freeze"/>
+ </ellipse>
+</g>
+<g id="rise">
+ <animateTransform attributeName="transform" type="translate" values="0 145;0 -12;0 0" keyTimes="0;.72;1" calcMode="spline" keySplines=".2 .76 .28 1;.35 0 .4 1" dur=".78s" fill="freeze"/>
+ <animate attributeName="opacity" from="0" to="1" dur=".23s" fill="freeze"/>
+ <g id="body">
+  <circle cx="320" cy="320" r="240" fill="url(#lime)"/>
+  <circle cx="320" cy="320" r="240" fill="url(#light)"/>
+  <circle cx="180" cy="343" r="42" fill="url(#blush)"/>
+  <circle cx="460" cy="343" r="42" fill="url(#blush)"/>
+  <circle cx="320" cy="320" r="240" filter="url(#grain)" opacity=".135" style="mix-blend-mode:soft-light"/>
+ </g>
+ <g id="eyes" transform="translate(320 294)" fill="#242220">
+  <g>
+   <animateTransform attributeName="transform" type="translate" values="0 21;0 21;0 -3;0 0" keyTimes="0;.21;.75;1" dur=".8s" fill="freeze"/>
+   <g>
+    <animateTransform attributeName="transform" type="scale" values="1 1;1 .09;1 1" begin=".61s" dur=".15s"/>
+    <path d="M-115 -8 Q-115 -13 -109 -14 L-68 -21 Q-60 -22 -60 -9 A27.5 27.5 0 0 1 -115 -8Z"/>
+    <path transform="scale(-1 1)" d="M-115 -8 Q-115 -13 -109 -14 L-68 -21 Q-60 -22 -60 -9 A27.5 27.5 0 0 1 -115 -8Z"/>
+   </g>
+  </g>
+ </g>
+ <path id="smile" d="M245 362 Q320 416 396 358" fill="none" stroke="#242220" stroke-width="20" stroke-linecap="round"/>
+</g>
+</svg>

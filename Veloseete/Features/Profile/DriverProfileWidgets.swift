@@ -32,7 +32,7 @@ struct DriverIdentityCard: View {
             }
 
             // One job in the app: who you are behind the wheel.
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 if isShareImage {
                     Text(displayName)
                         .font(VS.TextStyle.callout(.semibold))
@@ -55,10 +55,11 @@ struct DriverIdentityCard: View {
                 if let onShare {
                     Button(action: onShare) {
                         Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(VS.TextStyle.Symbol.compact(.bold))
                             .foregroundStyle(VS.Color.textSecondary)
                             .frame(width: 32, height: 32)
                             .background(Color.vsInk(0.06), in: Circle())
+                            .vsTapTarget(32)
                     }
                     .buttonStyle(ScaleButtonStyle())
                     .accessibilityLabel("Share driver card")
@@ -76,7 +77,7 @@ struct DriverIdentityCard: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xs) {
                 DriverStyleSpectrumBar(thirst: snapshot.styleScore)
                 HStack {
                     Text("Calm")
@@ -101,7 +102,7 @@ struct DriverIdentityCard: View {
     }
 
     private func lifetimeStat(value: String, unit: String?, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
                     .font(VS.TextStyle.title2().monospacedDigit())
@@ -126,7 +127,7 @@ struct DriverIdentityCard: View {
         Rectangle()
             .fill(VS.Color.hairline)
             .frame(width: 1, height: 34)
-            .padding(.trailing, 14)
+            .padding(.trailing, VS.Spacing.row)
     }
 }
 
@@ -137,12 +138,12 @@ struct DriverRhythmCard: View {
     let snapshot: DriverProfileSnapshot
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: VS.Spacing.md) {
             monthLabels
 
-            HStack(alignment: .top, spacing: 4) {
+            HStack(alignment: .top, spacing: VS.Spacing.xxs) {
                 ForEach(snapshot.heatWeeks.indices, id: \.self) { week in
-                    VStack(spacing: 4) {
+                    VStack(spacing: VS.Spacing.xxs) {
                         ForEach(0..<7, id: \.self) { day in
                             cell(snapshot.heatWeeks[week][day])
                         }
@@ -166,7 +167,7 @@ struct DriverRhythmCard: View {
 
     /// Month initials above the column where each month starts.
     private var monthLabels: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: VS.Spacing.xxs) {
             ForEach(snapshot.heatWeeks.indices, id: \.self) { week in
                 let first = snapshot.heatWeeks[week].compactMap { $0 }.first?.date
                 let label: String? = {
@@ -242,7 +243,7 @@ struct DriverRhythmCard: View {
                 .font(VS.TextStyle.label(.medium))
                 .foregroundStyle(VS.Color.textTertiary)
         }
-        .padding(.top, 6)
+        .padding(.top, VS.Spacing.tight)
         .accessibilityHidden(true)
     }
 }
@@ -271,7 +272,7 @@ struct DriverLast30Card: View {
 
     private var active: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.gutter) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: VS.Spacing.tight) {
                 Text("DISTANCE")
                     .font(VS.TextStyle.label())
                     .foregroundStyle(VS.Color.textTertiary)
@@ -310,12 +311,11 @@ struct DriverLast30Card: View {
 
     /// Honest empty state: when you last drove, not a wall of dashes.
     private var quietStretch: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: VS.Spacing.row) {
             Image(systemName: "moon.zzz.fill")
-                .font(.system(size: 18, weight: .semibold))
+                .font(VS.TextStyle.Symbol.title(.semibold))
                 .foregroundStyle(VS.Color.accentInk)
                 .frame(width: 44, height: 44)
-                .background(VS.Color.accent.opacity(0.12), in: Circle())
             VStack(alignment: .leading, spacing: 3) {
                 Text("Quiet stretch")
                     .font(VS.TextStyle.headline())
@@ -371,14 +371,14 @@ struct DriverRecordsRow: View {
     }
 
     private func card(_ record: DriverProfileSnapshot.Record) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             Image(systemName: record.systemImage)
-                .font(.system(size: 14, weight: .bold))
+                .font(VS.TextStyle.Symbol.body(.bold))
                 .foregroundStyle(VS.Color.navPill)
                 .frame(width: 32, height: 32)
                 .background(VS.Color.accent, in: Circle())
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 Text(record.label.uppercased())
                     .font(VS.TextStyle.label())
                     .foregroundStyle(VS.Color.textTertiary)
@@ -414,7 +414,7 @@ struct DriverHoursCard: View {
     let peakHour: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VS.Spacing.row) {
             if let peakHour {
                 (Text("You usually head out around ")
                     .foregroundStyle(VS.Color.textSecondary)
