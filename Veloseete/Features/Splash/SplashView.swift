@@ -9,7 +9,7 @@ enum SplashMode: Equatable {
     /// Opened from a notification, Live Activity or widget — straight to the app.
     case skip
 
-    var duration: Double { self == .full ? 0.8 : 0.4 }
+    var duration: Double { self == .full ? 1.1 : 0.64 }
 }
 
 /// Decides the splash for this launch and remembers which version saw the full one.
@@ -17,7 +17,7 @@ enum SplashMode: Equatable {
 final class SplashCoordinator: ObservableObject {
     static let shared = SplashCoordinator()
 
-    private static let lastFullVersionKey = "veloseete.splash.lastFullVersion"
+    private static let lastFullVersionKey = "veloseete.splash.lastFullVersion.squircle"
 
     @Published private(set) var mode: SplashMode
     @Published private(set) var isShowing = true
@@ -66,6 +66,7 @@ struct SplashView: View {
     let onFinished: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var settled = false
     @State private var blinking = false
     @State private var minimumElapsed = false
@@ -83,8 +84,9 @@ struct SplashView: View {
                     .offset(y: size * 0.62)
                     .opacity(settled || reduceMotion ? 1 : 0)
                     .animation(.easeOut(duration: mode.duration * 0.25).delay(mode.duration * 0.22), value: settled)
-                TrackyOrb(size: size, blinking: blinking, lookingUp: !settled && !reduceMotion)
-                    .offset(y: settled || reduceMotion ? 0 : size * 0.30)
+                TrackySquircle(size: size, blinking: blinking, lookingUp: !settled && !reduceMotion)
+                    .scaleEffect(settled || reduceMotion ? 1 : 0.76)
+                    .offset(y: settled || reduceMotion ? 0 : size * 0.85)
                     .opacity(settled || reduceMotion ? 1 : 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -93,22 +95,23 @@ struct SplashView: View {
         .contentShape(Rectangle())
         .onTapGesture { onFinished() }
         .accessibilityHidden(true)
-        .task {
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
             let duration = mode.duration
-            withAnimation(reduceMotion ? nil : .spring(duration: duration * 0.85, bounce: 0.24)) {
-                settled = true
-            }
             do {
-                if mode == .full && !reduceMotion {
-                    try await Task.sleep(for: .seconds(0.61))
-                    withAnimation(.easeInOut(duration: 0.075)) {
-                        blinking = true
+                // Allow the first frame to appear before moving the mascot.
+                try await Task.sleep(for: .milliseconds(65))
+                if !reduceMotion {
+                    withAnimation(.spring(duration: duration * 0.78, bounce: 0.31)) {
+                        settled = true
                     }
-                    try await Task.sleep(for: .seconds(0.075))
-                    withAnimation(.easeOut(duration: 0.075)) { blinking = false }
-                    try await Task.sleep(for: .seconds(0.115))
+                    try await Task.sleep(for: .seconds(duration * 0.64))
+                    withAnimation(.easeIn(duration: duration * 0.1)) { blinking = true }
+                    try await Task.sleep(for: .seconds(duration * 0.1))
+                    withAnimation(.easeOut(duration: duration * 0.13)) { blinking = false }
+                    try await Task.sleep(for: .seconds(duration * 0.26))
                 } else {
-                    try await Task.sleep(for: .seconds(duration))
+                    try await Task.sleep(for: .milliseconds(300))
                 }
                 minimumElapsed = true
                 if mode == .full {
@@ -126,19 +129,20 @@ struct SplashView: View {
     }
 }
 
-private struct TrackyOrb: View {
+private struct TrackySquircle: View {
     let size: CGFloat
     let blinking: Bool
     let lookingUp: Bool
 
     var body: some View {
         ZStack {
-            Circle().fill(RadialGradient(
+            let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+            shape.fill(RadialGradient(
                 colors: [Color(hex: 0xFBFBAB), Color(hex: 0xEBF37C),
                          Color(hex: 0xCFDF54), Color(hex: 0xB6C53E)],
                 center: UnitPoint(x: 0.35, y: 0.29), startRadius: 0, endRadius: size * 0.74
             ))
-            Circle().fill(LinearGradient(colors: [.white.opacity(0.88), .clear],
+            shape.fill(LinearGradient(colors: [.white.opacity(0.88), .clear],
                                          startPoint: .topLeading, endPoint: UnitPoint(x: 0.28, y: 0.32)))
             ForEach([-1, 1], id: \.self) { side in
                 Circle().fill(RadialGradient(colors: [Color(hex: 0xB1BC24).opacity(0.55), .clear],
@@ -148,7 +152,7 @@ private struct TrackyOrb: View {
             }
             if let grain = Self.grain {
                 Image(decorative: grain, scale: 1)
-                    .resizable().interpolation(.none).opacity(0.065).clipShape(Circle())
+                    .resizable().interpolation(.none).opacity(0.065).clipShape(shape)
             }
             Path { path in
                 path.move(to: CGPoint(x: size * 0.344, y: size * 0.588))
