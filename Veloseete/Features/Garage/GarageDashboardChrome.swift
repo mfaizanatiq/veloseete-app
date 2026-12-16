@@ -8,16 +8,10 @@ enum GarageHealthLogic {
     static func cardSnapshot(for vehicle: Vehicle, store: DataStore, unit: String) -> GarageVehicleCardSnapshot {
         let estimate = store.odometerEstimate(vehicleId: vehicle.id)
         let odoKm = estimate?.estimatedKm ?? vehicle.currentOdometer
-        let year = Calendar.current.component(.year, from: vehicle.createdAt)
         let fuelCount = store.fuelLogs.filter { $0.vehicleId == vehicle.id }.count
-        let estLabel: String = {
-            if estimate?.isCalibrated == true { return "CAL" }
-            if estimate?.isLearning == true { return "LRN" }
-            return "EST"
-        }()
+        let estLabel = estimate == nil ? "Recorded" : "Estimated"
         return GarageVehicleCardSnapshot(
             odometerLabel: DistanceFormat.formatOdometer(odoKm, unit: unit),
-            yearLabel: String(year),
             fuelCount: fuelCount,
             estimateTag: estLabel
         )
@@ -26,14 +20,12 @@ enum GarageHealthLogic {
 
 struct GarageVehicleCardSnapshot: Equatable {
     var odometerLabel: String
-    var yearLabel: String
     var fuelCount: Int
     var estimateTag: String
 
-    /// Figma meta row: `143000 km  EST  2023  24 fuels` (EST→LRN→CAL as learning advances)
     var metaLine: String {
-        let fuels = fuelCount == 1 ? "1 fuel" : "\(fuelCount) fuels"
-        return "\(odometerLabel)  \(estimateTag)  \(yearLabel)  \(fuels)"
+        let fills = fuelCount == 1 ? "1 fill" : "\(fuelCount) fills"
+        return "\(odometerLabel) · \(estimateTag) · \(fills)"
     }
 }
 
@@ -438,6 +430,7 @@ private struct GarageCarouselWidthKey: PreferenceKey {
 
 /// Garage hero card — Figma `Type=Default` (`74:75`): studio bg, vehicle + floor mirror, info, Active Car + sliders.
 private struct GarageShowroomCard: View {
+    @EnvironmentObject private var photos: VehiclePhotoStore
     @Environment(\.garageAccent) private var accent
     let vehicle: Vehicle
     let snapshot: GarageVehicleCardSnapshot
@@ -452,25 +445,36 @@ private struct GarageShowroomCard: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            GarageShowroomCardBackdrop(markStyle: VehicleMarkStyle.resolve(vehicle.icon ?? "🚗"))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let photo = photos.image(for: vehicle.id) {
+                GeometryReader { proxy in
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                }
+            } else {
+                GarageShowroomCardBackdrop(markStyle: VehicleMarkStyle.resolve(vehicle.icon ?? "🚗"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            GarageShowroomCardStage(
-                markStyle: VehicleMarkStyle.resolve(vehicle.icon ?? "🚗"),
-                paint: paint,
-                carSide: layout.carSide,
-                carTop: layout.carTop
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Leave room under the mark for contact shadow + floor mirror before the info band.
-            .padding(.bottom, layout.bottomChromeHeight * 0.42)
+                GarageShowroomCardStage(
+                    markStyle: VehicleMarkStyle.resolve(vehicle.icon ?? "🚗"),
+                    paint: paint,
+                    carSide: layout.carSide,
+                    carTop: layout.carTop
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Leave room under the mark for contact shadow + floor mirror before the info band.
+                .padding(.bottom, layout.bottomChromeHeight * 0.42)
+
+            }
 
             // Soften so the floor mirror still reads above the chrome.
             LinearGradient(
                 colors: [
                     Color.clear,
                     Color.black.opacity(0.16),
-                    Color.black.opacity(0.58)
+                    Color.black.opacity(0.86)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -498,20 +502,22 @@ private struct GarageShowroomCard: View {
 
     private var garageInfoBlock: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.tight) {
-            Text(makeModel.isEmpty ? "—" : makeModel)
-                .font(VS.TextStyle.subheadline())
-                .foregroundStyle(VS.Color.textPrimary)
-                .lineLimit(1)
-
-            Text(vehicle.nickname)
+            let useModel = !makeModel.isEmpty && (vehicle.nickname == vehicle.model || vehicle.nickname == makeModel)
+            if !useModel && !makeModel.isEmpty {
+                Text(makeModel)
+                    .font(VS.TextStyle.subheadline())
+                    .foregroundStyle(.white.opacity(0.86))
+                    .lineLimit(1)
+            }
+            Text(useModel ? makeModel : vehicle.nickname)
                 .font((layout.cardHeight < 520 ? VS.TextStyle.title2() : VS.TextStyle.title()))
-                .foregroundStyle(VS.Color.textPrimary)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
 
             Text(snapshot.metaLine)
                 .font(VS.TextStyle.footnote())
-                .foregroundStyle(VS.Color.textSecondary)
+                .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }
@@ -522,6 +528,15 @@ private struct GarageShowroomCard: View {
         HStack(alignment: .center, spacing: VS.Spacing.sm) {
             primaryActionView
             Spacer(minLength: 8)
+            if photos.image(for: vehicle.id) == nil {
+                Button(action: onEdit) {
+                    Label("Add photo", systemImage: "camera")
+                        .font(VS.TextStyle.footnote(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
             Button {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 onEdit()

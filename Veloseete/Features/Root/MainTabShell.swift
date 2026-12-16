@@ -705,13 +705,7 @@ struct DetailsListView: View {
     private var garageSubtitle: String {
         let count = store.vehicles.count
         if count == 0 { return TrackyVoice.Soft.garageSubtitle }
-        if count == 1, let vehicle = store.currentVehicle {
-            return vehicle.nickname
-        }
-        if let active = store.currentVehicle?.nickname {
-            return "\(count) cars · \(active) active"
-        }
-        return "\(count) cars"
+        return count == 1 ? "1 car" : "\(count) cars"
     }
 
     private func archiveVehicle(_ vehicle: Vehicle) async {
@@ -1997,7 +1991,7 @@ struct ServiceListView: View {
     }
 }
 
-/// Lime hero for the Service tab — what's due next, in one number, like the Fuels hero.
+/// Lead with the work due and reserve color for its urgency.
 struct ServiceHeroCard: View {
     let logs: [ServiceLog]
     let currentKm: Double
@@ -2013,6 +2007,14 @@ struct ServiceHeroCard: View {
         case .onTrack: return "On track"
         case .dueSoon: return "Due soon"
         case .overdue: return "Overdue"
+        }
+    }
+
+    private var statusColor: Color {
+        switch nextUp?.status {
+        case .overdue: return VS.Color.error
+        case .dueSoon: return VS.Color.warningInk
+        default: return VS.Color.accentInk
         }
     }
 
@@ -2046,33 +2048,40 @@ struct ServiceHeroCard: View {
         // last service, so the card only answers "what's next, and how close is it".
         VStack(alignment: .leading, spacing: VS.Spacing.row) {
             HStack(alignment: .center) {
-                Text(nextUp == nil ? "SERVICE" : "NEXT UP")
-                    .font(VS.TextStyle.label())
-                    .foregroundStyle(VS.Color.navPill.opacity(0.6))
+                Text(nextUp?.log.serviceType ?? "Service")
+                    .font(VS.TextStyle.title2())
+                    .foregroundStyle(VS.Color.textPrimary)
                 Spacer(minLength: 12)
                 Text(statusLabel)
+                    .fixedSize()
                     .font(VS.TextStyle.caption(.semibold))
-                    .foregroundStyle(VS.Color.navPill)
+                    .foregroundStyle(statusColor)
                     .padding(.horizontal, VS.Spacing.sm)
                     .padding(.vertical, 7)
-                    .background(nextUp?.status == .overdue ? VS.Color.navPill.opacity(0.12) : .clear, in: Capsule())
-                    .overlay(Capsule().strokeBorder(VS.Color.navPill.opacity(0.35), lineWidth: 1.5))
+                    .background(nextUp?.status == .overdue ? VS.Color.textPrimary.opacity(0.12) : .clear, in: Capsule())
+                    .overlay(Capsule().strokeBorder(VS.Color.textPrimary.opacity(0.35), lineWidth: 1.5))
             }
 
             VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
                 HStack(alignment: .firstTextBaseline, spacing: VS.Spacing.xs) {
                     Text(head.value)
-                        .font(VS.TextStyle.display())
-                        .foregroundStyle(VS.Color.navPill)
+                        .font(VS.TextStyle.largeTitle())
+                        .foregroundStyle(VS.Color.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(head.unit)
                         .font(VS.TextStyle.title3())
-                        .foregroundStyle(VS.Color.navPill.opacity(0.65))
+                        .foregroundStyle(VS.Color.textPrimary.opacity(0.65))
                 }
-                Text(head.caption)
-                    .font(VS.TextStyle.callout(.medium))
-                    .foregroundStyle(VS.Color.navPill.opacity(0.75))
+                if nextUp == nil {
+                    Text(head.caption)
+                        .font(VS.TextStyle.callout(.medium))
+                        .foregroundStyle(VS.Color.textSecondary)
+                } else if let log = nextUp?.log, log.nextServiceOdometer != nil, let date = log.nextServiceDate {
+                    Text("Due by \(date.formatted(date: .abbreviated, time: .omitted))")
+                        .font(VS.TextStyle.callout(.medium))
+                        .foregroundStyle(VS.Color.textSecondary)
+                }
             }
             .accessibilityElement(children: .combine)
 
@@ -2083,7 +2092,7 @@ struct ServiceHeroCard: View {
         .padding(VS.Spacing.card)
         .background(
             RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)
-                .fill(VS.Color.accent)
+                .fill(VS.Color.surface)
         )
         .clipShape(RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
     }
@@ -2094,9 +2103,9 @@ struct ServiceHeroCard: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(VS.Color.navPill.opacity(0.18))
+                        .fill(VS.Color.textPrimary.opacity(0.18))
                     Capsule()
-                        .fill(VS.Color.navPill.opacity(nextUp.status == .onTrack ? 0.55 : 0.9))
+                        .fill(statusColor)
                         .frame(width: max(10, geo.size.width * nextUp.progress))
                 }
             }
@@ -2105,11 +2114,11 @@ struct ServiceHeroCard: View {
             HStack {
                 Text("Last \(DistanceFormat.formatOdometer(nextUp.log.odometerReading, unit: unit))")
                     .font(VS.TextStyle.caption2(.semibold))
-                    .foregroundStyle(VS.Color.navPill)
+                    .foregroundStyle(VS.Color.textPrimary)
                 Spacer()
                 Text(dueLabel(nextUp))
                     .font(VS.TextStyle.caption2(.medium))
-                    .foregroundStyle(VS.Color.navPill.opacity(0.55))
+                    .foregroundStyle(VS.Color.textPrimary.opacity(0.55))
             }
         }
     }
