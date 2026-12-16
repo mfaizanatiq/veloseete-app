@@ -104,7 +104,7 @@ enum VS {
         /// Dense list / row vertical padding
         static let row: CGFloat = 14
         /// Narrow scrim between floating surfaces and the device frame
-        static let frameGutter: CGFloat = 10
+        static let frameGutter: CGFloat = 16
         /// Page content inset (matches floating scrim language)
         static let pageInset: CGFloat = 10
         static let sheetInset: CGFloat = 20

@@ -44,12 +44,12 @@ enum VSTextStyle {
     static func footnote(_ weight: SwiftUI.Font.Weight = .regular) -> SwiftUI.Font { inter(13, weight: weight) }
     /// 12 — meta lines (time · duration).
     static func caption(_ weight: SwiftUI.Font.Weight = .regular) -> SwiftUI.Font { inter(12, weight: weight) }
-    /// 11 — smallest readable text; badges.
-    static func caption2(_ weight: SwiftUI.Font.Weight = .regular) -> SwiftUI.Font { inter(11, weight: weight) }
+    /// 12 — badges and supporting detail.
+    static func caption2(_ weight: SwiftUI.Font.Weight = .regular) -> SwiftUI.Font { inter(12, weight: weight) }
 
     // Labels — SF Mono. One overline style everywhere.
-    /// 10 — uppercase overlines and stat labels.
-    static func label(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { sfMono(10, weight: weight) }
+    /// 11 — uppercase overlines and stat labels.
+    static func label(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { sfMono(11, weight: weight) }
     /// 12 — mono figures that need more presence.
     static func labelLarge(_ weight: SwiftUI.Font.Weight = .bold) -> SwiftUI.Font { sfMono(12, weight: weight) }
 
