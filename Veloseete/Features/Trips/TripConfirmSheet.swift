@@ -69,7 +69,7 @@ struct TripConfirmSheet: View {
                 VStack(alignment: .leading, spacing: VS.Spacing.md) {
                     if !pending.route.isEmpty || pending.startCoordinate != nil || pending.endCoordinate != nil {
                         PendingTripRouteMap(pending: pending)
-                            .frame(height: 220)
+                            .frame(height: 170)
                             .clipShape(RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: VS.Radius.card, style: .continuous)
@@ -87,10 +87,7 @@ struct TripConfirmSheet: View {
                         startedAt: pending.startedAt,
                         distanceKm: pending.distanceKm,
                         durationSec: pending.durationSec,
-                        maxSpeedKmh: pending.maxSpeedKmh,
-                        avgSpeedKmh: pending.avgSpeedKmh,
-                        unit: store.defaultDistanceUnit,
-                        speedBuckets: pending.speedBuckets
+                        unit: store.defaultDistanceUnit
                     )
 
                     whoDrovePicker
@@ -101,14 +98,6 @@ struct TripConfirmSheet: View {
                         Text(errorMessage)
                             .font(VS.TextStyle.footnote(.medium))
                             .foregroundStyle(VS.Color.error)
-                    }
-
-                    PrimaryCTAButton(
-                        title: TrackyVoice.confirmCTA(hasNext: queuePeers.count > 1),
-                        icon: .checkCircle,
-                        isLoading: isSaving
-                    ) {
-                        Task { await save() }
                     }
 
                     Button(TrackyVoice.discardCTA()) {
@@ -123,6 +112,18 @@ struct TripConfirmSheet: View {
                 .padding(.horizontal, VS.Spacing.sheetInset)
                 .padding(.top, VS.Spacing.sm)
                 .padding(.bottom, VS.Spacing.module)
+            }
+            .safeAreaInset(edge: .bottom) {
+                PrimaryCTAButton(
+                    title: queuePeers.count > 1 ? "Confirm & next" : "Confirm drive",
+                    icon: .checkCircle,
+                    isLoading: isSaving
+                ) {
+                    Task { await save() }
+                }
+                .padding(.horizontal, VS.Spacing.sheetInset)
+                .padding(.vertical, VS.Spacing.sm)
+                .background(VS.Color.bgPrimary)
             }
             .veloseetePage()
             .onAppear(perform: prefill)
@@ -171,23 +172,34 @@ struct TripConfirmSheet: View {
     private var vehiclePicker: some View {
         VStack(alignment: .leading, spacing: VS.Spacing.xs) {
             sectionLabel("WHICH VEHICLE?")
-            ScrollView(.horizontal) {
-                // Recording car first, then Another vehicle — both visible without scrolling.
-                HStack(spacing: VS.Spacing.xs) {
-                    if let first = pickerVehicles.first {
-                        vehicleChip(first)
-                    }
-                    chip(isSelected: usesOtherVehicle, title: Self.otherVehicleLabel) {
-                        usesOtherVehicle = true
-                    } icon: {
-                        VSIcon(icon: .car, size: 16, weight: .fill, tint: usesOtherVehicle ? VS.Color.navPill : VS.Color.textSecondary)
-                    }
-                    ForEach(pickerVehicles.dropFirst()) { vehicle in
-                        vehicleChip(vehicle)
+            Menu {
+                ForEach(pickerVehicles) { vehicle in
+                    Button {
+                        vehicleId = vehicle.id
+                        usesOtherVehicle = false
+                    } label: {
+                        Label(vehicle.nickname, systemImage: !usesOtherVehicle && vehicle.id == vehicleId ? "checkmark" : "car.fill")
                     }
                 }
+                Divider()
+                Button {
+                    usesOtherVehicle = true
+                } label: {
+                    Label(Self.otherVehicleLabel, systemImage: usesOtherVehicle ? "checkmark" : "car.2.fill")
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "car.fill")
+                    Text(usesOtherVehicle ? Self.otherVehicleLabel : carName)
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                }
+                .font(VS.TextStyle.headline())
+                .foregroundStyle(VS.Color.textPrimary)
+                .padding(VS.Spacing.row)
+                .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.control))
             }
-            .scrollIndicators(.hidden)
+            .accessibilityHint("Choose a garage car or another vehicle")
 
             if let followed = suggestion?.followsDriveEndedAt, usesOtherVehicle, role != .passenger {
                 Text("Set from your drive at \(followed.formatted(date: .omitted, time: .shortened)) in another vehicle. Change it if this one was different.")
@@ -195,7 +207,7 @@ struct TripConfirmSheet: View {
                     .foregroundStyle(VS.Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("A rental, a friend’s car, a taxi? Pick Another vehicle — it doesn’t need to be in your garage.")
+                Text("Choose Another vehicle for a rental, borrowed car or taxi.")
                     .font(VS.TextStyle.footnote(.medium))
                     .foregroundStyle(VS.Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -208,19 +220,6 @@ struct TripConfirmSheet: View {
     private var pickerVehicles: [Vehicle] {
         let recording = store.vehicles.filter { $0.id == pending.vehicleId }
         return recording + store.vehicles.filter { $0.id != pending.vehicleId }
-    }
-
-    private func vehicleChip(_ vehicle: Vehicle) -> some View {
-        chip(isSelected: !usesOtherVehicle && vehicle.id == vehicleId, title: vehicle.nickname) {
-            vehicleId = vehicle.id
-            usesOtherVehicle = false
-        } icon: {
-            VehicleMark(
-                style: VehicleMarkStyle.resolve(vehicle.icon),
-                size: 20,
-                paint: VehiclePaintColor.resolve(vehicle.paintColor)
-            )
-        }
     }
 
     // MARK: What it means
@@ -314,34 +313,6 @@ struct TripConfirmSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, VS.Spacing.sm)
-            .background(isSelected ? VS.Color.accent : VS.Color.chip, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func chip<Icon: View>(
-        isSelected: Bool,
-        title: String,
-        select: @escaping () -> Void,
-        @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        Button {
-            guard !isSelected else { return }
-            UISelectionFeedbackGenerator().selectionChanged()
-            select()
-        } label: {
-            HStack(spacing: 7) {
-                icon()
-                Text(title)
-                    .font(VS.TextStyle.subheadline(.semibold))
-                    .foregroundStyle(isSelected ? VS.Color.navPill : VS.Color.textSecondary)
-                    .lineLimit(1)
-            }
-            .padding(.leading, VS.Spacing.snug)
-            .padding(.trailing, VS.Spacing.row)
-            .padding(.vertical, 9)
             .background(isSelected ? VS.Color.accent : VS.Color.chip, in: Capsule())
         }
         .buttonStyle(.plain)
@@ -448,10 +419,7 @@ struct TripReviewSummary: View {
     var startedAt: Date
     var distanceKm: Double
     var durationSec: Double
-    var maxSpeedKmh: Double
-    var avgSpeedKmh: Double
     var unit: String
-    var speedBuckets: [Int]
 
     private var distanceLabel: String {
         DistanceFormat.formatDistance(distanceKm, unit: unit)
@@ -465,12 +433,6 @@ struct TripReviewSummary: View {
         return "\(max(minutes, 1))m"
     }
 
-    private var topSpeedLabel: String {
-        let value = unit == "mi" ? maxSpeedKmh * 0.621371 : maxSpeedKmh
-        let suffix = unit == "mi" ? "mph" : "km/h"
-        return String(format: "%.0f %@", value, suffix)
-    }
-
     private var headline: String {
         let time = startedAt.formatted(date: .omitted, time: .shortened)
         if Calendar.current.isDateInToday(startedAt) { return "Today, \(time)" }
@@ -480,54 +442,12 @@ struct TripReviewSummary: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: VS.Spacing.row) {
-            VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
-                Text(headline)
-                    .font(VS.TextStyle.title2())
-                    .foregroundStyle(VS.Color.textPrimary)
-                Text("\(distanceLabel)  ·  \(durationLabel)")
-                    .font(VS.TextStyle.callout(.medium))
-                    .foregroundStyle(VS.Color.textTertiary)
-            }
-
-            HStack(spacing: VS.Spacing.xs) {
-                reviewStat(distanceLabel, "Distance")
-                reviewStat(durationLabel, "Duration")
-                reviewStat(topSpeedLabel, "Top")
-            }
-
-            speedDistribution
-        }
-    }
-
-    private var speedDistribution: some View {
-        SpeedMixView(speedBuckets: speedBuckets, avgSpeedKmh: avgSpeedKmh, maxSpeedKmh: maxSpeedKmh, unit: unit)
-            .padding(VS.Spacing.row)
-            .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: VS.Radius.row, style: .continuous)
-                    .stroke(VS.Color.hairline, lineWidth: 1)
-            )
-    }
-
-    private func reviewStat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: VS.Spacing.xxs) {
-            Text(label.uppercased())
-                .font(VS.TextStyle.label())
-                .foregroundStyle(VS.Color.textTertiary)
-            Text(value)
-                .font(VS.TextStyle.headline())
-                .foregroundStyle(VS.Color.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            Text(headline).font(VS.TextStyle.title3()).foregroundStyle(VS.Color.textPrimary)
+            Text("\(distanceLabel)  ·  \(durationLabel)")
+                .font(VS.TextStyle.callout(.medium))
+                .foregroundStyle(VS.Color.textSecondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(VS.Spacing.sm)
-        .background(VS.Color.chip, in: RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: VS.Radius.control, style: .continuous)
-                .stroke(VS.Color.hairline, lineWidth: 1)
-        )
     }
 }
 

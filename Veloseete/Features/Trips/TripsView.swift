@@ -1972,6 +1972,15 @@ struct TripDetailView: View {
             .veloseetePage()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        Task { await prepareShare() }
+                    } label: {
+                        if isPreparingShare { ProgressView() }
+                        else { Label(TrackyVoice.Soft.shareDrive, systemImage: "square.and.arrow.up") }
+                    }
+                    .disabled(isDeleting || isPreparingShare)
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     // Destructive action tucked away, Strava-style — not a permanent button.
                     Menu {
                         Button(role: .destructive) {
@@ -2033,7 +2042,6 @@ struct TripDetailView: View {
                 }
                 .scrollIndicators(.hidden)
                 .frame(width: VS.Layout.sidePanelWidth + 40)
-                .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
             }
         } else {
             ScrollView {
@@ -2053,7 +2061,6 @@ struct TripDetailView: View {
                     .allowsHitTesting(false)
             }
             // Actions stay reachable at any scroll depth; content insets above them.
-            .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
         }
     }
 
@@ -2136,16 +2143,17 @@ struct TripDetailView: View {
     private static let markerTop: CGFloat = 7
 
     private func placeLine(_ place: TripPlaceNames.Place?, time: Date, isFinish: Bool) -> some View {
-        HStack(alignment: .top, spacing: VS.Spacing.snug) {
+        let point = isFinish ? (trip.endCoordinate ?? trip.route.last) : (trip.startCoordinate ?? trip.route.first)
+        let fallback = point.map { String(format: "%.3f°, %.3f°", $0.latitude, $0.longitude) } ?? "Location unavailable"
+        return HStack(alignment: .top, spacing: VS.Spacing.snug) {
             RouteStopMarker(isFinish: isFinish, size: 12)
                 .padding(.top, Self.markerTop)
             VStack(alignment: .leading, spacing: 1) {
-                Text(place?.title ?? (placesResolved ? (isFinish ? "Finish" : "Start") : "Finding place"))
+                Text(place?.title ?? fallback)
                     .font(VS.TextStyle.title3())
                     .foregroundStyle(VS.Color.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                    .redacted(reason: placesResolved ? [] : .placeholder)
                 Text([isFinish ? "FINISH" : "START", place?.city?.uppercased()].compactMap { $0 }.joined(separator: " · "))
                     .font(VS.TextStyle.label())
                     .foregroundStyle(VS.Color.textTertiary)
@@ -2257,34 +2265,6 @@ struct TripDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, VS.Spacing.xxs)
-        }
-    }
-
-    private var actionBar: some View {
-        HStack {
-            PrimaryCTAButton(
-                title: isPreparingShare ? "Preparing…" : TrackyVoice.Soft.shareDrive,
-                icon: nil,
-                isLoading: isPreparingShare
-            ) {
-                Task { await prepareShare() }
-            }
-
-        }
-        .padding(.horizontal, VS.Spacing.sheetInset)
-        .padding(.top, VS.Spacing.row)
-        .padding(.bottom, VS.Spacing.tight)
-        .background {
-            // Content fades out under the bar instead of a hard edge.
-            LinearGradient(
-                stops: [
-                    .init(color: VS.Color.bgPrimary.opacity(0), location: 0),
-                    .init(color: VS.Color.bgPrimary, location: 0.35)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
         }
     }
 
@@ -3515,10 +3495,13 @@ private struct DrivesDrawer: View, Equatable {
                     Spacer(minLength: 8)
 
                     if model.recentBars.count >= 2 {
-                        DriveSparkBars(values: model.recentBars)
-                            .frame(width: 108, height: 40)
-                            .padding(.bottom, VS.Spacing.xxs)
-                            .accessibilityLabel("Distance of your last \(model.recentBars.count) drives")
+                        VStack(alignment: .trailing, spacing: VS.Spacing.tight) {
+                            DriveSparkBars(values: model.recentBars)
+                                .frame(width: 96, height: 30)
+                            Text("Last \(model.recentBars.count) distances")
+                                .font(VS.TextStyle.caption(.medium))
+                                .foregroundStyle(VS.Color.textSecondary)
+                        }
                     }
                 }
             }
