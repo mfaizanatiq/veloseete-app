@@ -466,13 +466,18 @@ enum InsightGenerator {
         unit: String,
         manufacturerStandard: Double?
     ) -> [DriverAchievement] {
-        let scopedTrips = trips.filter { vehicleId == nil || $0.vehicleId == vehicleId }
+        let scopedTrips = trips.filter { trip in
+            guard let vehicleId else { return trip.countsAsDriven }
+            return trip.vehicleId == vehicleId && trip.countsOnVehicle
+        }
         let vehicleLogs = logs
             .filter { vehicleId == nil || $0.vehicleId == vehicleId }
             .sorted { $0.timestamp < $1.timestamp }
         let scopedServices = serviceLogs.filter { vehicleId == nil || $0.vehicleId == vehicleId }
 
-        let totalKm = totalKilometersDriven(trips: trips, logs: logs, vehicleId: vehicleId)
+        let totalKm = vehicleId == nil
+            ? scopedTrips.reduce(0) { $0 + max(0, $1.distanceKm) }
+            : totalKilometersDriven(trips: trips, logs: logs, vehicleId: vehicleId)
         let driveCount = scopedTrips.count
         let longestTrip = scopedTrips.map(\.distanceKm).max() ?? 0
         let topSpeed = scopedTrips.map(\.maxSpeedKmh).max() ?? 0

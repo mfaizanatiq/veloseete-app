@@ -122,6 +122,18 @@ final class DriverProfileSnapshotTests: XCTestCase {
         XCTAssertEqual(total, 1_500)
     }
 
+    func testPassengerDistanceCannotUnlockDriverMilestones() {
+        var passenger = trip(daysAgo: 2, km: 150, role: .passenger)
+        passenger.vehicleKind = "garage"
+        let rental = trip(daysAgo: 1, km: 100, role: .otherCar)
+        func unlocked(_ trips: [Trip]) -> Bool? {
+            InsightGenerator.achievements(trips: trips, logs: [], vehicleId: nil, unit: "km",
+                                          manufacturerStandard: nil).first { $0.id == "hundred-club" }?.unlocked
+        }
+        XCTAssertEqual(unlocked([passenger]), false)
+        XCTAssertEqual(unlocked([passenger, rental]), true)
+    }
+
     func testAnotherVehicleKmNeverAddToACarsOwnDistance() {
         var mine = trip(daysAgo: 1, km: 20); mine.vehicleId = "a"; mine.vehicleKind = "garage"
         var rental = trip(daysAgo: 1, km: 50); rental.vehicleId = "a"; rental.vehicleKind = "other"

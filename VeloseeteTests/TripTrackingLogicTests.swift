@@ -405,6 +405,8 @@ final class TripTrackingLogicTests: XCTestCase {
             fuelLog(id: "3", odometer: 11_500, liters: 80, full: true, daysAgo: 2)
         ]
         let metrics = MetricsCalculator.compute(vehicle: testVehicle, logs: logs)
+        XCTAssertEqual(metrics.tankChangePercent ?? 0, 100.0 / 7.0, accuracy: 0.001)
+        XCTAssertNil(MetricsCalculator.compute(vehicle: testVehicle, logs: Array(logs.prefix(2))).tankChangePercent)
         XCTAssertEqual(metrics.current ?? 0, 115.0 / 1_500.0 * 100, accuracy: 0.001)
     }
 
