@@ -9,7 +9,7 @@ enum SplashMode: Equatable {
     /// Opened from a notification, Live Activity or widget — straight to the app.
     case skip
 
-    var duration: Double { self == .full ? 1.1 : 0.64 }
+    var duration: Double { self == .full ? 1.22 : 0.78 }
 }
 
 /// Decides the splash for this launch and remembers which version saw the full one.
@@ -17,7 +17,7 @@ enum SplashMode: Equatable {
 final class SplashCoordinator: ObservableObject {
     static let shared = SplashCoordinator()
 
-    private static let lastFullVersionKey = "veloseete.splash.lastFullVersion.squircle"
+    private static let lastFullVersionKey = "veloseete.splash.lastFullVersion.hop"
 
     @Published private(set) var mode: SplashMode
     @Published private(set) var isShowing = true
@@ -67,27 +67,46 @@ struct SplashView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @State private var settled = false
-    @State private var blinking = false
+    // Positions are fractions of the mascot width. Compression keeps the
+    // lower edge planted, then the body stretches along the takeoff arc.
+    private struct Pose {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var height: CGFloat = 1
+        var tilt: Double = 0
+        var shadow: CGFloat = 1
+        var gaze: CGFloat = 0
+        var eyelid: CGFloat = 1
+
+        static let ready = Pose(x: -0.13, tilt: -6)
+        static let crouch = Pose(x: -0.14, y: 0.085, height: 0.83, tilt: -10, gaze: -0.055)
+        static let launch = Pose(x: -0.08, y: -0.21, height: 1.15, tilt: 3, shadow: 0.72, gaze: -0.045)
+        static let apex = Pose(x: 0.04, y: -0.39, height: 1.02, tilt: 13, shadow: 0.48)
+        static let fall = Pose(x: 0.085, y: -0.07, height: 1.08, tilt: 5, shadow: 0.87, gaze: 0.035)
+        static let land = Pose(x: 0.075, y: 0.09, height: 0.82, tilt: -3, shadow: 1.12, eyelid: 0.08)
+        static let rebound = Pose(x: 0.02, y: -0.075, height: 1.05, tilt: -5, shadow: 0.85)
+    }
+
+    @State private var pose = Pose.ready
     @State private var minimumElapsed = false
 
     var body: some View {
         GeometryReader { proxy in
             let size = min(260, min(proxy.size.width, proxy.size.height) * 0.46)
+            let frame = reduceMotion ? Pose() : pose
             ZStack {
                 VeloseeteBackground()
                 Ellipse()
                     .fill(.black.opacity(0.32))
                     .frame(width: size * 0.58, height: size * 0.06)
                     .blur(radius: size * 0.035)
-                    .scaleEffect(settled || reduceMotion ? 1 : 1.35)
-                    .offset(y: size * 0.62)
-                    .opacity(settled || reduceMotion ? 1 : 0)
-                    .animation(.easeOut(duration: mode.duration * 0.25).delay(mode.duration * 0.22), value: settled)
-                TrackySquircle(size: size, blinking: blinking, lookingUp: !settled && !reduceMotion)
-                    .scaleEffect(settled || reduceMotion ? 1 : 0.76)
-                    .offset(y: settled || reduceMotion ? 0 : size * 0.85)
-                    .opacity(settled || reduceMotion ? 1 : 0)
+                    .scaleEffect(frame.shadow)
+                    .opacity(Double(frame.shadow))
+                    .offset(x: size * frame.x, y: size * 0.62)
+                TrackySquircle(size: size, eyelid: frame.eyelid, gaze: frame.gaze)
+                    .scaleEffect(x: 1 / frame.height, y: frame.height)
+                    .rotationEffect(.degrees(frame.tilt))
+                    .offset(x: size * frame.x, y: size * frame.y)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -102,14 +121,18 @@ struct SplashView: View {
                 // Allow the first frame to appear before moving the mascot.
                 try await Task.sleep(for: .milliseconds(65))
                 if !reduceMotion {
-                    withAnimation(.spring(duration: duration * 0.78, bounce: 0.31)) {
-                        settled = true
+                    @MainActor func move(_ target: Pose, _ fraction: Double, _ curve: Animation) async throws {
+                        try Task.checkCancellation()
+                        withAnimation(curve) { pose = target }
+                        try await Task.sleep(for: .seconds(duration * fraction))
                     }
-                    try await Task.sleep(for: .seconds(duration * 0.64))
-                    withAnimation(.easeIn(duration: duration * 0.1)) { blinking = true }
-                    try await Task.sleep(for: .seconds(duration * 0.1))
-                    withAnimation(.easeOut(duration: duration * 0.13)) { blinking = false }
-                    try await Task.sleep(for: .seconds(duration * 0.26))
+                    try await move(.crouch, 0.16, .easeInOut(duration: duration * 0.16))
+                    try await move(.launch, 0.09, .easeIn(duration: duration * 0.09))
+                    try await move(.apex, 0.20, .easeOut(duration: duration * 0.20))
+                    try await move(.fall, 0.18, .easeIn(duration: duration * 0.18))
+                    try await move(.land, 0.075, .easeOut(duration: duration * 0.075))
+                    try await move(.rebound, 0.115, .easeOut(duration: duration * 0.115))
+                    try await move(Pose(), 0.18, .spring(duration: duration * 0.18, bounce: 0.22))
                 } else {
                     try await Task.sleep(for: .milliseconds(300))
                 }
@@ -131,8 +154,8 @@ struct SplashView: View {
 
 private struct TrackySquircle: View {
     let size: CGFloat
-    let blinking: Bool
-    let lookingUp: Bool
+    let eyelid: CGFloat
+    let gaze: CGFloat
 
     var body: some View {
         ZStack {
@@ -166,8 +189,8 @@ private struct TrackySquircle: View {
                 TrackyEye().scaleEffect(x: -1, y: 1)
             }
             .frame(width: size * 0.48, height: size * 0.09)
-            .scaleEffect(x: 1, y: blinking ? 0.09 : 1)
-            .offset(y: size * (lookingUp ? -0.01 : -0.054))
+            .scaleEffect(x: 1, y: eyelid)
+            .offset(y: size * (gaze - 0.054))
         }
         .foregroundStyle(Color(hex: 0x242220))
         .frame(width: size, height: size)
